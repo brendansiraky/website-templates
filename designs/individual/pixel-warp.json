@@ -1,0 +1,71 @@
+{
+  "id": "pixel-warp",
+  "name": "Pixel Warp",
+  "one_liner": "A retro-future time machine that renders today's tech through the neon-soaked lens of Y2K digital culture.",
+  "meta": {
+    "style_tags": [
+      "Colourful",
+      "Retro & Vintage",
+      "Pattern",
+      "Illustrative",
+      "Use of Animation"
+    ],
+    "mood": [
+      "Nostalgic",
+      "Electric",
+      "Irreverent"
+    ],
+    "energy": "high",
+    "density": "moderate",
+    "formality": "casual",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Gaming products",
+      "Music platforms",
+      "Creative dev tools"
+    ],
+    "avoid_for": [
+      "Enterprise B2B",
+      "Healthcare"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Y2K digital culture resurrected with modern CSS. Deep purple-black backgrounds saturated with neon magenta, cyan, and green glow effects. Scan-line overlays flicker across the viewport. Headings radiate text-shadow glow like arcade signage. Chrome/metallic gradient text for key headlines. The entire page feels like midnight at a turn-of-millennium internet cafe -- nostalgic, electric, and deliberately excessive.",
+    "css_techniques": [
+      "background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px) for scan-line overlay",
+      "text-shadow: 0 0 10px, 0 0 20px, 0 0 40px for neon glow on headings",
+      "filter: hue-rotate() with CSS @keyframes for color-shifting neon elements",
+      "border: 2px solid with neon colors and matching box-shadow glow",
+      "background-image: linear-gradient(135deg, metallic stops) with background-clip: text for chrome text"
+    ],
+    "animation_approach": "Neon flicker: key headings have a subtle opacity animation (1 -> 0.85 -> 1 over 3s, irregular timing via cubic-bezier(0.4, 0, 0.6, 1)) simulating fluorescent tube flicker. Color shift: decorative border elements cycle hue-rotate(0deg) to hue-rotate(360deg) over 8s infinite. Glitch effect: occasional transform: translate(2px, -1px) for 0.1s on hover. Scroll transitions: elements slide in from the sides with 0.4s ease-out. No spring physics, no parallax -- the movement is digital and glitchy, not organic.",
+    "grid_philosophy": "Off-center layouts on a loose 10-column grid with deliberate asymmetry. Hero content sits 15% from the left edge, not centered. Feature items in bordered boxes arranged in a 2-column staggered layout where columns are 55%/40% with 5% gap. A horizontal scroll showcase strip breaks the vertical flow. Background grid-dot pattern (radial-gradient dots at 32px intervals, #333366 at 15% opacity) provides a subtle digital substrate. Nothing is perfectly centered -- the asymmetry is intentional Y2K web energy.",
+    "hero": {
+      "spatial_layout": "Full viewport height, dark background #0a001a. Headline positioned at 35% from top, 15% from left edge (not centered). Abstract geometric shapes (triangles, circles, wireframe cubes) float with slow 20s rotation at random viewport positions using position: absolute. Scan-line overlay covers the entire viewport at z-index above the background but below the text. CTA button sits below headline with 32px gap, left-aligned with the headline. Right side: a large abstract geometric composition or retro-styled window chrome mockup.",
+      "typography": "Headline: bold techno/geometric sans-serif (e.g., Orbitron, Space Grotesk, or Chakra Petch) at 56-72px with chrome metallic gradient via background-clip: text (silver #c0c0c0 to white #ffffff to silver #a0a0a0). Neon text-shadow on the headline: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px #ff00ff40. Body text: clean sans-serif (Space Grotesk or DM Sans) at 16px, color #f0f0f0. Subheadings: 24-32px with single-color neon glow. Monospace 13px for labels and metadata.",
+      "image_treatment": "No natural photography. Images are duotone/tritone processed (magenta + cyan channel manipulation). Screenshots wrapped in retro window chrome (title bar with colored dots, thick 2px neon borders with matching glow). Abstract geometric shapes rendered as wireframes with neon stroke. Any product imagery gets a filter: contrast(1.2) saturate(1.5) treatment to push it into the neon palette."
+    },
+    "section_pattern": {
+      "rhythm": "Sections pulse with varying energy. Section 1 (hero): 100vh, magenta dominant. Section 2 (features): 80vh, cyan accent shift. Section 3 (showcase strip): 50vh horizontal scroll. Section 4 (social proof): 60vh, green accent. Section 5 (pricing): 80vh, back to magenta. Each section shifts the dominant neon accent color, creating a pulsing chromatic rhythm. Star-field or grid-dot pattern persists in backgrounds.",
+      "feature_display": "Bordered boxes with 2px neon edges and matching 0 0 10px glow. 2-column staggered layout (not aligned to the same baseline). Each feature box: dark #12002a background, neon top-border in the section's accent color, icon or small illustration top-left, heading in 22px with glow, description in 15px #d0d0d0. 4-6 features total. Occasional feature has a retro window-chrome frame.",
+      "testimonials": "Quote in 22px italic with a neon accent-colored left border (4px width, with glow). Attribution in monospace 13px. Dark card with 2px neon border. Each testimonial uses a different neon accent color (magenta, cyan, green). Avatar: circular with a 2px neon border ring and glow. 3 testimonials in a row at 33% width each.",
+      "pricing": "Retro-styled cards with window chrome headers (title bar with three colored dots). Dark #12002a card bodies with neon-bordered feature lists. Recommended tier has an animated hue-rotate border that cycles through all neon colors over 8s. Prices in 36px chrome gradient text. Feature checkmarks in neon green #39ff14. 3 columns, each 280px wide."
+    },
+    "visual_texture": "Scan-line overlay across the entire page using repeating-linear-gradient (2px transparent, 2px rgba(0,0,0,0.15)). Background grid-dot pattern in #333366 at 15% opacity at 32px intervals. Neon glow bleeds from borders and text via layered text-shadow and box-shadow (10-20px spread). No grain, no paper texture -- the texture is purely digital: scan lines, glow, and dot grids.",
+    "spacing_philosophy": "24px gaps between feature boxes. 80px section padding. 32px internal card padding. 2px border thickness on all bordered elements. Neon glow spread: 10px on borders, 20-40px on hero heading text-shadow. Elements are slightly crowded compared to modern minimal sites to evoke early-2000s web density. Line-height: 1.5 for body, 1.1 for display type.",
+    "color_approach": "Deep purple-black backgrounds (#0a001a base, #12002a for cards). Three neon accent colors used in rotation: magenta #ff00ff, cyan #00ffff, neon green #39ff14. Chrome metallic gradients for special headings. White text #f0f0f0 for body. Window chrome elements in #333366. All neon accents are used with glow (text-shadow/box-shadow). Bold multicolor but strictly neon -- no warm tones, no pastels, no earth tones.",
+    "footer": "Dark #0a001a background with a scan-line overlay. Single neon rule (1px, hue-rotating) at top. Logo in chrome gradient text. Links in #a0a0a0 with neon glow on hover. Grid-dot pattern continues in the footer. Monospace 13px for all footer text. Two rows: links and copyright. Not dense, not sparse -- utilitarian.",
+    "navigation": "Fixed top nav on dark #0a001a background with scan-line overlay continuing through it. 56px height, no border-radius (hard rectangular edges only). Bottom border: 1px solid with neon magenta #ff00ff and matching box-shadow: 0 1px 8px #ff00ff40 glow. Logo left in chrome metallic gradient text (background-clip: text) at 18px Orbitron font-weight 700. Links right in 13px monospace (Space Mono or similar), color #a0a0a0, letter-spacing 0.06em, uppercase, 32px gap between items. Hover on links: text color shifts to current section's neon accent (#ff00ff, #00ffff, or #39ff14) with text-shadow: 0 0 8px glow in matching color, transition 200ms. No background changes on links -- glow is the only hover indicator. Mobile: hamburger icon rendered as three 2px lines in neon magenta with glow. Mobile menu: full-screen #0a001a overlay with scan-line texture, links centered vertically in 24px monospace with neon glow, each link a different accent color (magenta, cyan, green). Nav floats over content with z-index above scan-line overlay. On scroll past hero, nav gains background: rgba(10, 0, 26, 0.95) backdrop-filter: blur(4px).",
+    "responsive_behavior": "Breakpoints: 1100px (desktop), 768px (tablet), 480px (mobile). Hero headline scales from 56-72px to 44px at tablet and 32px at mobile, maintaining chrome gradient and neon glow at all sizes. The off-center 15%-from-left hero positioning shifts to 8% at tablet and centered at mobile to prevent text clipping. Floating geometric shapes reduce from 5-6 to 2-3 at tablet and 1-2 at mobile, shrinking 40% in size. Feature boxes shift from 2-column staggered (55%/40%) to single column at 768px, maintaining neon borders and glow. Horizontal scroll showcase strip remains horizontal at all sizes but item width changes from viewport/3.5 to viewport/2 at tablet and viewport/1.2 at mobile. Pricing cards stack at 768px. Scan-line overlay stays at all sizes -- it is fundamental to the identity. Grid-dot background stays but dot spacing reduces from 32px to 24px at mobile. Neon glow spread reduces from 20-40px to 10-20px at mobile for performance. Text-shadow layers reduce from three to two at mobile. Section padding drops from 80px to 48px at mobile. What NEVER changes: dark background, neon accents, scan-line overlay, monospace metadata text.",
+    "micro_copy_tone": "Terse, technical, and dripping with Y2K internet nostalgia -- like reading a forgotten GeoCities page or arcade cabinet instructions. CTA buttons: 'ENTER', 'JACK IN', 'INITIALIZE', 'LAUNCH SEQUENCE'. Navigation links: 'SYSTEMS', 'TRANSMISSIONS', 'PRICING.EXE', 'CONTACT://'. Section eyebrows: '// FEATURES', '>>> WHAT THEY SAY', 'TIER_SELECT'. Empty states: 'NO SIGNAL DETECTED...' with a flickering animation. Loading: 'LOADING... [======>   ] 67%' rendered in monospace. Pricing CTA: 'ACTIVATE' or 'UPGRADE NOW' with a glitch hover effect. Error messages: 'ERR_404: something went wrong. RETRY?' All micro-copy uses monospace for labels and metadata. Tone is cold, digital, slightly mysterious -- like a computer terminal from the future as imagined in 1999. No warmth, no exclamation marks, no emoji. Periods and slashes are the preferred punctuation.",
+    "section_transitions": "Sections are separated by a single 1px horizontal rule in the next section's neon accent color with matching box-shadow: 0 0 12px glow, spanning 80% viewport width and centered. Above and below the rule: 40px of dark #0a001a negative space. The neon accent color shifts at each boundary (magenta -> cyan -> green -> magenta), creating a chromatic pulse down the page. No gradients, no SVG shapes, no overlaps -- the transition is a sharp neon line, like a laser cutting between zones. The grid-dot background pattern continues uninterrupted across boundaries, providing continuity while the accent color shifts. Scan-line overlay also continues seamlessly. Optional: a brief 0.1s glitch flicker (opacity 1 -> 0.7 -> 1) on the section rule as it enters the viewport via IntersectionObserver.",
+    "interactive_states": "Buttons: hover triggers a glitch effect -- transform: translate(2px, -1px) for 0.1s, then settles at normal position, plus background shifts from transparent to neon accent at 15% opacity, border glow intensifies from 8px to 16px spread, transition 200ms. Focus: 2px solid outline in current neon accent with 0 0 8px glow, 2px outline-offset. Active/pressed: transform: translate(1px, 1px), glow reduces to 4px, 50ms transition. Disabled: border and text become #333366, no glow, no hover effect, cursor not-allowed. Cards/feature boxes: hover intensifies the neon border glow from 10px to 20px spread over 300ms, no transform changes. Links: hover shifts color from #a0a0a0 to current neon accent with text-shadow glow appearing over 200ms. Form inputs: focus ring in neon accent with 0 0 8px glow, background stays #12002a, placeholder text in #555 monospace. Retro window chrome title bars: three dots glow brighter on card hover. Geometric decorative shapes are NOT interactive. All transitions use linear or ease-out timing -- no spring physics, no bounce, only digital precision.",
+    "anti_patterns": [
+      "Must NOT use natural or warm color palettes -- only neon on dark",
+      "Must NOT use serif fonts or editorial-style typography",
+      "Must NOT use clean minimalist layouts -- there must always be texture (scan lines, grid dots, glow)",
+      "Must NOT use photography with natural color -- all imagery must be duotone/tritone or synthetic",
+      "Must NOT use soft/organic shapes like blobs or rounded containers over 12px radius"
+    ]
+  }
+}

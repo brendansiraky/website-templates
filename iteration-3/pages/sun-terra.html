@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terra &amp; Vine &mdash; Rooted in Good Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terracotta: #c2410c;
+    --terracotta-dark: #9a3412;
+    --terracotta-darker: #7c2d12;
+    --olive: #4d7c0f;
+    --olive-dark: #3a5a0b;
+    --cream: #fefce8;
+    --warm-white: #fffbeb;
+    --warm-brown: #431407;
+    --warm-brown-light: #78350f;
+    --golden: #d97706;
+    --shadow-warm: rgba(194, 65, 12, 0.08);
+    --shadow-card: rgba(67, 20, 7, 0.06);
+    --shadow-card-hover: rgba(67, 20, 7, 0.12);
+    --radius: 16px;
+    --radius-pill: 999px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lora', serif;
+    color: var(--warm-brown);
+    background: var(--cream);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.75;
+  }
+
+  /* Subtle paper texture */
+  .has-texture {
+    position: relative;
+  }
+  .has-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--cream);
+    border-bottom: 1px solid rgba(77, 124, 15, 0.2);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    transition: box-shadow 300ms ease;
+  }
+
+  .nav.scrolled {
+    box-shadow: 0 2px 12px rgba(67, 20, 7, 0.06);
+  }
+
+  .nav-logo {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--warm-brown);
+    text-decoration: none;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--warm-brown-light);
+    text-decoration: none;
+    text-underline-offset: 4px;
+    transition: color 250ms ease, text-decoration-color 250ms ease;
+    text-decoration: underline 2px;
+    text-decoration-color: transparent;
+  }
+
+  .nav-links a:hover {
+    color: var(--terracotta);
+    text-decoration-color: var(--terracotta);
+  }
+
+  .nav-cta {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cream);
+    background: var(--terracotta);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 8px 20px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 300ms ease, box-shadow 300ms ease;
+  }
+
+  .nav-cta:hover {
+    background: var(--terracotta-dark);
+    box-shadow: 0 4px 16px rgba(194, 65, 12, 0.15);
+  }
+
+  .nav-hamburger {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 24px;
+    height: 20px;
+    position: relative;
+  }
+
+  .nav-hamburger span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--warm-brown);
+    border-radius: 2px;
+    transition: transform 300ms ease, opacity 300ms ease;
+  }
+
+  .nav-hamburger span:nth-child(1) { top: 2px; }
+  .nav-hamburger span:nth-child(2) { top: 9px; }
+  .nav-hamburger span:nth-child(3) { top: 16px; }
+
+  .nav-hamburger.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--cream);
+    box-shadow: 0 8px 24px var(--shadow-warm);
+    padding: 8px 0;
+    z-index: 99;
+  }
+
+  .mobile-menu.open { display: block; }
+
+  .mobile-menu a {
+    display: block;
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    color: var(--warm-brown);
+    text-decoration: none;
+    padding: 12px 48px;
+    transition: background 200ms ease;
+  }
+
+  .mobile-menu a:hover {
+    background: var(--warm-white);
+  }
+
+  @media (max-width: 768px) {
+    .nav { padding: 0 24px; }
+    .nav-right { display: none; }
+    .nav-hamburger { display: block; }
+  }
+
+  /* Sections */
+  .section {
+    padding: 96px 48px;
+    position: relative;
+  }
+
+  @media (max-width: 768px) {
+    .section { padding: 64px 24px; }
+  }
+
+  @media (max-width: 480px) {
+    .section { padding: 48px 24px; }
+  }
+
+  .section-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-cream { background: var(--cream); }
+  .section-warm { background: var(--warm-white); }
+
+  /* Section eyebrow */
+  .eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--olive);
+    margin-bottom: 16px;
+  }
+
+  /* Section separator rules */
+  .section-rule {
+    display: block;
+    width: 60%;
+    max-width: 400px;
+    height: 1px;
+    background: rgba(77, 124, 15, 0.3);
+    border: none;
+    margin: 0 auto;
+  }
+
+  .section-rule-terra {
+    width: 40px;
+    background: rgba(194, 65, 12, 0.25);
+    margin: 0 auto;
+  }
+
+  @media (max-width: 480px) {
+    .section-rule { width: 80%; }
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .hero-text {
+    flex: 1;
+    background: rgba(194, 65, 12, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 56px;
+    position: relative;
+  }
+
+  .hero-image {
+    flex: 1;
+    background: var(--warm-white);
+    position: relative;
+    overflow: hidden;
+    min-height: 50vh;
+  }
+
+  .hero-image-placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #d4a373 0%, #e9c46a 40%, #c2410c 100%);
+    filter: saturate(105%) sepia(5%);
+  }
+
+  .hero-image-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  .hero-headline {
+    font-family: 'Lora', serif;
+    font-size: 52px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--warm-brown);
+    margin-bottom: 24px;
+  }
+
+  .hero-body {
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--warm-brown-light);
+    margin-bottom: 36px;
+    max-width: 440px;
+  }
+
+  .btn-terra {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    background: var(--terracotta);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 14px 32px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 300ms ease, box-shadow 300ms ease, transform 150ms ease;
+    box-shadow: 0 2px 8px rgba(194, 65, 12, 0.1);
+  }
+
+  .btn-terra:hover {
+    background: var(--terracotta-dark);
+    box-shadow: 0 4px 16px rgba(194, 65, 12, 0.15);
+  }
+
+  .btn-terra:active {
+    background: var(--terracotta-darker);
+    transform: translateY(1px);
+    box-shadow: 0 1px 4px rgba(194, 65, 12, 0.1);
+  }
+
+  .btn-terra:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 3px;
+  }
+
+  .btn-terra:disabled {
+    background: #d6d3d1;
+    color: #a8a29e;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      flex-direction: column-reverse;
+      min-height: auto;
+    }
+    .hero-image { min-height: 50vh; }
+    .hero-text {
+      padding: 48px 24px;
+      text-align: center;
+      align-items: center;
+    }
+    .hero-headline { font-size: 36px; }
+  }
+
+  @media (max-width: 480px) {
+    .hero-headline { font-size: 28px; }
+    .hero-text { padding: 40px 24px; }
+  }
+
+  /* Feature cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  @media (max-width: 768px) {
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--cream);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: 0 4px 16px var(--shadow-card);
+    transition: box-shadow 300ms ease-out;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--terracotta);
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 16px var(--shadow-card-hover);
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    color: var(--terracotta);
+  }
+
+  .card-heading {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--warm-brown);
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--warm-brown-light);
+  }
+
+  /* Two-column layout */
+  .split {
+    display: grid;
+    grid-template-columns: 55% 45%;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .split.reverse {
+    grid-template-columns: 45% 55%;
+  }
+
+  .split-image {
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    box-shadow: 0 4px 16px var(--shadow-card);
+    transition: filter 400ms ease;
+    position: relative;
+  }
+
+  .split-image:hover {
+    filter: saturate(110%);
+  }
+
+  .split-image-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .split-image-bg {
+    position: absolute;
+    inset: 0;
+    filter: saturate(105%) sepia(5%);
+  }
+
+  .split-text h2 {
+    font-family: 'Lora', serif;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--warm-brown);
+    margin-bottom: 16px;
+  }
+
+  .split-text p {
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--warm-brown-light);
+    max-width: 768px;
+  }
+
+  @media (max-width: 768px) {
+    .split, .split.reverse {
+      grid-template-columns: 1fr;
+    }
+    .split-text h2 { font-size: 28px; }
+  }
+
+  /* Testimonial section */
+  .testimonial-section {
+    background: rgba(77, 124, 15, 0.07);
+  }
+
+  .testimonial-quote {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--warm-brown);
+    max-width: 640px;
+    margin: 0 auto 24px;
+    text-align: center;
+  }
+
+  .testimonial-rule {
+    width: 40px;
+    height: 2px;
+    background: var(--terracotta);
+    margin: 0 auto 16px;
+  }
+
+  .testimonial-attr {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--warm-brown-light);
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .testimonial-quote { font-size: 22px; }
+  }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  @media (max-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  .pricing-card {
+    background: var(--warm-white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: 0 4px 16px var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 300ms ease-out;
+  }
+
+  .pricing-card:hover {
+    box-shadow: 0 4px 16px var(--shadow-card-hover);
+  }
+
+  .pricing-card.featured {
+    background: var(--terracotta);
+    color: var(--cream);
+  }
+
+  .pricing-card.featured .pricing-name { color: rgba(254, 252, 232, 0.8); }
+  .pricing-card.featured .pricing-price { color: var(--cream); }
+  .pricing-card.featured .pricing-features li { color: rgba(254, 252, 232, 0.9); }
+  .pricing-card.featured .pricing-features li::before { color: rgba(254, 252, 232, 0.6); }
+  .pricing-card.featured .btn-pricing {
+    background: var(--cream);
+    color: var(--terracotta);
+  }
+  .pricing-card.featured .btn-pricing:hover {
+    background: var(--warm-white);
+  }
+
+  .pricing-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--olive);
+    margin-bottom: 8px;
+  }
+
+  .pricing-price {
+    font-family: 'Lora', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--terracotta);
+    margin-bottom: 4px;
+  }
+
+  .pricing-period {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--warm-brown-light);
+    margin-bottom: 24px;
+  }
+
+  .pricing-card.featured .pricing-period { color: rgba(254, 252, 232, 0.7); }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 28px;
+    flex-grow: 1;
+  }
+
+  .pricing-features li {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: var(--warm-brown-light);
+    padding: 6px 0;
+    padding-left: 24px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .pricing-features li::before {
+    content: '\2713';
+    position: absolute;
+    left: 0;
+    color: var(--olive);
+    font-weight: 600;
+  }
+
+  .btn-pricing {
+    display: block;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    background: var(--terracotta);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 14px 24px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 300ms ease, box-shadow 300ms ease, transform 150ms ease;
+    box-shadow: 0 2px 8px rgba(194, 65, 12, 0.1);
+    margin-top: auto;
+  }
+
+  .btn-pricing:hover {
+    background: var(--terracotta-dark);
+    box-shadow: 0 4px 16px rgba(194, 65, 12, 0.15);
+  }
+
+  .btn-pricing:active {
+    background: var(--terracotta-darker);
+    transform: translateY(1px);
+  }
+
+  .btn-pricing:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 3px;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--olive-dark);
+    color: var(--cream);
+    padding: 64px 48px 32px;
+  }
+
+  .footer-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 768px) {
+    .footer { padding: 48px 24px 24px; }
+    .footer-top {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+  }
+
+  .footer-brand-name {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .footer-brand-tagline {
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    color: rgba(254, 252, 232, 0.7);
+    line-height: 1.6;
+  }
+
+  .footer-col-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--cream);
+  }
+
+  .footer-col a {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(254, 252, 232, 0.7);
+    text-decoration: none;
+    padding: 4px 0;
+    transition: color 250ms ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--cream);
+  }
+
+  .footer-rule {
+    height: 1px;
+    background: rgba(254, 252, 232, 0.15);
+    margin-bottom: 24px;
+  }
+
+  .footer-bottom {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(254, 252, 232, 0.5);
+  }
+
+  /* Fade in on scroll */
+  .fade-in {
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+  }
+
+  /* Focus */
+  a:focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 3px;
+  }
+
+  /* Links in body text */
+  .content-link {
+    color: var(--warm-brown-light);
+    text-decoration: underline 2px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 250ms ease, text-decoration-color 250ms ease;
+  }
+
+  .content-link:hover {
+    color: var(--terracotta);
+    text-decoration-color: var(--terracotta);
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <a href="#" class="nav-logo">Terra &amp; Vine</a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#collection">The Collection</a></li>
+      <li><a href="#community">Community</a></li>
+      <li><a href="#journal">Journal</a></li>
+    </ul>
+    <a href="#pricing" class="nav-cta">Begin here</a>
+  </div>
+  <button class="nav-hamburger" aria-label="Toggle menu" onclick="this.classList.toggle('open'); document.querySelector('.mobile-menu').classList.toggle('open');">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="mobile-menu">
+    <a href="#story" onclick="document.querySelector('.mobile-menu').classList.remove('open'); document.querySelector('.nav-hamburger').classList.remove('open');">Our Story</a>
+    <a href="#collection" onclick="document.querySelector('.mobile-menu').classList.remove('open'); document.querySelector('.nav-hamburger').classList.remove('open');">The Collection</a>
+    <a href="#community" onclick="document.querySelector('.mobile-menu').classList.remove('open'); document.querySelector('.nav-hamburger').classList.remove('open');">Community</a>
+    <a href="#journal" onclick="document.querySelector('.mobile-menu').classList.remove('open'); document.querySelector('.nav-hamburger').classList.remove('open');">Journal</a>
+    <a href="#pricing" onclick="document.querySelector('.mobile-menu').classList.remove('open'); document.querySelector('.nav-hamburger').classList.remove('open');">Begin here</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-text has-texture">
+    <div class="eyebrow" style="position: relative; z-index: 1;">Rooted in good things</div>
+    <h1 class="hero-headline" style="position: relative; z-index: 1;">Food grown with<br>patience and sun</h1>
+    <p class="hero-body" style="position: relative; z-index: 1;">We work with small-scale growers across the Mediterranean to bring you olive oils, preserves, and pantry goods made the way they have always been made. Slowly, carefully, and with respect for the land.</p>
+    <a href="#collection" class="btn-terra" style="position: relative; z-index: 1;">Explore the collection</a>
+  </div>
+  <div class="hero-image">
+    <div class="hero-image-placeholder"></div>
+  </div>
+</section>
+
+<!-- Rule after hero -->
+<div style="padding: 48px 0;"><hr class="section-rule section-rule-terra"></div>
+
+<!-- Story section -->
+<section class="section section-cream has-texture" id="story">
+  <div class="section-inner">
+    <div class="split fade-in">
+      <div class="split-image">
+        <div class="split-image-bg" style="background: linear-gradient(160deg, #8b6914 0%, #b8860b 40%, #d4a373 70%, #e9c46a 100%);"></div>
+      </div>
+      <div class="split-text">
+        <div class="eyebrow">Our Story</div>
+        <h2>From a family table to yours</h2>
+        <p>What began as a search for the olive oil we remembered from childhood has grown into a collection of foods that carry the same feeling: warmth, honesty, and the taste of a place. Every product in our collection comes from a producer we know by name, and often by the view from their kitchen window.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="padding: 0;"><hr class="section-rule"></div>
+
+<!-- What We Believe -->
+<section class="section section-warm" id="collection">
+  <div class="section-inner">
+    <div class="eyebrow fade-in" style="text-align: center; margin-bottom: 40px;">What we believe</div>
+    <div class="card-grid">
+      <div class="card fade-in">
+        <svg class="card-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="16" r="8"/><path d="M8 36c0-6.627 5.373-12 12-12s12 5.373 12 12"/></svg>
+        <h3 class="card-heading">Small producers matter</h3>
+        <p class="card-desc">We partner exclusively with family-run farms and workshops. Their generations of knowledge cannot be replicated at scale, and we believe it should not have to be.</p>
+      </div>
+      <div class="card fade-in">
+        <svg class="card-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 4v32M4 20h32"/><circle cx="20" cy="20" r="14"/></svg>
+        <h3 class="card-heading">Seasonality is a feature</h3>
+        <p class="card-desc">Our collection changes with the harvest. Some products are available only a few months each year, and we think that makes them worth waiting for.</p>
+      </div>
+      <div class="card fade-in">
+        <svg class="card-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 34L20 6l14 28H6z"/></svg>
+        <h3 class="card-heading">Fair prices, always</h3>
+        <p class="card-desc">Our growers are paid fairly before we set our retail price. We do not negotiate their margins to increase ours. You will find our pricing transparent and our products fairly priced.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="padding: 0;"><hr class="section-rule"></div>
+
+<!-- Content section with image -->
+<section class="section section-cream has-texture">
+  <div class="section-inner">
+    <div class="split reverse fade-in">
+      <div class="split-text">
+        <div class="eyebrow">The Collection</div>
+        <h2>Olive oils that remember the tree</h2>
+        <p>Our olive oils are single-estate, cold-pressed within hours of harvest. Each bottle carries the flavour of its specific hillside, its specific year. Peppery Koroneiki from the Peloponnese. Buttery Arbequina from Catalonia. Robust Coratina from Puglia. Taste the place.</p>
+      </div>
+      <div class="split-image">
+        <div class="split-image-bg" style="background: linear-gradient(145deg, #6b8e23 0%, #8fbc8f 30%, #daa520 70%, #cd853f 100%);"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="padding: 0;"><hr class="section-rule"></div>
+
+<!-- Testimonial -->
+<section class="section testimonial-section" id="community">
+  <div class="section-inner fade-in">
+    <div class="eyebrow" style="text-align: center; margin-bottom: 40px;">From our community</div>
+    <p class="testimonial-quote">&ldquo;The Koroneiki olive oil arrived in a hand-wrapped parcel with a card about the farm. My daughter asked if we could visit the olive trees. We went the following spring. That is the kind of connection food should create.&rdquo;</p>
+    <div class="testimonial-rule"></div>
+    <p class="testimonial-attr">Maria, olive grower since 2018</p>
+  </div>
+</section>
+
+<div style="padding: 0;"><hr class="section-rule"></div>
+
+<!-- Pricing -->
+<section class="section section-cream" id="pricing">
+  <div class="section-inner">
+    <div class="eyebrow fade-in" style="text-align: center; margin-bottom: 40px;">Choose your path</div>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-in">
+        <div class="pricing-name">The Tasting Box</div>
+        <div class="pricing-price">$38</div>
+        <div class="pricing-period">one time</div>
+        <ul class="pricing-features">
+          <li>Three 100ml olive oil samples</li>
+          <li>Tasting notes card</li>
+          <li>Complimentary shipping</li>
+          <li>Origin and harvest details</li>
+        </ul>
+        <a href="#" class="btn-pricing">Begin here</a>
+      </div>
+
+      <div class="pricing-card featured fade-in">
+        <div class="pricing-name">The Seasonal Box</div>
+        <div class="pricing-price">$72</div>
+        <div class="pricing-period">per quarter</div>
+        <ul class="pricing-features">
+          <li>Full-size olive oil (500ml)</li>
+          <li>Two seasonal preserves</li>
+          <li>Producer stories booklet</li>
+          <li>Recipe cards for the season</li>
+          <li>Priority access to limited harvests</li>
+        </ul>
+        <a href="#" class="btn-pricing">Choose this path</a>
+      </div>
+
+      <div class="pricing-card fade-in">
+        <div class="pricing-name">The Full Table</div>
+        <div class="pricing-price">$120</div>
+        <div class="pricing-period">per quarter</div>
+        <ul class="pricing-features">
+          <li>Everything in Seasonal Box</li>
+          <li>Additional artisan pasta or grain</li>
+          <li>Handmade ceramic dish (annual)</li>
+          <li>Invitation to harvest events</li>
+          <li>Direct producer correspondence</li>
+        </ul>
+        <a href="#" class="btn-pricing">Choose this path</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer" id="journal">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">Terra &amp; Vine</div>
+        <p class="footer-brand-tagline">Good food, grown slowly, shared with care. From Mediterranean soils to your table.</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Collection</div>
+        <a href="#">Olive Oils</a>
+        <a href="#">Preserves</a>
+        <a href="#">Pantry Goods</a>
+        <a href="#">Gift Sets</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">About</div>
+        <a href="#">Our Story</a>
+        <a href="#">Producers</a>
+        <a href="#">Journal</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Support</div>
+        <a href="#">Contact</a>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <div class="footer-rule"></div>
+    <div class="footer-bottom">&copy; 2026 Terra &amp; Vine. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+// Intersection Observer for fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.1,
+  rootMargin: '0px 0px -40px 0px'
+});
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Nav scroll shadow
+window.addEventListener('scroll', () => {
+  document.querySelector('.nav').classList.toggle('scrolled', window.scrollY > 100);
+}, { passive: true });
+</script>
+
+</body>
+</html>

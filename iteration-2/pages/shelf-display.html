@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forme — Modern Essentials</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            inter: ['Inter', 'Helvetica Neue', 'sans-serif'],
+          },
+          colors: {
+            'sd-black': '#171717',
+            'sd-gray': '#737373',
+            'sd-light': '#a3a3a3',
+            'sd-border': '#e5e5e5',
+            'sd-off': '#f5f5f0',
+            'sd-hover': '#fafaf8',
+            'sd-white': '#ffffff',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Helvetica Neue', system-ui, sans-serif; }
+
+    /* Product card hover: image crossfade */
+    .product-card {
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover {
+      transform: scale(1.03);
+    }
+    .product-card .img-alt {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      position: absolute;
+      inset: 0;
+    }
+    .product-card:hover .img-alt {
+      opacity: 1;
+    }
+
+    /* Horizontal carousel */
+    .carousel {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+    .carousel > * {
+      scroll-snap-align: start;
+    }
+
+    /* Sticky CTA bar */
+    .sticky-cta {
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+    .sticky-cta.visible {
+      transform: translateY(0);
+    }
+
+    /* Buttons */
+    .btn-sd {
+      transition: background-color 150ms ease, transform 100ms ease;
+    }
+    .btn-sd:hover {
+      background-color: #404040;
+    }
+    .btn-sd:focus {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+    }
+    .btn-sd:active {
+      background-color: #000000;
+      transform: scale(0.98);
+    }
+    .btn-sd:disabled {
+      background-color: #e5e5e5;
+      color: #a3a3a3;
+      cursor: not-allowed;
+    }
+
+    /* Link hover */
+    .link-sd {
+      transition: color 150ms ease;
+    }
+    .link-sd:hover {
+      color: #171717;
+    }
+
+    /* Cart icon fill on hover */
+    .cart-icon {
+      transition: fill 200ms ease;
+    }
+    .cart-icon:hover {
+      fill: #171717;
+    }
+
+    /* Form inputs */
+    .input-sd {
+      transition: border-color 150ms ease;
+    }
+    .input-sd:focus {
+      border: 2px solid #171717;
+      outline: none;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+    }
+    .mobile-menu.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-sd-white text-sd-black font-inter">
+
+  <!-- NAVIGATION -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-sd-white border-b border-sd-border h-14 flex items-center justify-between px-4 md:px-8">
+    <a href="#" class="text-base font-semibold tracking-[0.04em] text-sd-black">Forme</a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#shop" class="link-sd text-sm font-medium text-sd-gray">Shop</a>
+      <a href="#about" class="link-sd text-sm font-medium text-sd-gray">About</a>
+      <a href="#journal" class="link-sd text-sm font-medium text-sd-gray">Journal</a>
+      <a href="#support" class="link-sd text-sm font-medium text-sd-gray">Support</a>
+      <a href="#shop" class="btn-sd inline-block bg-sd-black text-sd-white text-sm font-semibold px-4 py-2 rounded" style="border-radius: 4px;">Shop Now</a>
+      <!-- Cart icon -->
+      <button class="relative" aria-label="Cart">
+        <svg class="cart-icon w-5 h-5 text-sd-black" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+      </button>
+    </div>
+    <div class="flex md:hidden items-center gap-4">
+      <button class="relative" aria-label="Cart">
+        <svg class="cart-icon w-5 h-5 text-sd-black" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+      </button>
+      <button onclick="document.getElementById('mobileMenu').classList.toggle('active')" aria-label="Menu">
+        <div class="flex flex-col gap-[4px]">
+          <span class="block w-5 h-[1.5px] bg-sd-black"></span>
+          <span class="block w-5 h-[1.5px] bg-sd-black"></span>
+          <span class="block w-5 h-[1.5px] bg-sd-black"></span>
+        </div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="mobile-menu fixed top-14 left-0 right-0 z-40 bg-sd-white border-b border-sd-border shadow-sm">
+    <a href="#shop" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="block px-6 py-3 text-base font-medium text-sd-black border-b border-sd-border">Shop</a>
+    <a href="#about" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="block px-6 py-3 text-base font-medium text-sd-black border-b border-sd-border">About</a>
+    <a href="#journal" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="block px-6 py-3 text-base font-medium text-sd-black border-b border-sd-border">Journal</a>
+    <a href="#support" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="block px-6 py-3 text-base font-medium text-sd-black">Support</a>
+  </div>
+
+  <!-- HERO: Product-first showcase -->
+  <section class="pt-14 min-h-[90vh] flex flex-col items-center justify-center px-[10vw]">
+    <p class="text-sm uppercase tracking-[0.12em] font-semibold text-sd-gray mb-8">Forme</p>
+    <!-- Hero product image area -->
+    <div class="w-full max-w-lg aspect-[3/4] bg-sd-off rounded flex items-center justify-center mb-8">
+      <div class="text-center">
+        <div class="w-48 h-64 mx-auto bg-gradient-to-b from-sd-border to-sd-off rounded" style="box-shadow: 0 8px 24px rgba(0,0,0,0.06); transform: rotate(-5deg);"></div>
+      </div>
+    </div>
+    <h1 class="text-2xl md:text-[32px] font-medium text-sd-black text-center leading-snug">Everyday essentials, refined.</h1>
+    <p class="text-sd-gray text-sm mt-2 text-center">Handcrafted. Minimal. Built to last.</p>
+    <a href="#shop" class="btn-sd inline-block bg-sd-black text-sd-white text-base font-semibold px-8 py-3 rounded mt-6" style="border-radius: 4px; height: 48px; line-height: 24px;">Shop Now</a>
+  </section>
+
+  <!-- HORIZONTAL SCROLL CAROUSEL -->
+  <section class="py-20 md:py-20">
+    <div class="carousel flex gap-4 overflow-x-auto px-4 md:px-8 pb-4">
+      <!-- Product 1 -->
+      <div class="product-card snap-start flex-none w-[calc(100vw/1.3)] md:w-[calc(100vw/2.5)] lg:w-[calc(100vw/3.5)]">
+        <div class="relative aspect-square bg-sd-off rounded overflow-hidden" style="border-radius: 4px;">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-32 h-40 bg-gradient-to-br from-[#d4c5b0] to-[#e8ddd0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(15deg);"></div>
+          </div>
+          <div class="img-alt bg-sd-off flex items-center justify-center">
+            <div class="w-32 h-40 bg-gradient-to-bl from-[#d4c5b0] to-[#e8ddd0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(-10deg);"></div>
+          </div>
+        </div>
+        <div class="pt-3">
+          <p class="text-base font-medium text-sd-black">The Everyday Tote</p>
+          <p class="text-sm text-sd-gray">Our best-selling everyday essential.</p>
+          <p class="text-lg font-semibold text-sd-black mt-1">$68</p>
+        </div>
+      </div>
+      <!-- Product 2 -->
+      <div class="product-card snap-start flex-none w-[calc(100vw/1.3)] md:w-[calc(100vw/2.5)] lg:w-[calc(100vw/3.5)]">
+        <div class="relative aspect-square bg-sd-off rounded overflow-hidden" style="border-radius: 4px;">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-28 h-28 bg-gradient-to-br from-[#c9b99a] to-[#e0d5c4] rounded-full" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+          </div>
+          <div class="img-alt bg-sd-off flex items-center justify-center">
+            <div class="w-28 h-28 bg-gradient-to-tl from-[#c9b99a] to-[#e0d5c4] rounded-full" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+          </div>
+        </div>
+        <div class="pt-3">
+          <p class="text-base font-medium text-sd-black">Ceramic Bowl Set</p>
+          <p class="text-sm text-sd-gray">Hand-thrown. Set of four.</p>
+          <p class="text-lg font-semibold text-sd-black mt-1">$48</p>
+        </div>
+      </div>
+      <!-- Product 3 -->
+      <div class="product-card snap-start flex-none w-[calc(100vw/1.3)] md:w-[calc(100vw/2.5)] lg:w-[calc(100vw/3.5)]">
+        <div class="relative aspect-square bg-sd-off rounded overflow-hidden" style="border-radius: 4px;">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-20 h-48 bg-gradient-to-b from-[#bfb299] to-[#d9cfc0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(8deg);"></div>
+          </div>
+          <div class="img-alt bg-sd-off flex items-center justify-center">
+            <div class="w-20 h-48 bg-gradient-to-t from-[#bfb299] to-[#d9cfc0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(-5deg);"></div>
+          </div>
+        </div>
+        <div class="pt-3">
+          <p class="text-base font-medium text-sd-black">Linen Candle</p>
+          <p class="text-sm text-sd-gray">60-hour burn. Natural soy.</p>
+          <p class="text-lg font-semibold text-sd-black mt-1">$36</p>
+        </div>
+      </div>
+      <!-- Product 4 -->
+      <div class="product-card snap-start flex-none w-[calc(100vw/1.3)] md:w-[calc(100vw/2.5)] lg:w-[calc(100vw/3.5)]">
+        <div class="relative aspect-square bg-sd-off rounded overflow-hidden" style="border-radius: 4px;">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-36 h-24 bg-gradient-to-r from-[#c4b8a4] to-[#ded4c6] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+          </div>
+          <div class="img-alt bg-sd-off flex items-center justify-center">
+            <div class="w-36 h-24 bg-gradient-to-l from-[#c4b8a4] to-[#ded4c6] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+          </div>
+        </div>
+        <div class="pt-3">
+          <p class="text-base font-medium text-sd-black">Leather Wallet</p>
+          <p class="text-sm text-sd-gray">Full-grain. Ages beautifully.</p>
+          <p class="text-lg font-semibold text-sd-black mt-1">$85</p>
+        </div>
+      </div>
+      <!-- Product 5 (partial scroll hint) -->
+      <div class="product-card snap-start flex-none w-[calc(100vw/1.3)] md:w-[calc(100vw/2.5)] lg:w-[calc(100vw/3.5)]">
+        <div class="relative aspect-square bg-sd-off rounded overflow-hidden" style="border-radius: 4px;">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-24 h-36 bg-gradient-to-b from-[#b8ad98] to-[#d6cdbf] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(-12deg);"></div>
+          </div>
+        </div>
+        <div class="pt-3">
+          <p class="text-base font-medium text-sd-black">Wool Blanket</p>
+          <p class="text-sm text-sd-gray">Merino. Naturally temperature-regulating.</p>
+          <p class="text-lg font-semibold text-sd-black mt-1">$120</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL-WIDTH LIFESTYLE IMAGE BREAK -->
+  <section class="w-full h-[40vh] md:h-[50vh] lg:h-[70vh] bg-sd-off overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-br from-[#e8e2d6] via-[#f0ebe2] to-[#d9d2c6] flex items-center justify-center">
+      <p class="text-sd-gray text-sm tracking-[0.08em] uppercase">A lifestyle of intention</p>
+    </div>
+  </section>
+
+  <!-- PRODUCT GRID -->
+  <section id="shop" class="py-12 md:py-20 px-4 md:px-8">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        <!-- Product Grid Item 1 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-32 h-40 bg-gradient-to-br from-[#d4c5b0] to-[#e8ddd0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(15deg);"></div>
+            </div>
+            <div class="img-alt bg-sd-off flex items-center justify-center">
+              <div class="w-32 h-40 bg-gradient-to-bl from-[#d4c5b0] to-[#e8ddd0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(-10deg);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4 px-0">
+            <p class="text-base font-medium text-sd-black">The Everyday Tote</p>
+            <p class="text-sm text-sd-gray">Our best-selling everyday essential.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$68</p>
+          </div>
+        </div>
+        <!-- Product Grid Item 2 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-28 h-28 bg-gradient-to-br from-[#c9b99a] to-[#e0d5c4] rounded-full" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4">
+            <p class="text-base font-medium text-sd-black">Ceramic Bowl Set</p>
+            <p class="text-sm text-sd-gray">Hand-thrown. Set of four.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$48</p>
+          </div>
+        </div>
+        <!-- Product Grid Item 3 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-20 h-48 bg-gradient-to-b from-[#bfb299] to-[#d9cfc0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(8deg);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4">
+            <p class="text-base font-medium text-sd-black">Linen Candle</p>
+            <p class="text-sm text-sd-gray">60-hour burn. Natural soy.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$36</p>
+          </div>
+        </div>
+        <!-- Product Grid Item 4 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-36 h-24 bg-gradient-to-r from-[#c4b8a4] to-[#ded4c6] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4">
+            <p class="text-base font-medium text-sd-black">Leather Wallet</p>
+            <p class="text-sm text-sd-gray">Full-grain. Ages beautifully.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$85</p>
+          </div>
+        </div>
+        <!-- Product Grid Item 5 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-24 h-36 bg-gradient-to-b from-[#b8ad98] to-[#d6cdbf] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(-12deg);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4">
+            <p class="text-base font-medium text-sd-black">Wool Blanket</p>
+            <p class="text-sm text-sd-gray">Naturally temperature-regulating.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$120</p>
+          </div>
+        </div>
+        <!-- Product Grid Item 6 -->
+        <div class="product-card">
+          <div class="relative aspect-square bg-sd-off overflow-hidden" style="border-radius: 4px;">
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="w-32 h-32 bg-gradient-to-br from-[#cfc2ae] to-[#e3dacf] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(5deg);"></div>
+            </div>
+          </div>
+          <div class="pt-3 pb-4">
+            <p class="text-base font-medium text-sd-black">Stoneware Mug</p>
+            <p class="text-sm text-sd-gray">Holds 12oz. Dishwasher safe.</p>
+            <p class="text-lg font-semibold text-sd-black mt-1">$28</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="py-12 md:py-20 px-4 md:px-8">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Testimonial 1 -->
+        <div class="border border-sd-border rounded p-6 bg-sd-white" style="border-radius: 4px;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-16 h-16 rounded-full bg-sd-off flex items-center justify-center text-sd-gray text-sm font-medium">JK</div>
+            <div class="w-10 h-10 bg-sd-off rounded flex items-center justify-center" style="border-radius: 4px;">
+              <div class="w-6 h-8 bg-gradient-to-b from-[#d4c5b0] to-[#e8ddd0] rounded-sm"></div>
+            </div>
+          </div>
+          <p class="text-base text-sd-black leading-relaxed">"The quality is remarkable. I replaced all my bags with the Everyday Tote."</p>
+          <p class="text-[13px] uppercase tracking-[0.06em] text-sd-gray mt-3">Jessica K.</p>
+        </div>
+        <!-- Testimonial 2 -->
+        <div class="border border-sd-border rounded p-6 bg-sd-white" style="border-radius: 4px;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-16 h-16 rounded-full bg-sd-off flex items-center justify-center text-sd-gray text-sm font-medium">MT</div>
+            <div class="w-10 h-10 bg-sd-off rounded flex items-center justify-center" style="border-radius: 4px;">
+              <div class="w-7 h-7 bg-gradient-to-br from-[#c9b99a] to-[#e0d5c4] rounded-full"></div>
+            </div>
+          </div>
+          <p class="text-base text-sd-black leading-relaxed">"These ceramics are museum quality. Every piece feels like it was made just for me."</p>
+          <p class="text-[13px] uppercase tracking-[0.06em] text-sd-gray mt-3">Marcus T.</p>
+        </div>
+        <!-- Testimonial 3 -->
+        <div class="border border-sd-border rounded p-6 bg-sd-white" style="border-radius: 4px;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-16 h-16 rounded-full bg-sd-off flex items-center justify-center text-sd-gray text-sm font-medium">AR</div>
+            <div class="w-10 h-10 bg-sd-off rounded flex items-center justify-center" style="border-radius: 4px;">
+              <div class="w-5 h-8 bg-gradient-to-b from-[#bfb299] to-[#d9cfc0] rounded-sm"></div>
+            </div>
+          </div>
+          <p class="text-base text-sd-black leading-relaxed">"Gifted the candle to my partner. We ordered three more the same week."</p>
+          <p class="text-[13px] uppercase tracking-[0.06em] text-sd-gray mt-3">Anika R.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT COMPARISON / SUBSCRIPTION -->
+  <section id="about" class="py-12 md:py-20 px-4 md:px-8">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Product comparison 1 -->
+        <div class="product-card border border-sd-border rounded bg-sd-white" style="border-radius: 4px;">
+          <div class="aspect-square bg-sd-off flex items-center justify-center overflow-hidden" style="border-radius: 4px 4px 0 0;">
+            <div class="w-32 h-40 bg-gradient-to-br from-[#d4c5b0] to-[#e8ddd0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(15deg);"></div>
+          </div>
+          <div class="p-4">
+            <p class="text-base font-medium text-sd-black">The Everyday Tote</p>
+            <p class="text-2xl font-semibold text-sd-black mt-1">$68</p>
+            <div class="flex gap-2 mt-3">
+              <button class="btn-sd flex-1 bg-sd-black text-sd-white text-sm font-semibold py-2 rounded" style="border-radius: 4px;">Add to Cart</button>
+            </div>
+            <div class="flex items-center gap-2 mt-3 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq1" checked class="accent-sd-black"> <span class="text-sd-black font-medium">One-time</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq1" class="accent-sd-black"> <span class="text-sd-gray">Subscribe</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <!-- Product comparison 2 -->
+        <div class="product-card border border-sd-border rounded bg-sd-white" style="border-radius: 4px;">
+          <div class="aspect-square bg-sd-off flex items-center justify-center overflow-hidden" style="border-radius: 4px 4px 0 0;">
+            <div class="w-28 h-28 bg-gradient-to-br from-[#c9b99a] to-[#e0d5c4] rounded-full" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06);"></div>
+          </div>
+          <div class="p-4">
+            <p class="text-base font-medium text-sd-black">Ceramic Bowl Set</p>
+            <p class="text-2xl font-semibold text-sd-black mt-1">$48</p>
+            <div class="flex gap-2 mt-3">
+              <button class="btn-sd flex-1 bg-sd-black text-sd-white text-sm font-semibold py-2 rounded" style="border-radius: 4px;">Add to Cart</button>
+            </div>
+            <div class="flex items-center gap-2 mt-3 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq2" checked class="accent-sd-black"> <span class="text-sd-black font-medium">One-time</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq2" class="accent-sd-black"> <span class="text-sd-gray">Subscribe</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <!-- Product comparison 3 -->
+        <div class="product-card border border-sd-border rounded bg-sd-white" style="border-radius: 4px;">
+          <div class="aspect-square bg-sd-off flex items-center justify-center overflow-hidden" style="border-radius: 4px 4px 0 0;">
+            <div class="w-20 h-48 bg-gradient-to-b from-[#bfb299] to-[#d9cfc0] rounded" style="box-shadow: 0 2px 8px rgba(0,0,0,0.06); transform: rotate(8deg);"></div>
+          </div>
+          <div class="p-4">
+            <p class="text-base font-medium text-sd-black">Linen Candle</p>
+            <p class="text-2xl font-semibold text-sd-black mt-1">$36</p>
+            <div class="flex gap-2 mt-3">
+              <button class="btn-sd flex-1 bg-sd-black text-sd-white text-sm font-semibold py-2 rounded" style="border-radius: 4px;">Add to Cart</button>
+            </div>
+            <div class="flex items-center gap-2 mt-3 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq3" checked class="accent-sd-black"> <span class="text-sd-black font-medium">One-time</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="freq3" class="accent-sd-black"> <span class="text-sd-gray">Subscribe</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="support" class="bg-sd-black text-sd-light px-4 md:px-8 py-12">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <!-- Shop -->
+        <div>
+          <h4 class="text-sm font-semibold text-sd-white uppercase tracking-[0.06em] mb-4">Shop</h4>
+          <div class="space-y-2">
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">New Arrivals</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Best Sellers</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Home</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Personal</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Gift Cards</a>
+          </div>
+        </div>
+        <!-- About -->
+        <div>
+          <h4 class="text-sm font-semibold text-sd-white uppercase tracking-[0.06em] mb-4">About</h4>
+          <div class="space-y-2">
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Our Story</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Makers</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Sustainability</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Press</a>
+          </div>
+        </div>
+        <!-- Support -->
+        <div>
+          <h4 class="text-sm font-semibold text-sd-white uppercase tracking-[0.06em] mb-4">Support</h4>
+          <div class="space-y-2">
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">FAQ</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Shipping</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Returns</a>
+            <a href="#" class="link-sd block text-sm text-sd-light hover:text-sd-white">Contact</a>
+          </div>
+        </div>
+        <!-- Newsletter -->
+        <div>
+          <h4 class="text-sm font-semibold text-sd-white uppercase tracking-[0.06em] mb-4">Newsletter</h4>
+          <p class="text-sm text-sd-light mb-3">New arrivals and stories, delivered.</p>
+          <div class="flex">
+            <input type="email" placeholder="Email" class="input-sd flex-1 bg-transparent border border-sd-gray text-sd-white text-sm px-3 py-2 rounded-l" style="border-radius: 4px 0 0 4px;">
+            <button class="btn-sd bg-sd-white text-sd-black text-sm font-semibold px-4 py-2 rounded-r" style="border-radius: 0 4px 4px 0;">Join</button>
+          </div>
+        </div>
+      </div>
+      <!-- Bottom bar -->
+      <div class="mt-10 pt-6 border-t border-[#333] flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-4">
+          <!-- Payment icons (simplified) -->
+          <span class="text-[11px] text-sd-light border border-sd-gray px-2 py-0.5 rounded">VISA</span>
+          <span class="text-[11px] text-sd-light border border-sd-gray px-2 py-0.5 rounded">MC</span>
+          <span class="text-[11px] text-sd-light border border-sd-gray px-2 py-0.5 rounded">AMEX</span>
+          <span class="text-[11px] text-sd-light border border-sd-gray px-2 py-0.5 rounded">PAYPAL</span>
+        </div>
+        <div class="flex items-center gap-4 text-[12px] text-sd-light">
+          <span>&copy; 2026 Forme</span>
+          <a href="#" class="link-sd hover:text-sd-white">Privacy</a>
+          <a href="#" class="link-sd hover:text-sd-white">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY CTA BAR -->
+  <div id="stickyCta" class="sticky-cta fixed bottom-0 left-0 right-0 z-40 bg-sd-white border-t border-sd-border px-4 md:px-8 py-3 flex items-center justify-between" style="box-shadow: 0 -2px 8px rgba(0,0,0,0.04);">
+    <div>
+      <p class="text-sm font-medium text-sd-black">Free shipping on orders over $100</p>
+    </div>
+    <a href="#shop" class="btn-sd inline-block bg-sd-black text-sd-white text-sm font-semibold px-6 py-2 rounded" style="border-radius: 4px;">Shop Now</a>
+  </div>
+
+  <script>
+    // Sticky CTA bar: slide up on first scroll
+    const stickyCta = document.getElementById('stickyCta');
+    let hasScrolled = false;
+    window.addEventListener('scroll', () => {
+      if (!hasScrolled && window.scrollY > 100) {
+        hasScrolled = true;
+        stickyCta.classList.add('visible');
+      }
+    });
+  </script>
+</body>
+</html>

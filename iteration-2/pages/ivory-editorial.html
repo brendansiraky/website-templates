@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura &mdash; Architectural Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        paper: '#faf8f5',
+        charcoal: '#1a1a1a',
+        rule: '#e5e0d8',
+      },
+    },
+  },
+}
+</script>
+<style>
+html {
+  scroll-snap-type: y mandatory;
+  background-color: #faf8f5;
+}
+@media (max-width: 640px) {
+  html { scroll-snap-type: none; }
+}
+
+.snap-section {
+  scroll-snap-align: start;
+}
+
+/* Scroll indicator animation */
+@keyframes scrollLine {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(16px); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+.scroll-indicator::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 40px;
+  background-color: #faf8f5;
+  animation: scrollLine 2s ease infinite;
+}
+
+/* Fade in on scroll */
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.fade-in.visible {
+  opacity: 1;
+}
+
+/* Link underline reveal */
+.link-reveal {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.4s ease;
+}
+.link-reveal:hover {
+  text-decoration-color: #1a1a1a;
+}
+.link-reveal:focus-visible {
+  outline: 1px dotted #1a1a1a;
+  outline-offset: 4px;
+}
+.link-reveal:active {
+  opacity: 0.7;
+}
+
+/* Nav background transition */
+.nav-glass {
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+.nav-glass.scrolled {
+  background-color: #faf8f5;
+  border-bottom: 1px solid #e5e0d8;
+}
+
+/* Full screen mobile menu */
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #faf8f5;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.mobile-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Disabled links */
+a[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Image treatment */
+.editorial-img {
+  filter: saturate(0.7) contrast(1.1);
+}
+</style>
+</head>
+<body class="bg-paper text-charcoal antialiased">
+
+<!-- Navigation -->
+<nav id="mainNav" class="nav-glass fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-[5vw] py-6">
+  <a href="#" class="text-sm font-sans font-medium uppercase tracking-[0.15em] text-charcoal link-reveal">Aura</a>
+  <div class="hidden md:flex items-center gap-8">
+    <a href="#work" class="text-sm font-sans font-normal uppercase tracking-[0.15em] text-charcoal link-reveal">Work</a>
+    <a href="#about" class="text-sm font-sans font-normal uppercase tracking-[0.15em] text-charcoal link-reveal">About</a>
+    <a href="#journal" class="text-sm font-sans font-normal uppercase tracking-[0.15em] text-charcoal link-reveal">Journal</a>
+    <a href="#contact" class="text-sm font-sans font-normal uppercase tracking-[0.15em] text-charcoal link-reveal">Contact</a>
+  </div>
+  <button id="menuToggle" class="md:hidden text-sm font-sans font-normal uppercase tracking-[0.15em] text-charcoal" aria-label="Open menu">Menu</button>
+</nav>
+
+<!-- Mobile overlay menu -->
+<div id="mobileOverlay" class="mobile-overlay">
+  <button id="menuClose" class="absolute top-6 right-[5vw] text-sm font-sans uppercase tracking-[0.15em] text-charcoal" aria-label="Close menu">Close</button>
+  <div class="flex flex-col items-center gap-12">
+    <a href="#work" class="mobile-nav-link text-4xl font-serif text-charcoal link-reveal">Work</a>
+    <a href="#about" class="mobile-nav-link text-4xl font-serif text-charcoal link-reveal">About</a>
+    <a href="#journal" class="mobile-nav-link text-4xl font-serif text-charcoal link-reveal">Journal</a>
+    <a href="#contact" class="mobile-nav-link text-4xl font-serif text-charcoal link-reveal">Contact</a>
+  </div>
+</div>
+
+<!-- Hero: Full-bleed editorial image -->
+<section class="snap-section relative w-full h-screen overflow-hidden">
+  <div class="absolute inset-0 bg-charcoal">
+    <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1920&q=80" alt="Architectural facade" class="editorial-img w-full h-full object-cover opacity-70">
+  </div>
+  <div class="relative z-10 h-full flex flex-col items-center justify-center px-[5vw]">
+    <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl xl:text-[96px] font-normal text-paper leading-[1.05] text-center max-w-4xl">Spaces that speak in silence</h1>
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-paper/80 mt-8">Architectural Studio, est. 2009</p>
+  </div>
+  <div class="scroll-indicator absolute bottom-20 left-1/2 -translate-x-1/2 z-10"></div>
+</section>
+
+<!-- Text Section: The Approach -->
+<section id="about" class="snap-section min-h-[60vh] flex flex-col items-center justify-center py-32 md:py-40 px-[5vw]">
+  <div class="max-w-[680px] w-full fade-in">
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal mb-12">The Approach</p>
+    <p class="font-serif text-lg leading-[1.8] text-charcoal mb-12">We design structures that honour the weight of absence. Each project begins with the site itself, listening to what the land and light already know, then carving away until only the essential remains.</p>
+    <p class="font-serif text-lg leading-[1.8] text-charcoal">Material honesty guides every decision. Concrete is left bare, timber ages naturally, and glass frames rather than encloses. We believe restraint is the highest form of ambition.</p>
+  </div>
+</section>
+
+<!-- Full-bleed image -->
+<section class="snap-section w-full">
+  <div class="w-full aspect-video md:h-screen">
+    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80" alt="Modern residence with clean lines" class="editorial-img w-full h-full object-cover fade-in">
+  </div>
+</section>
+
+<!-- Text Section: Selected Work -->
+<section id="work" class="snap-section min-h-[60vh] flex flex-col items-center justify-center py-32 md:py-40 px-[5vw]">
+  <div class="max-w-[680px] w-full fade-in">
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal mb-16">Selected Work</p>
+    <div class="space-y-0">
+      <div class="py-8 border-b border-rule">
+        <p class="font-serif text-lg leading-[1.8] text-charcoal">A private residence on the Algarve coast, where rammed earth walls meet the Atlantic horizon. Completed 2024.</p>
+      </div>
+      <div class="py-8 border-b border-rule">
+        <p class="font-serif text-lg leading-[1.8] text-charcoal">The renovation of a brutalist gallery in Copenhagen, preserving raw concrete while introducing controlled natural light. Completed 2023.</p>
+      </div>
+      <div class="py-8 border-b border-rule">
+        <p class="font-serif text-lg leading-[1.8] text-charcoal">A meditation pavilion in Kyoto, timber and paper, where the boundary between interior and garden dissolves. Completed 2022.</p>
+      </div>
+      <div class="py-8">
+        <a href="#" class="link-reveal font-serif text-lg text-charcoal">View the work</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Full-bleed image 2 -->
+<section class="snap-section w-full">
+  <div class="w-full aspect-[3/4] md:h-screen">
+    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80" alt="Interior with natural light" class="editorial-img w-full h-full object-cover fade-in">
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section class="snap-section min-h-[60vh] flex flex-col items-center justify-center py-32 md:py-40 px-[5vw]">
+  <div class="max-w-[680px] w-full text-center fade-in">
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal mb-16">Testimonial</p>
+    <blockquote class="font-serif text-2xl md:text-3xl italic leading-[1.6] text-charcoal mb-8">"They understood that the most powerful gesture in our home would be the view we chose not to frame."</blockquote>
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal/60">&mdash; Helena Voss, Private Client</p>
+  </div>
+</section>
+
+<!-- Full-bleed image 3 -->
+<section class="snap-section w-full">
+  <div class="w-full aspect-video md:h-screen">
+    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80" alt="Architectural detail in light" class="editorial-img w-full h-full object-cover fade-in">
+  </div>
+</section>
+
+<!-- Journal Section -->
+<section id="journal" class="snap-section min-h-[60vh] flex flex-col items-center justify-center py-32 md:py-40 px-[5vw]">
+  <div class="max-w-[680px] w-full fade-in">
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal mb-16">Journal</p>
+    <div class="space-y-0">
+      <div class="py-8 border-b border-rule">
+        <p class="font-serif text-lg leading-[1.8] text-charcoal">On the ethics of demolition: when preservation fails the living.</p>
+      </div>
+      <div class="py-8 border-b border-rule">
+        <p class="font-serif text-lg leading-[1.8] text-charcoal">Material studies: the patina of Corten steel after twelve seasons.</p>
+      </div>
+      <div class="py-8">
+        <a href="#" class="link-reveal font-serif text-lg text-charcoal">Read more</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Inquiry / Pricing -->
+<section id="contact" class="snap-section min-h-[50vh] flex flex-col items-center justify-center py-32 md:py-40 px-[5vw]">
+  <div class="max-w-[680px] w-full text-center fade-in">
+    <p class="font-sans text-sm uppercase tracking-[0.15em] text-charcoal mb-12">Commissions</p>
+    <p class="font-serif text-lg leading-[1.8] text-charcoal mb-8">Residential projects begin at &euro;180,000. We accept three new commissions per year.</p>
+    <a href="#" class="link-reveal font-serif text-lg text-charcoal">Inquire</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-rule px-[5vw]">
+  <div class="h-20 flex items-center justify-between max-w-[1200px] mx-auto">
+    <span class="font-sans text-sm text-charcoal">Aura</span>
+    <div class="flex gap-6">
+      <a href="#" class="link-reveal font-sans text-sm text-charcoal">Work</a>
+      <a href="#" class="link-reveal font-sans text-sm text-charcoal">About</a>
+      <a href="#" class="link-reveal font-sans text-sm text-charcoal">Contact</a>
+    </div>
+    <span class="font-sans text-sm text-charcoal/60 hidden sm:block">&copy; 2026</span>
+  </div>
+</footer>
+
+<script>
+// Nav background on scroll
+const nav = document.getElementById('mainNav');
+const hero = document.querySelector('section');
+const navObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      nav.classList.remove('scrolled');
+      nav.querySelectorAll('a, button').forEach(function(el) {
+        // Keep charcoal when over hero with white overlay text
+      });
+    } else {
+      nav.classList.add('scrolled');
+    }
+  });
+}, { threshold: 0.1 });
+navObserver.observe(hero);
+
+// Fade in on scroll
+const fadeObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      fadeObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(function(el) {
+  fadeObserver.observe(el);
+});
+
+// Mobile menu
+document.getElementById('menuToggle').addEventListener('click', function() {
+  document.getElementById('mobileOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+document.getElementById('menuClose').addEventListener('click', function() {
+  document.getElementById('mobileOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+});
+document.querySelectorAll('.mobile-nav-link').forEach(function(link) {
+  link.addEventListener('click', function() {
+    document.getElementById('mobileOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+</script>
+
+</body>
+</html>

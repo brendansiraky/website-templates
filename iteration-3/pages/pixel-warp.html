@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Warp — INITIALIZE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            chakra: ['Chakra Petch', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            'pw-dark': '#0a001a',
+            'pw-card': '#12002a',
+            'pw-chrome': '#333366',
+            'pw-magenta': '#ff00ff',
+            'pw-cyan': '#00ffff',
+            'pw-green': '#39ff14',
+            'pw-text': '#f0f0f0',
+            'pw-muted': '#a0a0a0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #0a001a;
+      color: #f0f0f0;
+      overflow-x: hidden;
+    }
+
+    /* ── Scan-line overlay ── */
+    .scanlines::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    /* ── Grid dot substrate ── */
+    .grid-dots {
+      background-image: radial-gradient(circle, rgba(51,51,102,0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @media (max-width: 480px) {
+      .grid-dots { background-size: 24px 24px; }
+    }
+
+    /* ── Chrome text gradient ── */
+    .chrome-text {
+      background: linear-gradient(135deg, #c0c0c0 0%, #ffffff 35%, #a0a0a0 55%, #ffffff 75%, #c0c0c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ── Neon text glow ── */
+    .neon-magenta { text-shadow: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px rgba(255,0,255,0.4); }
+    .neon-cyan { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 50px rgba(0,255,255,0.3); }
+    .neon-green { text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14, 0 0 50px rgba(57,255,20,0.3); }
+    @media (max-width: 480px) {
+      .neon-magenta { text-shadow: 0 0 8px #ff00ff, 0 0 20px rgba(255,0,255,0.4); }
+      .neon-cyan { text-shadow: 0 0 8px #00ffff, 0 0 16px rgba(0,255,255,0.3); }
+      .neon-green { text-shadow: 0 0 8px #39ff14, 0 0 16px rgba(57,255,20,0.3); }
+    }
+
+    /* ── Neon border glow ── */
+    .neon-border-magenta { border: 2px solid #ff00ff; box-shadow: 0 0 10px rgba(255,0,255,0.5), inset 0 0 10px rgba(255,0,255,0.08); }
+    .neon-border-cyan { border: 2px solid #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.5), inset 0 0 10px rgba(0,255,255,0.08); }
+    .neon-border-green { border: 2px solid #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.5), inset 0 0 10px rgba(57,255,20,0.08); }
+
+    /* ── Neon flicker (fluorescent tube effect) ── */
+    @keyframes neon-flicker {
+      0%, 100% { opacity: 1; }
+      41% { opacity: 0.92; }
+      43% { opacity: 1; }
+      67% { opacity: 0.85; }
+      69% { opacity: 1; }
+    }
+    .flicker { animation: neon-flicker 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    /* ── Hue rotate cycle on decorative elements ── */
+    @keyframes hue-cycle { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+    .hue-shift { animation: hue-cycle 8s linear infinite; }
+
+    /* ── Floating geometric rotation ── */
+    @keyframes float-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .geo-float { animation: float-rotate 20s linear infinite; }
+
+    /* ── Glitch hover ── */
+    @keyframes glitch-shift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(2px, -1px); }
+      50% { transform: translate(-1px, 2px); }
+      75% { transform: translate(1px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* ── Section reveal animation ── */
+    @keyframes slide-in-left {
+      from { opacity: 0; transform: translateX(-60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slide-in-right {
+      from { opacity: 0; transform: translateX(60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { opacity: 0; }
+    .reveal.visible { animation: fade-in-up 0.4s ease-out forwards; }
+    .reveal-left.visible { animation: slide-in-left 0.4s ease-out forwards; }
+    .reveal-right.visible { animation: slide-in-right 0.4s ease-out forwards; }
+
+    /* ── Neon section dividers ── */
+    .section-rule {
+      width: 80%;
+      height: 1px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .section-rule::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1px;
+    }
+    .section-rule.magenta { background: #ff00ff; box-shadow: 0 0 12px #ff00ff; }
+    .section-rule.cyan { background: #00ffff; box-shadow: 0 0 12px #00ffff; }
+    .section-rule.green { background: #39ff14; box-shadow: 0 0 12px #39ff14; }
+    .rule-flicker { opacity: 1; transition: opacity 0.1s; }
+
+    /* ── Window chrome ── */
+    .window-chrome {
+      border: 2px solid;
+      background: #12002a;
+    }
+    .window-chrome-header {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      background: rgba(51,51,102,0.4);
+    }
+    .window-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transition: filter 300ms;
+    }
+    .window-chrome:hover .window-dot { filter: brightness(1.5); }
+
+    /* ── Buttons ── */
+    .neon-btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border: 2px solid #ff00ff;
+      background: transparent;
+      color: #f0f0f0;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 0 8px rgba(255,0,255,0.4);
+      transition: box-shadow 200ms, background 200ms;
+      cursor: pointer;
+    }
+    .neon-btn:hover {
+      background: rgba(255,0,255,0.15);
+      box-shadow: 0 0 16px rgba(255,0,255,0.6);
+      animation: glitch-shift 0.1s linear;
+    }
+    .neon-btn:focus-visible {
+      outline: 2px solid #ff00ff;
+      outline-offset: 2px;
+      box-shadow: 0 0 8px #ff00ff;
+    }
+    .neon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0 0 4px rgba(255,0,255,0.4);
+    }
+    .neon-btn.cyan-btn {
+      border-color: #00ffff;
+      box-shadow: 0 0 8px rgba(0,255,255,0.4);
+    }
+    .neon-btn.cyan-btn:hover {
+      background: rgba(0,255,255,0.15);
+      box-shadow: 0 0 16px rgba(0,255,255,0.6);
+    }
+    .neon-btn.green-btn {
+      border-color: #39ff14;
+      box-shadow: 0 0 8px rgba(57,255,20,0.4);
+    }
+    .neon-btn.green-btn:hover {
+      background: rgba(57,255,20,0.15);
+      box-shadow: 0 0 16px rgba(57,255,20,0.6);
+    }
+
+    /* ── Horizontal scroll showcase ── */
+    .showcase-strip {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 0 5vw;
+      scrollbar-width: none;
+    }
+    .showcase-strip::-webkit-scrollbar { display: none; }
+    .showcase-item {
+      flex: 0 0 calc(100vw / 3.5);
+      scroll-snap-align: start;
+    }
+    @media (max-width: 768px) {
+      .showcase-item { flex: 0 0 calc(100vw / 2); }
+    }
+    @media (max-width: 480px) {
+      .showcase-item { flex: 0 0 calc(100vw / 1.2); }
+    }
+
+    /* ── Card hover glow intensify ── */
+    .glow-card { transition: box-shadow 300ms; }
+    .glow-card:hover { box-shadow: 0 0 20px var(--glow-color, rgba(255,0,255,0.5)), inset 0 0 12px var(--glow-color-inner, rgba(255,0,255,0.06)); }
+
+    /* ── Nav ── */
+    .pw-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 950;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      background: rgba(10, 0, 26, 0.6);
+      border-bottom: 1px solid #ff00ff;
+      box-shadow: 0 1px 8px rgba(255,0,255,0.4);
+      transition: background 300ms;
+    }
+    .pw-nav.scrolled { background: rgba(10, 0, 26, 0.95); backdrop-filter: blur(4px); }
+    .pw-nav a {
+      color: #a0a0a0;
+      text-decoration: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 200ms, text-shadow 200ms;
+    }
+    .pw-nav a:hover { color: #ff00ff; text-shadow: 0 0 8px rgba(255,0,255,0.6); }
+    .pw-nav .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    /* ── Mobile menu ── */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      background: #0a001a;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Space Mono', monospace;
+      font-size: 24px;
+      text-transform: uppercase;
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+    .mobile-menu a:nth-child(1) { color: #ff00ff; text-shadow: 0 0 12px rgba(255,0,255,0.5); }
+    .mobile-menu a:nth-child(2) { color: #00ffff; text-shadow: 0 0 12px rgba(0,255,255,0.5); }
+    .mobile-menu a:nth-child(3) { color: #39ff14; text-shadow: 0 0 12px rgba(57,255,20,0.5); }
+    .mobile-menu a:nth-child(4) { color: #ff00ff; text-shadow: 0 0 12px rgba(255,0,255,0.5); }
+    .mobile-menu a:nth-child(5) { color: #00ffff; text-shadow: 0 0 12px rgba(0,255,255,0.5); }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      width: 24px;
+      height: 2px;
+      background: #ff00ff;
+      box-shadow: 0 0 6px rgba(255,0,255,0.5);
+      display: block;
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* ── Recommended pricing card animated border ── */
+    @keyframes border-hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+    .recommended-card { animation: border-hue 8s linear infinite; }
+
+    /* ── Hero stagger animation ── */
+    @keyframes hero-enter {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-stagger > * {
+      opacity: 0;
+      animation: hero-enter 0.6s ease-out forwards;
+    }
+    .hero-stagger > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-stagger > *:nth-child(2) { animation-delay: 0.3s; }
+    .hero-stagger > *:nth-child(3) { animation-delay: 0.5s; }
+    .hero-stagger > *:nth-child(4) { animation-delay: 0.7s; }
+
+    /* ── Responsive typography ── */
+    .hero-headline {
+      font-size: clamp(32px, 6vw, 72px);
+      line-height: 1.1;
+    }
+    .hero-sub {
+      font-size: clamp(18px, 2.5vw, 28px);
+    }
+  </style>
+</head>
+<body class="scanlines grid-dots">
+
+  <!-- ══════════ NAVIGATION ══════════ -->
+  <nav class="pw-nav" id="mainNav">
+    <a href="#" class="logo-text chrome-text">PIXEL WARP</a>
+    <div class="nav-links" style="display:flex;gap:32px;">
+      <a href="#systems">SYSTEMS</a>
+      <a href="#showcase">TRANSMISSIONS</a>
+      <a href="#social">SIGNALS</a>
+      <a href="#pricing">PRICING.EXE</a>
+      <a href="#contact">CONTACT://</a>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu scanlines grid-dots" id="mobileMenu">
+    <a href="#systems" onclick="closeMobileMenu()">SYSTEMS</a>
+    <a href="#showcase" onclick="closeMobileMenu()">TRANSMISSIONS</a>
+    <a href="#social" onclick="closeMobileMenu()">SIGNALS</a>
+    <a href="#pricing" onclick="closeMobileMenu()">PRICING.EXE</a>
+    <a href="#contact" onclick="closeMobileMenu()">CONTACT://</a>
+  </div>
+
+  <!-- ══════════ SECTION 1: HERO ══════════ -->
+  <section id="hero" style="min-height:100vh;position:relative;overflow:hidden;padding-top:56px;">
+
+    <!-- Floating geometric shapes -->
+    <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+      <!-- Wireframe triangle -->
+      <svg class="geo-float" style="position:absolute;top:12%;right:10%;width:120px;height:120px;opacity:0.3;" viewBox="0 0 100 100" fill="none" stroke="#ff00ff" stroke-width="1.5">
+        <polygon points="50,5 95,95 5,95"/>
+      </svg>
+      <!-- Wireframe circle -->
+      <svg class="geo-float" style="position:absolute;top:55%;right:25%;width:80px;height:80px;opacity:0.25;animation-direction:reverse;animation-duration:25s;" viewBox="0 0 100 100" fill="none" stroke="#00ffff" stroke-width="1.5">
+        <circle cx="50" cy="50" r="45"/>
+      </svg>
+      <!-- Wireframe cube -->
+      <svg class="geo-float" style="position:absolute;top:30%;right:5%;width:150px;height:150px;opacity:0.2;animation-duration:30s;" viewBox="0 0 100 100" fill="none" stroke="#39ff14" stroke-width="1">
+        <rect x="20" y="20" width="40" height="40"/>
+        <rect x="40" y="10" width="40" height="40"/>
+        <line x1="20" y1="20" x2="40" y2="10"/>
+        <line x1="60" y1="20" x2="80" y2="10"/>
+        <line x1="60" y1="60" x2="80" y2="50"/>
+        <line x1="20" y1="60" x2="40" y2="50"/>
+      </svg>
+      <!-- Wireframe diamond -->
+      <svg class="geo-float" style="position:absolute;top:70%;left:5%;width:60px;height:60px;opacity:0.2;animation-duration:18s;animation-direction:reverse;" viewBox="0 0 100 100" fill="none" stroke="#ff00ff" stroke-width="1.5">
+        <polygon points="50,5 95,50 50,95 5,50"/>
+      </svg>
+      <!-- Small circles -->
+      <svg class="geo-float" style="position:absolute;top:15%;left:60%;width:40px;height:40px;opacity:0.15;animation-duration:15s;" viewBox="0 0 100 100" fill="none" stroke="#00ffff" stroke-width="2">
+        <circle cx="50" cy="50" r="40"/>
+        <circle cx="50" cy="50" r="20"/>
+      </svg>
+    </div>
+
+    <!-- Hero content — off-center left -->
+    <div class="hero-stagger" style="position:relative;z-index:10;padding:0 5vw;display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 56px);max-width:650px;margin-left:15%;">
+      <p class="font-mono text-pw-muted" style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;">// INITIALIZE PROTOCOL v3.1</p>
+      <h1 class="font-orbitron chrome-text hero-headline flicker" style="font-weight:800;margin-bottom:24px;">
+        WARP YOUR<br>CREATIVE SIGNAL
+      </h1>
+      <p class="neon-magenta hero-sub font-chakra" style="font-weight:500;margin-bottom:8px;">
+        The creative engine built for another dimension.
+      </p>
+      <p style="color:#d0d0d0;font-size:16px;max-width:440px;line-height:1.6;margin-bottom:32px;">
+        Channel your output through neon-lit pipelines. Built for those who refuse to render reality as-is.
+      </p>
+      <div>
+        <a href="#pricing" class="neon-btn">JACK IN</a>
+      </div>
+    </div>
+
+    <!-- Retro window chrome mockup on right side (desktop) -->
+    <div style="position:absolute;top:22%;right:6%;width:340px;display:none;" class="reveal-right" id="heroWindow">
+      <div class="window-chrome neon-border-magenta" style="border-radius:0;">
+        <div class="window-chrome-header">
+          <span class="window-dot" style="background:#ff5f57;"></span>
+          <span class="window-dot" style="background:#ffbd2e;"></span>
+          <span class="window-dot" style="background:#28c840;"></span>
+          <span class="font-mono" style="font-size:11px;color:#a0a0a0;margin-left:8px;">signal_output.exe</span>
+        </div>
+        <div style="padding:20px;background:#12002a;">
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:#39ff14;line-height:1.7;">
+            <span style="color:#a0a0a0;">$</span> initializing warp drive...<br>
+            <span style="color:#a0a0a0;">$</span> loading creative modules<br>
+            <span style="color:#00ffff;">[=====>····] 67%</span><br>
+            <span style="color:#a0a0a0;">$</span> signal locked<br>
+            <span style="color:#ff00ff;">>> READY TO TRANSMIT</span><br>
+            <span class="flicker" style="color:#39ff14;">█</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div style="padding:40px 0;"><div class="section-rule cyan rule-flicker"></div></div>
+
+  <!-- ══════════ SECTION 2: FEATURES ══════════ -->
+  <section id="systems" style="padding:80px 5vw;">
+    <p class="font-mono neon-cyan" style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;margin-left:2%;">// FEATURES</p>
+    <h2 class="font-orbitron chrome-text flicker" style="font-size:clamp(24px,4vw,42px);font-weight:700;margin-bottom:48px;margin-left:2%;">SYSTEM MODULES</h2>
+
+    <div style="display:grid;grid-template-columns:55% 40%;gap:24px;justify-content:start;" class="features-grid">
+
+      <!-- Feature 1 -->
+      <div class="neon-border-cyan glow-card reveal reveal-left" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);background:#12002a;padding:32px;">
+        <div style="font-size:28px;margin-bottom:12px;">&#9670;</div>
+        <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Warp Renderer</h3>
+        <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">Real-time signal processing that bends your output through dimensional filters. No latency. No compromise.</p>
+      </div>
+
+      <!-- Feature 2 (staggered lower) -->
+      <div class="neon-border-cyan glow-card reveal reveal-right" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);background:#12002a;padding:32px;margin-top:40px;">
+        <div style="font-size:28px;margin-bottom:12px;">&#9674;</div>
+        <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Signal Router</h3>
+        <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">Multi-channel creative routing. Split, merge, and redirect your workflows across parallel pipelines.</p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="neon-border-cyan glow-card reveal reveal-left" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);background:#12002a;padding:32px;">
+        <div style="font-size:28px;margin-bottom:12px;">&#9651;</div>
+        <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Chrono Cache</h3>
+        <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">Version everything. Roll back to any point in your creative timeline. Every state. Every pixel. Preserved.</p>
+      </div>
+
+      <!-- Feature 4 (staggered) -->
+      <div class="neon-border-cyan glow-card reveal reveal-right" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);background:#12002a;padding:32px;margin-top:40px;">
+        <div style="font-size:28px;margin-bottom:12px;">&#9633;</div>
+        <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Grid Sync</h3>
+        <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">Real-time collaborative editing across dimensions. Everyone sees the same warp field. Zero desync.</p>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="neon-border-cyan glow-card reveal reveal-left" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);background:#12002a;padding:32px;">
+        <div style="font-size:28px;margin-bottom:12px;">&#9711;</div>
+        <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Neon Toolkit</h3>
+        <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">200+ retro-futuristic components. Glitch effects. Scan-line generators. Chrome text modules. All included.</p>
+      </div>
+
+      <!-- Feature 6 (retro window chrome frame) -->
+      <div class="reveal reveal-right" style="margin-top:40px;">
+        <div class="window-chrome neon-border-cyan glow-card" style="--glow-color:rgba(0,255,255,0.5);--glow-color-inner:rgba(0,255,255,0.06);">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:11px;color:#a0a0a0;margin-left:8px;">module_loader.sys</span>
+          </div>
+          <div style="padding:32px;background:#12002a;">
+            <div style="font-size:28px;margin-bottom:12px;">&#8734;</div>
+            <h3 class="neon-cyan font-chakra" style="font-size:22px;font-weight:600;margin-bottom:10px;">Infinite Layers</h3>
+            <p style="font-size:15px;color:#d0d0d0;line-height:1.6;">Stack unlimited creative dimensions. Non-destructive. Non-linear. Non-stop.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div style="padding:40px 0;"><div class="section-rule green rule-flicker"></div></div>
+
+  <!-- ══════════ SECTION 3: SHOWCASE STRIP (horizontal scroll) ══════════ -->
+  <section id="showcase" style="padding:80px 0;min-height:50vh;display:flex;flex-direction:column;justify-content:center;">
+    <p class="font-mono neon-green" style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;padding-left:5vw;">>>> TRANSMISSIONS</p>
+    <h2 class="font-orbitron chrome-text flicker" style="font-size:clamp(24px,4vw,42px);font-weight:700;margin-bottom:40px;padding-left:5vw;">SIGNAL GALLERY</h2>
+
+    <div class="showcase-strip">
+      <div class="showcase-item">
+        <div class="window-chrome neon-border-green glow-card" style="--glow-color:rgba(57,255,20,0.5);height:100%;">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">render_001.pwf</span>
+          </div>
+          <div style="background:#12002a;padding:24px;height:220px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(255,0,255,0.3),rgba(0,255,255,0.3));display:flex;align-items:center;justify-content:center;">
+              <span class="font-orbitron neon-magenta" style="font-size:20px;font-weight:700;">WARP.01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-item">
+        <div class="window-chrome neon-border-green glow-card" style="--glow-color:rgba(57,255,20,0.5);height:100%;">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">render_002.pwf</span>
+          </div>
+          <div style="background:#12002a;padding:24px;height:220px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;height:100%;background:linear-gradient(45deg,rgba(0,255,255,0.3),rgba(57,255,20,0.3));display:flex;align-items:center;justify-content:center;">
+              <span class="font-orbitron neon-cyan" style="font-size:20px;font-weight:700;">SIGNAL.02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-item">
+        <div class="window-chrome neon-border-green glow-card" style="--glow-color:rgba(57,255,20,0.5);height:100%;">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">render_003.pwf</span>
+          </div>
+          <div style="background:#12002a;padding:24px;height:220px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;height:100%;background:linear-gradient(225deg,rgba(255,0,255,0.4),rgba(57,255,20,0.2));display:flex;align-items:center;justify-content:center;">
+              <span class="font-orbitron neon-green" style="font-size:20px;font-weight:700;">CHROMA.03</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-item">
+        <div class="window-chrome neon-border-green glow-card" style="--glow-color:rgba(57,255,20,0.5);height:100%;">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">render_004.pwf</span>
+          </div>
+          <div style="background:#12002a;padding:24px;height:220px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;height:100%;background:linear-gradient(315deg,rgba(0,255,255,0.4),rgba(255,0,255,0.2));display:flex;align-items:center;justify-content:center;">
+              <span class="font-orbitron neon-magenta" style="font-size:20px;font-weight:700;">FLUX.04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-item">
+        <div class="window-chrome neon-border-green glow-card" style="--glow-color:rgba(57,255,20,0.5);height:100%;">
+          <div class="window-chrome-header">
+            <span class="window-dot" style="background:#ff5f57;"></span>
+            <span class="window-dot" style="background:#ffbd2e;"></span>
+            <span class="window-dot" style="background:#28c840;"></span>
+            <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">render_005.pwf</span>
+          </div>
+          <div style="background:#12002a;padding:24px;height:220px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;height:100%;background:linear-gradient(180deg,rgba(57,255,20,0.3),rgba(0,255,255,0.3));display:flex;align-items:center;justify-content:center;">
+              <span class="font-orbitron neon-green" style="font-size:20px;font-weight:700;">NEON.05</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div style="padding:40px 0;"><div class="section-rule magenta rule-flicker"></div></div>
+
+  <!-- ══════════ SECTION 4: SOCIAL PROOF ══════════ -->
+  <section id="social" style="padding:80px 5vw;">
+    <p class="font-mono neon-green" style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;">>>> WHAT THEY SAY</p>
+    <h2 class="font-orbitron chrome-text flicker" style="font-size:clamp(24px,4vw,42px);font-weight:700;margin-bottom:48px;">SIGNAL INTERCEPTS</h2>
+
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:24px;" class="testimonials-grid">
+
+      <!-- Testimonial 1 -->
+      <div class="neon-border-magenta glow-card reveal" style="--glow-color:rgba(255,0,255,0.5);background:#12002a;padding:32px;">
+        <div style="border-left:4px solid #ff00ff;box-shadow:-4px 0 12px rgba(255,0,255,0.3);padding-left:20px;margin-bottom:20px;">
+          <p style="font-size:22px;font-style:italic;line-height:1.5;color:#f0f0f0;">"Pixel Warp rewired how I think about creative output. Nothing else operates at this frequency."</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:50%;border:2px solid #ff00ff;box-shadow:0 0 8px rgba(255,0,255,0.4);background:#333366;display:flex;align-items:center;justify-content:center;">
+            <span class="font-mono" style="font-size:14px;color:#ff00ff;">KL</span>
+          </div>
+          <span class="font-mono" style="font-size:13px;color:#a0a0a0;">KIRA.LIN // SIGNAL ARCHITECT</span>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="neon-border-cyan glow-card reveal" style="--glow-color:rgba(0,255,255,0.5);background:#12002a;padding:32px;">
+        <div style="border-left:4px solid #00ffff;box-shadow:-4px 0 12px rgba(0,255,255,0.3);padding-left:20px;margin-bottom:20px;">
+          <p style="font-size:22px;font-style:italic;line-height:1.5;color:#f0f0f0;">"The warp renderer changed everything. Frame rates doubled. Creative blocks dissolved."</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:50%;border:2px solid #00ffff;box-shadow:0 0 8px rgba(0,255,255,0.4);background:#333366;display:flex;align-items:center;justify-content:center;">
+            <span class="font-mono" style="font-size:14px;color:#00ffff;">MV</span>
+          </div>
+          <span class="font-mono" style="font-size:13px;color:#a0a0a0;">MARCOS.V // WARP OPERATOR</span>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="neon-border-green glow-card reveal" style="--glow-color:rgba(57,255,20,0.5);background:#12002a;padding:32px;">
+        <div style="border-left:4px solid #39ff14;box-shadow:-4px 0 12px rgba(57,255,20,0.3);padding-left:20px;margin-bottom:20px;">
+          <p style="font-size:22px;font-style:italic;line-height:1.5;color:#f0f0f0;">"My team jacked in three months ago. We haven't looked back at our old pipeline since."</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:50%;border:2px solid #39ff14;box-shadow:0 0 8px rgba(57,255,20,0.4);background:#333366;display:flex;align-items:center;justify-content:center;">
+            <span class="font-mono" style="font-size:14px;color:#39ff14;">TS</span>
+          </div>
+          <span class="font-mono" style="font-size:13px;color:#a0a0a0;">TARA.S // GRID LEAD</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div style="padding:40px 0;"><div class="section-rule cyan rule-flicker"></div></div>
+
+  <!-- ══════════ SECTION 5: PRICING ══════════ -->
+  <section id="pricing" style="padding:80px 5vw;">
+    <p class="font-mono neon-magenta" style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;">TIER_SELECT</p>
+    <h2 class="font-orbitron chrome-text flicker" style="font-size:clamp(24px,4vw,42px);font-weight:700;margin-bottom:48px;">ACCESS LEVELS</h2>
+
+    <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;" class="pricing-grid">
+
+      <!-- Tier 1: Basic -->
+      <div class="window-chrome neon-border-magenta glow-card reveal" style="--glow-color:rgba(255,0,255,0.5);width:280px;">
+        <div class="window-chrome-header">
+          <span class="window-dot" style="background:#ff5f57;"></span>
+          <span class="window-dot" style="background:#ffbd2e;"></span>
+          <span class="window-dot" style="background:#28c840;"></span>
+          <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">basic.tier</span>
+        </div>
+        <div style="background:#12002a;padding:32px;">
+          <h3 class="font-mono" style="font-size:14px;color:#ff00ff;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;">SIGNAL</h3>
+          <p class="chrome-text font-orbitron" style="font-size:36px;font-weight:700;margin-bottom:24px;">19</p>
+          <p class="font-mono" style="font-size:11px;color:#a0a0a0;margin-bottom:24px;">/ monthly cycle</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Warp Renderer (basic)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> 5 active channels
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Grid Sync (2 users)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#333366;">&#10005;</span> <span style="color:#555;">Chrono Cache</span>
+            </li>
+          </ul>
+          <a href="#" class="neon-btn" style="width:100%;text-align:center;">ACTIVATE</a>
+        </div>
+      </div>
+
+      <!-- Tier 2: Pro (Recommended) -->
+      <div class="window-chrome recommended-card glow-card reveal" style="--glow-color:rgba(255,0,255,0.5);width:280px;border:2px solid #ff00ff;box-shadow:0 0 20px rgba(255,0,255,0.4),0 0 40px rgba(0,255,255,0.2);">
+        <div class="window-chrome-header" style="background:rgba(255,0,255,0.15);">
+          <span class="window-dot" style="background:#ff5f57;"></span>
+          <span class="window-dot" style="background:#ffbd2e;"></span>
+          <span class="window-dot" style="background:#28c840;"></span>
+          <span class="font-mono" style="font-size:10px;color:#ff00ff;margin-left:6px;">pro.tier // RECOMMENDED</span>
+        </div>
+        <div style="background:#12002a;padding:32px;">
+          <h3 class="font-mono" style="font-size:14px;color:#ff00ff;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;">WARP</h3>
+          <p class="chrome-text font-orbitron" style="font-size:36px;font-weight:700;margin-bottom:24px;">49</p>
+          <p class="font-mono" style="font-size:11px;color:#a0a0a0;margin-bottom:24px;">/ monthly cycle</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Warp Renderer (full)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Unlimited channels
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Grid Sync (10 users)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Chrono Cache (90 days)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Neon Toolkit
+            </li>
+          </ul>
+          <a href="#" class="neon-btn" style="width:100%;text-align:center;">UPGRADE NOW</a>
+        </div>
+      </div>
+
+      <!-- Tier 3: Enterprise -->
+      <div class="window-chrome neon-border-magenta glow-card reveal" style="--glow-color:rgba(255,0,255,0.5);width:280px;">
+        <div class="window-chrome-header">
+          <span class="window-dot" style="background:#ff5f57;"></span>
+          <span class="window-dot" style="background:#ffbd2e;"></span>
+          <span class="window-dot" style="background:#28c840;"></span>
+          <span class="font-mono" style="font-size:10px;color:#a0a0a0;margin-left:6px;">enterprise.tier</span>
+        </div>
+        <div style="background:#12002a;padding:32px;">
+          <h3 class="font-mono" style="font-size:14px;color:#ff00ff;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;">DIMENSION</h3>
+          <p class="chrome-text font-orbitron" style="font-size:36px;font-weight:700;margin-bottom:24px;">129</p>
+          <p class="font-mono" style="font-size:11px;color:#a0a0a0;margin-bottom:24px;">/ monthly cycle</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;">
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Everything in WARP
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Infinite Layers
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Grid Sync (unlimited)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Chrono Cache (forever)
+            </li>
+            <li style="padding:6px 0;font-size:14px;color:#d0d0d0;display:flex;align-items:center;gap:8px;">
+              <span style="color:#39ff14;">&#10003;</span> Priority signal routing
+            </li>
+          </ul>
+          <a href="#" class="neon-btn" style="width:100%;text-align:center;">INITIALIZE</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div style="padding:40px 0;"><div class="section-rule green rule-flicker"></div></div>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer id="contact" style="padding:48px 5vw 32px;">
+    <div style="border-top:1px solid;border-image:linear-gradient(90deg,#ff00ff,#00ffff,#39ff14) 1;margin-bottom:32px;animation:hue-cycle 8s linear infinite;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <span class="font-orbitron chrome-text" style="font-size:16px;font-weight:700;">PIXEL WARP</span>
+      <div style="display:flex;gap:24px;">
+        <a href="#" class="font-mono" style="font-size:13px;color:#a0a0a0;text-decoration:none;transition:color 200ms,text-shadow 200ms;" onmouseover="this.style.color='#ff00ff';this.style.textShadow='0 0 8px rgba(255,0,255,0.6)';" onmouseout="this.style.color='#a0a0a0';this.style.textShadow='none';">SYSTEMS</a>
+        <a href="#" class="font-mono" style="font-size:13px;color:#a0a0a0;text-decoration:none;transition:color 200ms,text-shadow 200ms;" onmouseover="this.style.color='#00ffff';this.style.textShadow='0 0 8px rgba(0,255,255,0.6)';" onmouseout="this.style.color='#a0a0a0';this.style.textShadow='none';">DOCS</a>
+        <a href="#" class="font-mono" style="font-size:13px;color:#a0a0a0;text-decoration:none;transition:color 200ms,text-shadow 200ms;" onmouseover="this.style.color='#39ff14';this.style.textShadow='0 0 8px rgba(57,255,20,0.6)';" onmouseout="this.style.color='#a0a0a0';this.style.textShadow='none';">CONTACT://</a>
+      </div>
+    </div>
+    <p class="font-mono" style="font-size:13px;color:#555;margin-top:24px;text-align:center;">&copy; 2026 PIXEL WARP SYSTEMS. ALL RIGHTS RESERVED. NO SIGNAL LOST.</p>
+  </footer>
+
+  <script>
+    // ── Nav scroll effect ──
+    const nav = document.getElementById('mainNav');
+    const heroSection = document.getElementById('hero');
+    const observer = new IntersectionObserver(([entry]) => {
+      nav.classList.toggle('scrolled', !entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(heroSection);
+
+    // ── Mobile menu toggle ──
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburgerBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+    function closeMobileMenu() {
+      mobileMenu.classList.remove('open');
+    }
+
+    // ── Scroll reveal with IntersectionObserver ──
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // ── Section rule flicker on enter ──
+    const ruleEls = document.querySelectorAll('.rule-flicker');
+    const ruleObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          el.style.opacity = '0.7';
+          setTimeout(() => el.style.opacity = '1', 100);
+        }
+      });
+    }, { threshold: 0.5 });
+    ruleEls.forEach(el => ruleObserver.observe(el));
+
+    // ── Show hero window on desktop ──
+    const heroWindow = document.getElementById('heroWindow');
+    if (window.innerWidth > 1100) {
+      heroWindow.style.display = 'block';
+      heroWindow.classList.add('visible');
+    }
+    window.addEventListener('resize', () => {
+      heroWindow.style.display = window.innerWidth > 1100 ? 'block' : 'none';
+    });
+
+    // ── Responsive features grid ──
+    const featuresGrid = document.querySelector('.features-grid');
+    function updateFeatureGrid() {
+      if (window.innerWidth <= 768) {
+        featuresGrid.style.gridTemplateColumns = '1fr';
+        document.querySelectorAll('.features-grid > div').forEach(el => el.style.marginTop = '0');
+      } else {
+        featuresGrid.style.gridTemplateColumns = '55% 40%';
+      }
+    }
+    updateFeatureGrid();
+    window.addEventListener('resize', updateFeatureGrid);
+
+    // ── Responsive testimonials grid ──
+    const testimonialsGrid = document.querySelector('.testimonials-grid');
+    function updateTestimonialsGrid() {
+      if (window.innerWidth <= 768) {
+        testimonialsGrid.style.gridTemplateColumns = '1fr';
+      } else {
+        testimonialsGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+      }
+    }
+    updateTestimonialsGrid();
+    window.addEventListener('resize', updateTestimonialsGrid);
+
+    // ── Responsive hero positioning ──
+    const heroContent = document.querySelector('.hero-stagger');
+    function updateHeroPos() {
+      if (window.innerWidth <= 480) {
+        heroContent.style.marginLeft = 'auto';
+        heroContent.style.marginRight = 'auto';
+        heroContent.style.textAlign = 'center';
+      } else if (window.innerWidth <= 768) {
+        heroContent.style.marginLeft = '8%';
+        heroContent.style.marginRight = 'auto';
+        heroContent.style.textAlign = 'left';
+      } else {
+        heroContent.style.marginLeft = '15%';
+        heroContent.style.marginRight = 'auto';
+        heroContent.style.textAlign = 'left';
+      }
+    }
+    updateHeroPos();
+    window.addEventListener('resize', updateHeroPos);
+  </script>
+</body>
+</html>

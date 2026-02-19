@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Bazaar — GRAB IT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            'neon-pink': '#ff2d87',
+            'neon-orange': '#ff6b2b',
+            'neon-yellow': '#ffe600',
+            'neon-purple': '#b026ff',
+            'neon-blue': '#00b4ff',
+            'neon-green': '#39ff14',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Space Grotesk', sans-serif; cursor: crosshair; }
+    button, a, [role="button"] { cursor: pointer; }
+
+    /* Background patterns */
+    .pattern-dots {
+      background-image: repeating-radial-gradient(circle, currentColor 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+    .pattern-stripes {
+      background-image: repeating-linear-gradient(45deg, currentColor 0px, currentColor 2px, transparent 2px, transparent 10px);
+    }
+    .pattern-checks {
+      background-image: conic-gradient(currentColor 25%, transparent 25%, transparent 50%, currentColor 50%, currentColor 75%, transparent 75%);
+      background-size: 20px 20px;
+    }
+    .pattern-dots-sm {
+      background-image: repeating-radial-gradient(circle, currentColor 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    /* Entrance animations */
+    @keyframes tileEnter {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .tile-animate {
+      opacity: 0;
+      animation: tileEnter 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    .pulse-el {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .pulse-el:hover {
+      animation: none;
+      transform: scale(1.05);
+    }
+
+    /* Interactive states */
+    .tile-hover {
+      transition: transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 300ms ease;
+    }
+    .btn-bazaar {
+      transition: background-color 0ms steps(1), color 0ms steps(1);
+    }
+    .btn-bazaar:active { transform: scale(0.95); }
+    .btn-bazaar:focus { outline: 3px dashed #39ff14; outline-offset: 2px; }
+    .btn-bazaar:disabled {
+      background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.3) 4px, rgba(0,0,0,0.3) 8px);
+      filter: saturate(0.3);
+    }
+
+    .link-tile:hover { text-decoration: none; }
+    .link-tile:focus { outline: 3px dashed #ff2d87; outline-offset: 2px; }
+
+    /* Nav mobile takeover */
+    .nav-takeover {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #000;
+    }
+    .nav-takeover.active { display: grid; }
+
+    /* Diagonal separator */
+    .diagonal-sep {
+      height: 3px;
+      width: 100vw;
+      transform: rotate(1deg);
+    }
+
+    @media (max-width: 768px) {
+      .pattern-dots, .pattern-dots-sm {
+        background-size: 14px 14px;
+      }
+      .pattern-stripes {
+        background-image: repeating-linear-gradient(45deg, currentColor 0px, currentColor 1.5px, transparent 1.5px, transparent 8px);
+      }
+      .pattern-checks {
+        background-size: 14px 14px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-black overflow-x-hidden font-grotesk">
+
+  <!-- NAVIGATION: Row of mismatched colored tiles -->
+  <nav class="fixed top-0 left-0 right-0 z-[999] flex items-center gap-1 px-2 py-1" id="mainNav">
+    <a href="#" class="tile-hover inline-block bg-neon-pink border-[3px] border-neon-yellow px-6 py-2 -rotate-2 hover:rotate-[4deg]" style="min-width:140px">
+      <span class="text-white text-sm font-bold uppercase tracking-wide">NEON BAZAAR</span>
+    </a>
+    <a href="#stuff" class="tile-hover hidden md:inline-block bg-neon-orange border-[3px] border-neon-blue px-4 py-2 rotate-1 hover:rotate-[3deg] hover:bg-neon-purple">
+      <span class="text-white text-[13px] font-bold uppercase">STUFF</span>
+    </a>
+    <a href="#prices" class="tile-hover hidden md:inline-block bg-neon-purple border-[3px] border-neon-green px-5 py-2 -rotate-1 hover:rotate-[2deg] hover:bg-neon-yellow">
+      <span class="text-white text-[13px] font-bold uppercase">PRICES</span>
+    </a>
+    <a href="#who" class="tile-hover hidden md:inline-block bg-neon-blue border-[3px] border-neon-pink px-3 py-2 rotate-2 hover:rotate-[4deg] hover:bg-neon-orange">
+      <span class="text-black text-[13px] font-bold uppercase">WHO??</span>
+    </a>
+    <a href="#contact" class="tile-hover hidden md:inline-block bg-neon-green border-[3px] border-neon-orange px-4 py-2 -rotate-1 hover:rotate-[3deg] hover:bg-neon-pink">
+      <span class="text-black text-[13px] font-bold uppercase">HIT US UP</span>
+    </a>
+    <button class="md:hidden ml-auto bg-neon-yellow border-[3px] border-neon-pink px-3 py-2 rotate-1" onclick="document.getElementById('navTakeover').classList.toggle('active')">
+      <span class="text-black text-[13px] font-bold uppercase">MENU</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Nav Takeover -->
+  <div class="nav-takeover grid grid-cols-2 gap-2 p-4" id="navTakeover">
+    <button class="absolute top-4 right-4 z-[1001] bg-neon-pink border-[3px] border-neon-yellow px-3 py-1 text-white text-[13px] font-bold uppercase rotate-2" onclick="document.getElementById('navTakeover').classList.remove('active')">CLOSE</button>
+    <a href="#" onclick="document.getElementById('navTakeover').classList.remove('active')" class="bg-neon-pink border-[3px] border-neon-yellow flex items-center justify-center text-white text-xl font-bold uppercase rotate-1 pattern-dots text-neon-pink/[0.15]">
+      <span class="text-white">HOME</span>
+    </a>
+    <a href="#stuff" onclick="document.getElementById('navTakeover').classList.remove('active')" class="bg-neon-orange border-[3px] border-neon-blue flex items-center justify-center text-white text-xl font-bold uppercase -rotate-2 pattern-stripes text-neon-orange/[0.15]">
+      <span class="text-white">STUFF</span>
+    </a>
+    <a href="#prices" onclick="document.getElementById('navTakeover').classList.remove('active')" class="bg-neon-purple border-[3px] border-neon-green flex items-center justify-center text-white text-xl font-bold uppercase rotate-2 pattern-checks text-neon-purple/[0.15]">
+      <span class="text-white">PRICES</span>
+    </a>
+    <a href="#who" onclick="document.getElementById('navTakeover').classList.remove('active')" class="bg-neon-blue border-[3px] border-neon-pink flex items-center justify-center text-black text-xl font-bold uppercase -rotate-1 pattern-dots text-neon-blue/[0.15]">
+      <span class="text-black">WHO??</span>
+    </a>
+    <a href="#contact" onclick="document.getElementById('navTakeover').classList.remove('active')" class="col-span-2 bg-neon-green border-[3px] border-neon-orange flex items-center justify-center text-black text-xl font-bold uppercase rotate-1 pattern-stripes text-neon-green/[0.15]">
+      <span class="text-black">HIT US UP</span>
+    </a>
+  </div>
+
+  <!-- HERO: Full viewport height collage -->
+  <section class="relative min-h-screen overflow-hidden pt-16" style="background: repeating-radial-gradient(circle, rgba(255,45,135,0.15) 1.5px, transparent 1.5px); background-size: 20px 20px; background-color: #000;">
+    <!-- Scattered geometric shapes -->
+    <div class="pulse-el absolute top-[15vh] right-[10vw] w-24 h-24 rounded-full bg-neon-yellow opacity-60 mix-blend-screen z-0"></div>
+    <div class="pulse-el absolute top-[60vh] left-[5vw] w-16 h-16 bg-neon-green opacity-50 mix-blend-screen z-0 rotate-45"></div>
+    <div class="pulse-el absolute bottom-[20vh] right-[30vw] w-20 h-20 bg-neon-blue opacity-40 mix-blend-screen z-0" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+    <div class="pulse-el absolute top-[40vh] right-[20vw] w-32 h-32 rounded-full border-4 border-neon-purple opacity-40 mix-blend-screen z-0"></div>
+
+    <!-- Rotated text block -->
+    <div class="absolute top-[10vh] left-[5vw] z-10 -rotate-3">
+      <h1 class="text-neon-pink text-[clamp(40px,8vw,80px)] font-bold leading-none tracking-tight" style="letter-spacing: -0.02em;">
+        NEON
+      </h1>
+      <h1 class="text-neon-yellow text-[clamp(28px,5vw,48px)] font-medium leading-none tracking-tight mt-2" style="letter-spacing: -0.02em;">
+        BAZAAR
+      </h1>
+      <p class="text-white text-base mt-4 max-w-sm">THE LOUDEST DROP OF THE YEAR. EVERYTHING YOU WANT. NOTHING YOU NEED.</p>
+    </div>
+
+    <!-- Tilted image overlay -->
+    <div class="absolute top-[15vh] right-0 w-[45vw] h-[60vh] rotate-[4deg] border-4 border-neon-blue z-5 overflow-hidden" style="filter: saturate(200%) contrast(120%);">
+      <div class="w-full h-full bg-gradient-to-br from-neon-purple via-neon-pink to-neon-orange opacity-80"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="absolute bottom-[10vh] left-1/2 -translate-x-1/2 z-20">
+      <button class="btn-bazaar bg-neon-pink text-white text-xl font-bold uppercase px-12 py-5 border-[3px] border-neon-yellow hover:bg-white hover:text-neon-pink" style="height: 64px;">
+        GRAB IT
+      </button>
+    </div>
+  </section>
+
+  <!-- FEATURES: CHECK THIS -->
+  <section id="stuff" class="relative py-12 px-2" style="background: repeating-linear-gradient(45deg, rgba(176,38,255,0.12) 0px, rgba(176,38,255,0.12) 2px, transparent 2px, transparent 10px); background-color: #000;">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-block bg-neon-orange border-[3px] border-neon-green px-4 py-1 rotate-2 mb-6">
+        <span class="text-black text-[13px] font-bold uppercase">CHECK THIS</span>
+      </div>
+
+      <!-- Irregular masonry grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 auto-rows-[minmax(120px,auto)]">
+        <!-- Feature 1: 3 col wide -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-3 row-span-2 bg-neon-pink border-[3px] border-neon-yellow p-4 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 0ms;">
+          <span class="text-white text-[clamp(40px,6vw,80px)] font-bold leading-none uppercase block">DROPS</span>
+          <p class="text-white text-sm mt-2">NEW STUFF EVERY WEEK. NEVER THE SAME THING TWICE. LIMITED RUNS ONLY.</p>
+        </div>
+        <!-- Feature 2: 1x1 -->
+        <div class="tile-animate tile-hover bg-neon-yellow border-[3px] border-neon-purple p-4 -rotate-1 hover:rotate-[2deg]" style="animation-delay: 50ms;">
+          <span class="text-black text-4xl">&#9733;</span>
+          <span class="text-black text-[14px] font-bold uppercase block mt-1">RATED</span>
+        </div>
+        <!-- Feature 3: 2 col -->
+        <div class="tile-animate tile-hover col-span-2 bg-neon-blue border-[3px] border-neon-orange p-4 rotate-[3deg] hover:rotate-[5deg]" style="animation-delay: 100ms;">
+          <span class="text-black text-xl font-bold uppercase">WORLDWIDE SHIPPING</span>
+          <p class="text-black text-sm">WE SHIP EVERYWHERE. YES EVEN THERE.</p>
+        </div>
+        <!-- Feature 4: 1x1 -->
+        <div class="tile-animate tile-hover bg-neon-green border-[3px] border-neon-pink p-4 rotate-2 hover:rotate-[4deg]" style="animation-delay: 150ms;">
+          <span class="text-black text-4xl">&#9889;</span>
+          <span class="text-black text-[14px] font-bold uppercase block mt-1">FAST</span>
+        </div>
+        <!-- Feature 5: 2 col wide -->
+        <div class="tile-animate tile-hover col-span-2 bg-neon-purple border-[3px] border-neon-yellow p-4 -rotate-[2deg] hover:rotate-0" style="animation-delay: 200ms;">
+          <span class="text-white text-2xl font-bold uppercase">NO FAKES</span>
+          <p class="text-white text-sm">100% AUTHENTIC. ALWAYS. WE CHECK EVERYTHING.</p>
+        </div>
+        <!-- Feature 6: 1x1 -->
+        <div class="tile-animate tile-hover bg-neon-orange border-[3px] border-neon-blue p-4 rotate-[3deg] hover:rotate-[5deg]" style="animation-delay: 250ms;">
+          <span class="text-white text-4xl">&#10024;</span>
+          <span class="text-white text-[14px] font-bold uppercase block mt-1">FRESH</span>
+        </div>
+        <!-- Feature 7: 3 col wide -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-3 bg-neon-yellow border-[3px] border-neon-pink p-4 rotate-1 hover:rotate-[3deg]" style="animation-delay: 300ms;">
+          <span class="text-black text-3xl font-bold uppercase">FREE RETURNS</span>
+          <p class="text-black text-sm">DON'T LIKE IT? SEND IT BACK. NO DRAMA.</p>
+        </div>
+        <!-- Feature 8: 2 col -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-2 bg-neon-green border-[3px] border-neon-purple p-4 -rotate-[3deg] hover:rotate-[-1deg]" style="animation-delay: 350ms;">
+          <span class="text-black text-xl font-bold uppercase">24/7 SUPPORT</span>
+          <p class="text-black text-sm">WE NEVER SLEEP. HIT US UP ANYTIME.</p>
+        </div>
+        <!-- Feature 9: 1x1 -->
+        <div class="tile-animate tile-hover bg-neon-pink border-[3px] border-neon-green p-4 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 400ms;">
+          <span class="text-white text-4xl">&#128293;</span>
+          <span class="text-white text-[14px] font-bold uppercase block mt-1">HOT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS: scattered among more tiles -->
+  <section id="who" class="relative py-12 px-2" style="background: conic-gradient(rgba(0,180,255,0.1) 25%, transparent 25%, transparent 50%, rgba(0,180,255,0.1) 50%, rgba(0,180,255,0.1) 75%, transparent 75%); background-size: 20px 20px; background-color: #000;">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-block bg-neon-green border-[3px] border-neon-pink px-4 py-1 -rotate-1 mb-6">
+        <span class="text-black text-[13px] font-bold uppercase">THE GOOD STUFF</span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 auto-rows-[minmax(100px,auto)]">
+        <!-- Testimonial 1 (sticky note) -->
+        <div class="tile-animate tile-hover col-span-2 bg-neon-yellow border-[3px] border-neon-orange p-5 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 0ms;">
+          <p class="text-black text-xl font-bold leading-tight">"BEST THING I BOUGHT THIS YEAR. NO CAP."</p>
+          <span class="text-black/70 text-[12px] uppercase font-mono mt-3 block">- JAKE M.</span>
+        </div>
+        <!-- Filler tile -->
+        <div class="tile-animate tile-hover bg-neon-purple border-[3px] border-neon-yellow p-4 -rotate-[3deg] hover:rotate-[-1deg]" style="animation-delay: 50ms;">
+          <span class="text-white text-3xl font-bold">!!!</span>
+        </div>
+        <!-- Testimonial 2 -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-3 row-span-2 bg-neon-pink border-[3px] border-neon-blue p-5 -rotate-[1deg] hover:rotate-[1deg]" style="animation-delay: 100ms;">
+          <p class="text-white text-xl font-bold leading-tight">"I TELL EVERYONE ABOUT THIS PLACE. OBSESSED. THE DROPS ARE INSANE."</p>
+          <span class="text-white/70 text-[12px] uppercase font-mono mt-3 block">- PRIYA K.</span>
+        </div>
+        <!-- Filler tile -->
+        <div class="tile-animate tile-hover bg-neon-blue border-[3px] border-neon-green p-4 rotate-[3deg] hover:rotate-[5deg]" style="animation-delay: 150ms;">
+          <span class="text-black text-5xl">&#9829;</span>
+        </div>
+        <!-- Filler tile -->
+        <div class="tile-animate tile-hover bg-neon-orange border-[3px] border-neon-purple p-4 -rotate-[2deg] hover:rotate-0" style="animation-delay: 200ms;">
+          <span class="text-white text-4xl font-bold">GO</span>
+        </div>
+        <!-- Testimonial 3 -->
+        <div class="tile-animate tile-hover col-span-2 bg-neon-green border-[3px] border-neon-pink p-5 rotate-[1deg] hover:rotate-[3deg]" style="animation-delay: 250ms;">
+          <p class="text-black text-xl font-bold leading-tight">"SHIPPING WAS CRAZY FAST. GOT IT IN 2 DAYS."</p>
+          <span class="text-black/70 text-[12px] uppercase font-mono mt-3 block">- ALEX R.</span>
+        </div>
+        <!-- Filler tile -->
+        <div class="tile-animate tile-hover bg-neon-yellow border-[3px] border-neon-blue p-4 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 300ms;">
+          <span class="text-black text-3xl font-bold">YO</span>
+        </div>
+        <!-- Testimonial 4 -->
+        <div class="tile-animate tile-hover col-span-2 bg-neon-blue border-[3px] border-neon-yellow p-5 -rotate-[2deg] hover:rotate-0" style="animation-delay: 350ms;">
+          <p class="text-black text-xl font-bold leading-tight">"FINALLY A PLACE THAT GETS IT. FIRE SELECTION."</p>
+          <span class="text-black/70 text-[12px] uppercase font-mono mt-3 block">- TOMAS L.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE THINGS section -->
+  <section class="relative py-12 px-2" style="background: repeating-radial-gradient(circle, rgba(57,255,20,0.12) 1.5px, transparent 1.5px); background-size: 20px 20px; background-color: #000;">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-block bg-neon-purple border-[3px] border-neon-yellow px-4 py-1 rotate-1 mb-6">
+        <span class="text-white text-[13px] font-bold uppercase">MORE THINGS</span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 auto-rows-[minmax(100px,auto)]">
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-2 bg-neon-orange border-[3px] border-neon-green p-4 -rotate-[2deg] hover:rotate-0" style="animation-delay: 0ms;">
+          <span class="text-white text-2xl font-bold uppercase">CURATED BY US</span>
+          <p class="text-white text-sm">WE PICK ONLY THE GOOD STUFF. TRUST.</p>
+        </div>
+        <div class="tile-animate tile-hover bg-neon-pink border-[3px] border-neon-blue p-4 rotate-[3deg] hover:rotate-[5deg]" style="animation-delay: 50ms;">
+          <span class="text-white text-4xl">&#127881;</span>
+        </div>
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-3 bg-neon-yellow border-[3px] border-neon-purple p-4 -rotate-1 hover:rotate-[1deg]" style="animation-delay: 100ms;">
+          <span class="text-black text-3xl font-bold uppercase">COMMUNITY FIRST</span>
+          <p class="text-black text-sm">BUILT FOR THE PEOPLE. BY THE PEOPLE. YOU GET IT.</p>
+        </div>
+        <div class="tile-animate tile-hover col-span-2 bg-neon-green border-[3px] border-neon-orange p-4 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 150ms;">
+          <span class="text-black text-xl font-bold uppercase">MEMBER PERKS</span>
+          <p class="text-black text-sm">EARLY ACCESS. EXCLUSIVE DROPS. VIP TREATMENT.</p>
+        </div>
+        <div class="tile-animate tile-hover bg-neon-blue border-[3px] border-neon-pink p-4 -rotate-[3deg] hover:rotate-[-1deg]" style="animation-delay: 200ms;">
+          <span class="text-black text-4xl">&#9733;</span>
+        </div>
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-3 row-span-2 bg-neon-purple border-[3px] border-neon-yellow p-6 rotate-1 hover:rotate-[3deg]" style="animation-delay: 250ms; filter: saturate(200%) contrast(120%);">
+          <div class="w-full h-full bg-gradient-to-br from-neon-pink via-neon-orange to-neon-yellow rounded opacity-60"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="prices" class="relative py-12 px-2" style="background: repeating-linear-gradient(45deg, rgba(255,45,135,0.1) 0px, rgba(255,45,135,0.1) 2px, transparent 2px, transparent 10px); background-color: #000;">
+    <div class="max-w-7xl mx-auto">
+      <div class="inline-block bg-neon-blue border-[3px] border-neon-orange px-4 py-1 -rotate-2 mb-6">
+        <span class="text-black text-[13px] font-bold uppercase">PRICES</span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 auto-rows-[minmax(100px,auto)]">
+        <!-- Starter tier -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-2 bg-neon-yellow border-[3px] border-neon-purple p-4 rotate-[2deg] hover:rotate-[4deg]" style="animation-delay: 0ms;">
+          <span class="text-black text-[13px] font-bold uppercase block">BASIC</span>
+          <span class="text-black text-[48px] font-bold leading-none">$9</span>
+          <span class="text-black text-sm font-bold">/MO</span>
+          <ul class="text-black text-[13px] mt-2 space-y-1">
+            <li>5 DROPS PER MONTH</li>
+            <li>STANDARD SHIPPING</li>
+            <li>COMMUNITY ACCESS</li>
+          </ul>
+          <button class="btn-bazaar bg-black text-neon-yellow font-bold text-sm uppercase px-4 py-2 mt-3 border-[3px] border-neon-purple hover:bg-neon-yellow hover:text-black w-full">
+            YEAH.
+          </button>
+        </div>
+
+        <!-- Recommended tier: largest tile -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-2 row-span-2 bg-neon-pink border-[3px] border-neon-green p-5 -rotate-[1deg] hover:rotate-[1deg]" style="animation-delay: 100ms;">
+          <span class="text-white text-[13px] font-bold uppercase block">PRO</span>
+          <span class="text-white text-[48px] font-bold leading-none">$29</span>
+          <span class="text-white text-sm font-bold">/MO</span>
+          <ul class="text-white text-[13px] mt-3 space-y-1">
+            <li>UNLIMITED DROPS</li>
+            <li>FREE PRIORITY SHIPPING</li>
+            <li>VIP EARLY ACCESS</li>
+            <li>EXCLUSIVE COLLABS</li>
+            <li>MEMBERS-ONLY EVENTS</li>
+            <li>FREE RETURNS</li>
+          </ul>
+          <button class="btn-bazaar bg-neon-yellow text-black font-bold text-lg uppercase px-6 py-3 mt-4 border-[3px] border-neon-blue hover:bg-black hover:text-neon-yellow w-full">
+            TAKE MY MONEY
+          </button>
+        </div>
+
+        <!-- Top tier -->
+        <div class="tile-animate tile-hover col-span-2 lg:col-span-2 bg-neon-green border-[3px] border-neon-orange p-4 rotate-[3deg] hover:rotate-[5deg]" style="animation-delay: 200ms;">
+          <span class="text-black text-[13px] font-bold uppercase block">CREW</span>
+          <span class="text-black text-[48px] font-bold leading-none">$59</span>
+          <span class="text-black text-sm font-bold">/MO</span>
+          <ul class="text-black text-[13px] mt-2 space-y-1">
+            <li>EVERYTHING IN PRO</li>
+            <li>PERSONAL SHOPPER</li>
+            <li>RESALE PRIORITY</li>
+          </ul>
+          <button class="btn-bazaar bg-black text-neon-green font-bold text-sm uppercase px-4 py-2 mt-3 border-[3px] border-neon-pink hover:bg-neon-green hover:text-black w-full">
+            GO GO GO
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER: Dense colorful mega-footer as masonry grid -->
+  <footer id="contact" class="relative py-12 px-2" style="background: conic-gradient(rgba(255,230,0,0.08) 25%, transparent 25%, transparent 50%, rgba(255,230,0,0.08) 50%, rgba(255,230,0,0.08) 75%, transparent 75%); background-size: 20px 20px; background-color: #000;">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 auto-rows-[minmax(60px,auto)]">
+        <!-- Logo tile -->
+        <div class="col-span-2 bg-neon-pink border-[3px] border-neon-yellow p-4 -rotate-1">
+          <span class="text-white text-2xl font-bold uppercase">NEON BAZAAR</span>
+          <p class="text-white text-[13px] mt-1">THE LOUDEST MARKETPLACE ONLINE</p>
+        </div>
+        <!-- Nav tiles -->
+        <div class="bg-neon-orange border-[3px] border-neon-blue p-3 rotate-[2deg]">
+          <span class="text-white text-[13px] font-bold uppercase block">SHOP</span>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">NEW DROPS</a>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">TRENDING</a>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">SALE</a>
+        </div>
+        <div class="bg-neon-purple border-[3px] border-neon-green p-3 -rotate-1">
+          <span class="text-white text-[13px] font-bold uppercase block">INFO</span>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">ABOUT US</a>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">FAQ</a>
+          <a href="#" class="link-tile text-white text-[12px] block hover:text-neon-yellow">RETURNS</a>
+        </div>
+        <div class="bg-neon-blue border-[3px] border-neon-pink p-3 rotate-1">
+          <span class="text-black text-[13px] font-bold uppercase block">FOLLOW</span>
+          <a href="#" class="link-tile text-black text-[12px] block hover:text-neon-pink">INSTAGRAM</a>
+          <a href="#" class="link-tile text-black text-[12px] block hover:text-neon-pink">TIKTOK</a>
+          <a href="#" class="link-tile text-black text-[12px] block hover:text-neon-pink">TWITTER</a>
+        </div>
+        <div class="bg-neon-green border-[3px] border-neon-orange p-3 -rotate-2">
+          <span class="text-black text-[13px] font-bold uppercase block">LEGAL</span>
+          <a href="#" class="link-tile text-black text-[12px] block hover:text-neon-purple">TERMS</a>
+          <a href="#" class="link-tile text-black text-[12px] block hover:text-neon-purple">PRIVACY</a>
+        </div>
+        <!-- Social icon tiles -->
+        <div class="bg-neon-yellow border-[3px] border-neon-purple p-2 flex items-center justify-center rotate-[3deg]">
+          <span class="text-black text-2xl">&#9733;</span>
+        </div>
+        <div class="bg-neon-pink border-[3px] border-neon-green p-2 flex items-center justify-center -rotate-2">
+          <span class="text-white text-2xl">&#9829;</span>
+        </div>
+        <div class="bg-neon-orange border-[3px] border-neon-yellow p-2 flex items-center justify-center rotate-1">
+          <span class="text-white text-2xl">&#9889;</span>
+        </div>
+        <div class="col-span-2 lg:col-span-3 bg-neon-purple border-[3px] border-neon-blue p-3 -rotate-1">
+          <span class="text-white text-[12px] uppercase">&copy; 2026 NEON BAZAAR. ALL RIGHTS RESERVED. STAY LOUD.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll animation observer -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.style.animationDelay || '0ms';
+          entry.target.style.animationDelay = delay;
+          entry.target.classList.add('tile-animate');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.tile-animate').forEach(el => {
+      el.style.opacity = '0';
+      el.style.animation = 'none';
+      observer.observe(el);
+    });
+
+    // Re-trigger animations when observed
+    const animObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          el.style.animation = '';
+          el.classList.add('tile-animate');
+          animObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    // After initial load, set up proper scroll animations
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.tile-animate').forEach(el => {
+        el.style.opacity = '';
+        el.style.animation = '';
+      });
+    });
+  </script>
+</body>
+</html>

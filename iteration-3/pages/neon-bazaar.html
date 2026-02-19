@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Bazaar — GRAB IT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            grotesk: ['Space Grotesk', 'sans-serif'],
+            archivo: ['Archivo Black', 'sans-serif'],
+          },
+          colors: {
+            'nb-pink': '#ff2d87',
+            'nb-orange': '#ff6b2b',
+            'nb-yellow': '#ffe600',
+            'nb-purple': '#b026ff',
+            'nb-blue': '#00b4ff',
+            'nb-green': '#39ff14',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: crosshair;
+      background: #111;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    button, a, [role="button"] { cursor: pointer; }
+
+    /* ── Background patterns ── */
+    .pattern-dots {
+      background-image: repeating-radial-gradient(circle, rgba(255,255,255,0.12) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+    .pattern-stripes {
+      background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0px, rgba(255,255,255,0.1) 2px, transparent 2px, transparent 10px);
+    }
+    .pattern-checks {
+      background-image: conic-gradient(rgba(255,255,255,0.08) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.08) 75%, transparent 75%);
+      background-size: 20px 20px;
+    }
+    @media (max-width: 480px) {
+      .pattern-dots { background-size: 14px 14px; }
+      .pattern-checks { background-size: 14px 14px; }
+    }
+
+    /* ── Entrance animations ── */
+    @keyframes tileEnter {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .tile-animate {
+      opacity: 0;
+    }
+    .tile-animate.visible {
+      animation: tileEnter 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    .pulse-el {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .pulse-el:hover {
+      animation: none;
+      transform: scale(1.05);
+    }
+
+    /* ── Tile hover ── */
+    .tile-hover {
+      transition: transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 300ms ease;
+    }
+
+    /* ── Button bazaar ── */
+    .btn-bazaar {
+      display: inline-block;
+      padding: 16px 32px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 3px solid;
+      transition: background-color 0ms, color 0ms;
+    }
+    .btn-bazaar:active { transform: scale(0.95); }
+    .btn-bazaar:focus-visible { outline: 3px dashed #39ff14; outline-offset: 2px; }
+
+    /* ── Nav ── */
+    .bazaar-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+    .nav-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 3px solid;
+      transition: transform 200ms ease, background-color 200ms;
+    }
+    .nav-logo-tile {
+      padding: 8px 24px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 16px;
+    }
+
+    /* ── Mobile nav takeover ── */
+    .mobile-nav-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .mobile-nav-overlay.open { display: grid; }
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+    .mobile-nav-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 3px solid;
+    }
+
+    .hamburger-bazaar {
+      display: none;
+      background: none;
+      border: 3px solid #39ff14;
+      color: #39ff14;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      cursor: pointer;
+      transform: rotate(1deg);
+    }
+    @media (max-width: 768px) {
+      .bazaar-nav .nav-tile:not(.nav-logo-tile) { display: none; }
+      .hamburger-bazaar { display: block; }
+    }
+
+    /* ── Masonry grid ── */
+    .bazaar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      padding: 0 8px;
+    }
+    @media (max-width: 768px) {
+      .bazaar-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .bazaar-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tile {
+      padding: 16px;
+      border: 3px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Pricing tiles ── */
+    .price-big { font-size: 48px; font-weight: 700; }
+    .price-features { font-size: 13px; line-height: 1.8; list-style: none; padding: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════ NAVIGATION ══════════ -->
+  <nav class="bazaar-nav">
+    <a href="#" class="nav-tile nav-logo-tile" style="background:#ff2d87;border-color:#ffe600;color:#fff;transform:rotate(-2deg);">BAZAAR</a>
+    <a href="#stuff" class="nav-tile tile-hover" style="background:#ff6b2b;border-color:#b026ff;color:#fff;width:100px;transform:rotate(1deg);" onmouseover="this.style.transform='rotate(3deg)'" onmouseout="this.style.transform='rotate(1deg)'">STUFF</a>
+    <a href="#words" class="nav-tile tile-hover" style="background:#b026ff;border-color:#ff2d87;color:#fff;width:90px;transform:rotate(-1deg);" onmouseover="this.style.transform='rotate(1deg)'" onmouseout="this.style.transform='rotate(-1deg)'">WHO??</a>
+    <a href="#prices" class="nav-tile tile-hover" style="background:#00b4ff;border-color:#39ff14;color:#000;width:110px;transform:rotate(2deg);" onmouseover="this.style.transform='rotate(4deg)'" onmouseout="this.style.transform='rotate(2deg)'">PRICES</a>
+    <a href="#contact" class="nav-tile tile-hover" style="background:#39ff14;border-color:#ff6b2b;color:#000;width:120px;transform:rotate(-1deg);" onmouseover="this.style.transform='rotate(1deg)'" onmouseout="this.style.transform='rotate(-1deg)'">HIT US UP</a>
+    <button class="hamburger-bazaar" id="hamburgerBazaar" aria-label="Open menu">MENU</button>
+  </nav>
+
+  <!-- ── Mobile nav overlay ── -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay">
+    <div class="mobile-nav-grid">
+      <a href="#stuff" class="mobile-nav-tile pattern-dots" style="background:#ff2d87;border-color:#ffe600;color:#fff;" onclick="closeBazaarMenu()">STUFF</a>
+      <a href="#words" class="mobile-nav-tile pattern-stripes" style="background:#ff6b2b;border-color:#b026ff;color:#fff;" onclick="closeBazaarMenu()">WHO??</a>
+      <a href="#prices" class="mobile-nav-tile pattern-checks" style="background:#b026ff;border-color:#00b4ff;color:#fff;" onclick="closeBazaarMenu()">PRICES</a>
+      <a href="#contact" class="mobile-nav-tile pattern-dots" style="background:#00b4ff;border-color:#39ff14;color:#000;" onclick="closeBazaarMenu()">HIT US UP</a>
+      <a href="#" class="mobile-nav-tile pattern-stripes" style="background:#39ff14;border-color:#ff2d87;color:#000;" onclick="closeBazaarMenu()">HOME</a>
+      <button class="mobile-nav-tile pattern-checks" style="background:#ffe600;border-color:#ff6b2b;color:#000;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;" onclick="closeBazaarMenu()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ══════════ HERO SECTION ══════════ -->
+  <section style="min-height:100vh;position:relative;overflow:hidden;padding-top:60px;" class="pattern-dots">
+
+    <!-- Rotated headline upper-left -->
+    <div style="position:absolute;top:12vh;left:5vw;transform:rotate(-3deg);z-index:10;" class="tile-animate" data-delay="0">
+      <h1 class="font-archivo" style="font-size:clamp(40px,8vw,80px);line-height:1;color:#ffe600;">
+        NEON
+      </h1>
+      <h1 class="font-archivo" style="font-size:clamp(28px,5vw,48px);line-height:1;color:#ff2d87;margin-top:4px;">
+        BAZAAR
+      </h1>
+    </div>
+
+    <!-- Tilted colored box overlapping from right -->
+    <div style="position:absolute;top:10vh;right:-2vw;width:clamp(200px,40vw,500px);height:clamp(200px,35vh,400px);background:#b026ff;border:3px solid #39ff14;transform:rotate(4deg);z-index:5;display:flex;align-items:center;justify-content:center;" class="tile-animate" data-delay="100">
+      <span class="font-archivo" style="font-size:clamp(32px,5vw,64px);color:#ffe600;transform:rotate(-4deg);">GO!</span>
+    </div>
+
+    <!-- Geometric shapes -->
+    <div class="pulse-el" style="position:absolute;top:45vh;left:20vw;width:80px;height:80px;background:#ff2d87;border-radius:50%;border:3px solid #00b4ff;z-index:8;"></div>
+    <div style="position:absolute;top:60vh;right:30vw;width:0;height:0;border-left:40px solid transparent;border-right:40px solid transparent;border-bottom:70px solid #39ff14;z-index:8;transform:rotate(15deg);"></div>
+    <div class="pulse-el" style="position:absolute;bottom:15vh;left:10vw;width:120px;height:60px;background:#ff6b2b;border:3px solid #ffe600;transform:rotate(-5deg);z-index:8;"></div>
+
+    <!-- CTA button -->
+    <div style="position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);z-index:20;" class="tile-animate" data-delay="300">
+      <a href="#stuff" class="btn-bazaar" style="background:#ffe600;border-color:#ff2d87;color:#000;font-size:20px;padding:20px 48px;transform:rotate(1deg);"
+        onmouseover="this.style.background='#000';this.style.color='#ffe600';"
+        onmouseout="this.style.background='#ffe600';this.style.color='#000';">
+        GRAB IT
+      </a>
+    </div>
+
+    <!-- Subtext rotated -->
+    <div style="position:absolute;bottom:28vh;right:8vw;transform:rotate(2deg);z-index:10;" class="tile-animate" data-delay="200">
+      <p style="font-size:clamp(14px,2vw,18px);color:#00b4ff;font-weight:600;text-transform:uppercase;">Where more is more.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ FEATURES ZONE (dots pattern) ══════════ -->
+  <section id="stuff" class="pattern-dots" style="padding:48px 0;">
+    <div style="padding:0 8px 16px;">
+      <div class="tile tile-animate" data-delay="0" style="display:inline-block;background:#ff2d87;border-color:#ffe600;padding:8px 20px;transform:rotate(-1deg);">
+        <span class="font-archivo" style="font-size:clamp(24px,4vw,40px);color:#fff;">CHECK THIS</span>
+      </div>
+    </div>
+
+    <div class="bazaar-grid">
+
+      <!-- Feature 1: Large tile -->
+      <div class="tile tile-hover tile-animate pattern-stripes" data-delay="0"
+        style="grid-column:span 3;grid-row:span 2;background:#b026ff;border-color:#ffe600;transform:rotate(1deg);"
+        onmouseover="this.style.transform='rotate(3deg)';this.style.borderColor='#ff2d87';"
+        onmouseout="this.style.transform='rotate(1deg)';this.style.borderColor='#ffe600';">
+        <span class="font-archivo" style="font-size:clamp(40px,6vw,80px);color:#ffe600;display:block;line-height:1;">LOUD</span>
+        <p style="font-size:16px;color:#fff;margin-top:12px;max-width:300px;">Sound systems that shake the ground. Bass you feel in your bones. Volume has no ceiling here.</p>
+      </div>
+
+      <!-- Feature 2: Small tile -->
+      <div class="tile tile-hover tile-animate" data-delay="50"
+        style="grid-column:span 2;background:#ff6b2b;border-color:#00b4ff;transform:rotate(-2deg);"
+        onmouseover="this.style.transform='rotate(0deg)';this.style.borderColor='#39ff14';"
+        onmouseout="this.style.transform='rotate(-2deg)';this.style.borderColor='#00b4ff';">
+        <span style="font-size:36px;">&#9733;</span>
+        <p style="font-size:14px;font-weight:700;text-transform:uppercase;margin-top:8px;">RATED HOT</p>
+      </div>
+
+      <!-- Feature 3: Icon tile -->
+      <div class="tile tile-hover tile-animate" data-delay="100"
+        style="grid-column:span 1;background:#ffe600;border-color:#b026ff;color:#000;transform:rotate(3deg);display:flex;align-items:center;justify-content:center;"
+        onmouseover="this.style.transform='rotate(5deg)'"
+        onmouseout="this.style.transform='rotate(3deg)'">
+        <span style="font-size:40px;">&#9889;</span>
+      </div>
+
+      <!-- Feature 4: Medium tile -->
+      <div class="tile tile-hover tile-animate pattern-checks" data-delay="150"
+        style="grid-column:span 2;background:#00b4ff;border-color:#ff2d87;color:#000;transform:rotate(-1deg);"
+        onmouseover="this.style.transform='rotate(1deg)';this.style.borderColor='#ffe600';"
+        onmouseout="this.style.transform='rotate(-1deg)';this.style.borderColor='#ff2d87';">
+        <h3 class="font-archivo" style="font-size:24px;">VISUALS</h3>
+        <p style="font-size:14px;margin-top:8px;">LED walls. Projections. Lasers. Every surface is a canvas.</p>
+      </div>
+
+      <!-- Feature 5: Tall narrow tile -->
+      <div class="tile tile-hover tile-animate" data-delay="200"
+        style="grid-column:span 1;grid-row:span 2;background:#39ff14;border-color:#b026ff;color:#000;transform:rotate(2deg);display:flex;flex-direction:column;justify-content:space-between;"
+        onmouseover="this.style.transform='rotate(4deg)'"
+        onmouseout="this.style.transform='rotate(2deg)'">
+        <span class="font-archivo" style="font-size:20px;">24/7</span>
+        <span style="font-size:14px;font-weight:700;text-transform:uppercase;">never stops</span>
+      </div>
+
+      <!-- Feature 6: Wide tile -->
+      <div class="tile tile-hover tile-animate pattern-dots" data-delay="250"
+        style="grid-column:span 3;background:#ff2d87;border-color:#39ff14;transform:rotate(-1deg);"
+        onmouseover="this.style.transform='rotate(1deg)';this.style.borderColor='#ffe600';"
+        onmouseout="this.style.transform='rotate(-1deg)';this.style.borderColor='#39ff14';">
+        <h3 class="font-archivo" style="font-size:clamp(20px,3vw,32px);">COMMUNITY</h3>
+        <p style="font-size:14px;margin-top:8px;">50,000 makers, breakers, and shakers. Your people are already here.</p>
+      </div>
+
+      <!-- Feature 7: Medium -->
+      <div class="tile tile-hover tile-animate" data-delay="300"
+        style="grid-column:span 2;background:#b026ff;border-color:#ff6b2b;transform:rotate(2deg);"
+        onmouseover="this.style.transform='rotate(4deg)'"
+        onmouseout="this.style.transform='rotate(2deg)'">
+        <h3 class="font-archivo" style="font-size:20px;">MERCH</h3>
+        <p style="font-size:14px;margin-top:8px;">Drops every Friday. Limited runs. No restocks.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Diagonal divider ── -->
+  <div style="width:100vw;height:3px;background:#39ff14;transform:rotate(1deg);margin:-1px 0;"></div>
+
+  <!-- ══════════ TESTIMONIALS ZONE (stripes pattern) ══════════ -->
+  <section id="words" class="pattern-stripes" style="padding:48px 0;">
+    <div style="padding:0 8px 16px;">
+      <div class="tile tile-animate" data-delay="0" style="display:inline-block;background:#00b4ff;border-color:#ff2d87;color:#000;padding:8px 20px;transform:rotate(2deg);">
+        <span class="font-archivo" style="font-size:clamp(24px,4vw,40px);">WHO??</span>
+      </div>
+    </div>
+
+    <div class="bazaar-grid">
+
+      <!-- Testimonial 1: Sticky note style -->
+      <div class="tile tile-hover tile-animate" data-delay="0"
+        style="grid-column:span 3;background:#ffe600;border-color:#ff2d87;color:#000;transform:rotate(2deg);padding:24px;"
+        onmouseover="this.style.transform='rotate(4deg)'"
+        onmouseout="this.style.transform='rotate(2deg)'">
+        <p style="font-size:20px;font-weight:600;line-height:1.4;">"This place is UNREAL. My ears are still ringing and I want to go back."</p>
+        <p style="font-size:12px;font-family:monospace;text-transform:uppercase;margin-top:12px;opacity:0.7;">DJ NOVA // BERLIN</p>
+      </div>
+
+      <!-- Spacer tile -->
+      <div class="tile tile-animate pulse-el" data-delay="50"
+        style="grid-column:span 1;background:#ff2d87;border-color:#b026ff;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);">
+        <span style="font-size:48px;">&#9829;</span>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="tile tile-hover tile-animate" data-delay="100"
+        style="grid-column:span 2;background:#ff6b2b;border-color:#39ff14;transform:rotate(-1deg);padding:24px;"
+        onmouseover="this.style.transform='rotate(1deg)'"
+        onmouseout="this.style.transform='rotate(-1deg)'">
+        <p style="font-size:18px;font-weight:600;line-height:1.4;">"Sold out my entire collection in 48 hours. The bazaar audience gets it."</p>
+        <p style="font-size:12px;font-family:monospace;text-transform:uppercase;margin-top:12px;opacity:0.7;">YUKI M. // TOKYO</p>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="tile tile-hover tile-animate" data-delay="150"
+        style="grid-column:span 2;grid-row:span 1;background:#b026ff;border-color:#ffe600;transform:rotate(3deg);padding:24px;"
+        onmouseover="this.style.transform='rotate(5deg)'"
+        onmouseout="this.style.transform='rotate(3deg)'">
+        <p style="font-size:18px;font-weight:600;line-height:1.4;">"If the internet had a night market, this would be it. Chaotic. Beautiful. Perfect."</p>
+        <p style="font-size:12px;font-family:monospace;text-transform:uppercase;margin-top:12px;opacity:0.7;">ALEX REYES // MIAMI</p>
+      </div>
+
+      <!-- Filler shape tile -->
+      <div class="tile tile-animate" data-delay="200"
+        style="grid-column:span 1;background:#39ff14;border-color:#00b4ff;color:#000;display:flex;align-items:center;justify-content:center;transform:rotate(-2deg);">
+        <span class="font-archivo" style="font-size:28px;">YEAH.</span>
+      </div>
+
+      <!-- Testimonial 4 (wide) -->
+      <div class="tile tile-hover tile-animate pattern-checks" data-delay="250"
+        style="grid-column:span 3;background:#00b4ff;border-color:#ff6b2b;color:#000;transform:rotate(-1deg);padding:24px;"
+        onmouseover="this.style.transform='rotate(1deg)'"
+        onmouseout="this.style.transform='rotate(-1deg)'">
+        <p style="font-size:20px;font-weight:600;line-height:1.4;">"They said our brand was too loud. We said perfect, we're heading to the Bazaar."</p>
+        <p style="font-size:12px;font-family:monospace;text-transform:uppercase;margin-top:12px;opacity:0.7;">CRASH COLLECTIVE // LONDON</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Diagonal divider ── -->
+  <div style="width:100vw;height:3px;background:#ff2d87;transform:rotate(-1deg);margin:-1px 0;"></div>
+
+  <!-- ══════════ PRICING ZONE (checks pattern) ══════════ -->
+  <section id="prices" class="pattern-checks" style="padding:48px 0;">
+    <div style="padding:0 8px 16px;">
+      <div class="tile tile-animate" data-delay="0" style="display:inline-block;background:#39ff14;border-color:#b026ff;color:#000;padding:8px 20px;transform:rotate(-2deg);">
+        <span class="font-archivo" style="font-size:clamp(24px,4vw,40px);">THE GOOD STUFF</span>
+      </div>
+    </div>
+
+    <div class="bazaar-grid">
+
+      <!-- Pricing Tier 1: Small -->
+      <div class="tile tile-hover tile-animate" data-delay="0"
+        style="grid-column:span 2;grid-row:span 2;background:#ff6b2b;border-color:#ffe600;transform:rotate(-2deg);padding:24px;display:flex;flex-direction:column;justify-content:space-between;"
+        onmouseover="this.style.transform='rotate(0deg)'"
+        onmouseout="this.style.transform='rotate(-2deg)'">
+        <div>
+          <p style="font-size:14px;font-weight:700;text-transform:uppercase;margin-bottom:8px;">STARTER</p>
+          <p class="price-big">9</p>
+          <p style="font-size:12px;opacity:0.7;margin-top:4px;">/month</p>
+        </div>
+        <ul class="price-features" style="margin-top:16px;">
+          <li>5 listings</li>
+          <li>Basic storefront</li>
+          <li>Community access</li>
+        </ul>
+        <a href="#" class="btn-bazaar" style="background:#ffe600;border-color:#ff2d87;color:#000;text-align:center;margin-top:16px;width:100%;"
+          onmouseover="this.style.background='#000';this.style.color='#ffe600';"
+          onmouseout="this.style.background='#ffe600';this.style.color='#000';">
+          GRAB IT
+        </a>
+      </div>
+
+      <!-- Pricing Tier 2: RECOMMENDED (biggest) -->
+      <div class="tile tile-hover tile-animate" data-delay="100"
+        style="grid-column:span 3;grid-row:span 2;background:#ff2d87;border-color:#39ff14;transform:rotate(1deg);padding:24px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;"
+        onmouseover="this.style.transform='rotate(3deg)'"
+        onmouseout="this.style.transform='rotate(1deg)'">
+        <div style="position:absolute;top:8px;right:8px;background:#ffe600;color:#000;padding:4px 12px;font-size:11px;font-weight:700;text-transform:uppercase;transform:rotate(3deg);">THIS ONE</div>
+        <div>
+          <p style="font-size:14px;font-weight:700;text-transform:uppercase;margin-bottom:8px;">PRO SELLER</p>
+          <p class="price-big">29</p>
+          <p style="font-size:12px;opacity:0.7;margin-top:4px;">/month</p>
+        </div>
+        <ul class="price-features" style="margin-top:16px;">
+          <li>Unlimited listings</li>
+          <li>Custom storefront</li>
+          <li>Community + featured spots</li>
+          <li>Analytics dashboard</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="btn-bazaar" style="background:#ffe600;border-color:#b026ff;color:#000;text-align:center;margin-top:16px;width:100%;font-size:18px;padding:20px;"
+          onmouseover="this.style.background='#000';this.style.color='#ffe600';"
+          onmouseout="this.style.background='#ffe600';this.style.color='#000';">
+          TAKE MY MONEY
+        </a>
+      </div>
+
+      <!-- Filler shape -->
+      <div class="tile tile-animate pulse-el" data-delay="150"
+        style="grid-column:span 1;background:#b026ff;border-color:#00b4ff;display:flex;align-items:center;justify-content:center;transform:rotate(3deg);">
+        <span style="font-size:40px;">&#9733;</span>
+      </div>
+
+      <!-- Pricing Tier 3 -->
+      <div class="tile tile-hover tile-animate" data-delay="200"
+        style="grid-column:span 2;grid-row:span 2;background:#00b4ff;border-color:#ff6b2b;color:#000;transform:rotate(2deg);padding:24px;display:flex;flex-direction:column;justify-content:space-between;"
+        onmouseover="this.style.transform='rotate(4deg)'"
+        onmouseout="this.style.transform='rotate(2deg)'">
+        <div>
+          <p style="font-size:14px;font-weight:700;text-transform:uppercase;margin-bottom:8px;">ENTERPRISE</p>
+          <p class="price-big" style="color:#000;">99</p>
+          <p style="font-size:12px;opacity:0.7;margin-top:4px;">/month</p>
+        </div>
+        <ul class="price-features" style="margin-top:16px;color:#000;">
+          <li>Everything in Pro</li>
+          <li>API access</li>
+          <li>White-label storefront</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <a href="#" class="btn-bazaar" style="background:#000;border-color:#39ff14;color:#39ff14;text-align:center;margin-top:16px;width:100%;"
+          onmouseover="this.style.background='#39ff14';this.style.color='#000';"
+          onmouseout="this.style.background='#000';this.style.color='#39ff14';">
+          GO GO GO
+        </a>
+      </div>
+
+      <!-- Filler tile -->
+      <div class="tile tile-animate" data-delay="250"
+        style="grid-column:span 2;background:#ffe600;border-color:#b026ff;color:#000;display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);padding:16px;">
+        <span class="font-archivo" style="font-size:clamp(16px,3vw,24px);">MORE IS MORE.</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Diagonal divider ── -->
+  <div style="width:100vw;height:3px;background:#ffe600;transform:rotate(1deg);margin:-1px 0;"></div>
+
+  <!-- ══════════ FOOTER ZONE (mega-footer as masonry) ══════════ -->
+  <footer id="contact" class="pattern-dots" style="padding:48px 0 24px;">
+    <div class="bazaar-grid">
+
+      <!-- Logo tile -->
+      <div class="tile tile-animate" data-delay="0"
+        style="grid-column:span 2;grid-row:span 1;background:#ff2d87;border-color:#ffe600;padding:24px;transform:rotate(-1deg);display:flex;align-items:center;justify-content:center;">
+        <span class="font-archivo" style="font-size:28px;color:#fff;">NEON BAZAAR</span>
+      </div>
+
+      <!-- Link tiles -->
+      <div class="tile tile-hover tile-animate" data-delay="50"
+        style="grid-column:span 1;background:#ff6b2b;border-color:#00b4ff;transform:rotate(2deg);"
+        onmouseover="this.style.transform='rotate(4deg)'"
+        onmouseout="this.style.transform='rotate(2deg)'">
+        <a href="#" style="color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;">About</a>
+      </div>
+
+      <div class="tile tile-hover tile-animate" data-delay="100"
+        style="grid-column:span 1;background:#b026ff;border-color:#39ff14;transform:rotate(-1deg);"
+        onmouseover="this.style.transform='rotate(1deg)'"
+        onmouseout="this.style.transform='rotate(-1deg)'">
+        <a href="#" style="color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;">Blog</a>
+      </div>
+
+      <div class="tile tile-hover tile-animate" data-delay="150"
+        style="grid-column:span 1;background:#39ff14;border-color:#ff2d87;color:#000;transform:rotate(3deg);"
+        onmouseover="this.style.transform='rotate(5deg)'"
+        onmouseout="this.style.transform='rotate(3deg)'">
+        <a href="#" style="color:#000;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;">Careers</a>
+      </div>
+
+      <div class="tile tile-hover tile-animate" data-delay="200"
+        style="grid-column:span 1;background:#ffe600;border-color:#b026ff;color:#000;transform:rotate(-2deg);"
+        onmouseover="this.style.transform='rotate(0deg)'"
+        onmouseout="this.style.transform='rotate(-2deg)'">
+        <a href="#" style="color:#000;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;">Press</a>
+      </div>
+
+      <!-- Social tiles -->
+      <div class="tile tile-animate pulse-el" data-delay="250"
+        style="grid-column:span 1;background:#00b4ff;border-color:#ffe600;display:flex;align-items:center;justify-content:center;transform:rotate(1deg);">
+        <span style="font-size:20px;">&#127925;</span>
+      </div>
+      <div class="tile tile-animate" data-delay="300"
+        style="grid-column:span 1;background:#ff2d87;border-color:#39ff14;display:flex;align-items:center;justify-content:center;transform:rotate(-2deg);">
+        <span style="font-size:20px;">&#128248;</span>
+      </div>
+      <div class="tile tile-animate" data-delay="350"
+        style="grid-column:span 1;background:#b026ff;border-color:#ff6b2b;display:flex;align-items:center;justify-content:center;transform:rotate(2deg);">
+        <span style="font-size:20px;">&#128171;</span>
+      </div>
+
+      <!-- Copyright wide tile -->
+      <div class="tile tile-animate" data-delay="400"
+        style="grid-column:span 3;background:#111;border-color:#333;padding:12px 16px;transform:rotate(0deg);">
+        <p style="font-size:12px;color:#666;">&copy; 2026 Neon Bazaar. All rights reserved. Nothing is subtle.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Mobile nav ──
+    const hamburgerBazaar = document.getElementById('hamburgerBazaar');
+    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+    hamburgerBazaar.addEventListener('click', () => {
+      mobileNavOverlay.classList.toggle('open');
+    });
+    function closeBazaarMenu() {
+      mobileNavOverlay.classList.remove('open');
+    }
+
+    // ── Scroll-triggered tile entrances with stagger ──
+    const tiles = document.querySelectorAll('.tile-animate');
+    const tileObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = parseInt(entry.target.getAttribute('data-delay') || '0', 10);
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay);
+          tileObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    tiles.forEach(tile => tileObserver.observe(tile));
+  </script>
+</body>
+</html>

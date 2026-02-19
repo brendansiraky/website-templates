@@ -1,0 +1,68 @@
+{
+  "id": "command-center",
+  "name": "Command Center",
+  "one_liner": "A dense, data-rich cockpit that treats your product like mission-critical infrastructure.",
+  "meta": {
+    "style_tags": [
+      "corporate",
+      "grid-layout",
+      "minimal",
+      "monochrome"
+    ],
+    "mood": [
+      "efficient",
+      "authoritative",
+      "precise"
+    ],
+    "energy": "medium",
+    "density": "dense",
+    "formality": "high",
+    "tech_aesthetic": "high",
+    "best_for": [
+      "analytics platforms",
+      "DevOps monitoring",
+      "financial SaaS"
+    ],
+    "avoid_for": [
+      "children's products",
+      "lifestyle brands"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Bento SaaS: a tile-mosaic of white cards separated by 1px slate borders on a cool gray canvas. Every pixel is functional \u2014 no decorative elements, no illustrations, no photography. The page feels like a dashboard you could log into, with metric counters, icon grids, and screenshot tiles packed into a strict 12-column layout.",
+    "css_techniques": [
+      "CSS Grid named areas with 12+ columns for bento tile layouts",
+      "gap: 1px with background-color on parent to create divider-border pattern",
+      "container queries for responsive bento tile content adaptation",
+      "backdrop-filter: blur() for layered card depth on overlapping metric panels",
+      "box-shadow with blue-tinted rgba for subtle card elevation"
+    ],
+    "animation_approach": "Number counters animate up on scroll-into-view using CSS @keyframes or JS. Cards lift 2px on hover with transition: transform 0.2s ease, box-shadow 0.2s ease. No scroll-triggered entrance animations, no parallax, no bouncing. Everything is instant and functional \u2014 hover states respond in under 200ms.",
+    "grid_philosophy": "Strict 12-column grid with 16px gap. Bento tiles span 2-6 columns and 1-2 rows using named grid areas. No element ever breaks column alignment. Cards sit flush against each other with 1px borders as dividers (achieved via gap: 1px on a slate-200 background parent with white card children). All content aligns to an 8px base unit.",
+    "hero": {
+      "spatial_layout": "Split hero: headline and subheadline left-aligned in columns 1-5, live-looking dashboard screenshot spanning columns 6-12. 3-4 metric cards (e.g., '99.9% uptime', '2.4M events/s') overlap the boundary between text and screenshot using negative margin or grid overlap. Total hero height: 85vh. No background image \u2014 solid slate-50.",
+      "typography": "Geometric sans-serif (Inter or DM Sans). Headline: 32px font-weight 600, line-height 1.2, slate-900. Subheadline: 16px font-weight 400, line-height 1.5, slate-600. Metric numbers: 28px font-weight 700 tabular-nums, blue-500. Max headline length: 8 words.",
+      "image_treatment": "Dashboard UI screenshot with subtle 1px slate-200 border and 8px border-radius. No drop shadow larger than 4px blur. Screenshot styled to look live \u2014 not a flat image but framed in minimal browser/app chrome. No photography, no illustrations."
+    },
+    "section_pattern": {
+      "rhythm": "Uniform 80px section padding top and bottom. No variation \u2014 metronomic consistency. Sections never exceed 600px content height. 3 bento grids per page, each 2-4 rows tall, interspersed with single full-width stat bars (48px height, slate-100 background, 4 metrics in a row).",
+      "feature_display": "Bento grid: 2-4 rows of tiles spanning different column widths (2-col, 3-col, 4-col, 6-col). Each tile: white background, 24px padding, icon top-left (24x24 stroke icon), 18px semibold title, 14px slate-600 description. Tiles are NOT cards with shadows \u2014 they are flat with 1px borders only.",
+      "testimonials": "Single horizontal strip: company logo left, quote in 16px italic slate-700 center, attribution right in 14px slate-500. No cards, no avatars, no decorative quotes. Thin 1px border top and bottom.",
+      "pricing": "Horizontal table layout (not cards). Columns for plan name, features, and price. Active/recommended column highlighted with blue-50 background and blue-500 top border. Compact: 14px body, 24px price size. No shadows, no rounded cards."
+    },
+    "visual_texture": "Flat and textureless. No gradients, no grain, no noise. Depth comes only from 1px borders (slate-200) and occasional subtle box-shadow (0 1px 3px rgba(0,0,0,0.06)) on elevated metric cards. Surfaces are either white (#ffffff) or slate-50 (#f8fafc). The 1px gap-as-border pattern on bento grids is the signature visual motif.",
+    "spacing_philosophy": "8px base unit governs everything. Grid gap: 16px. Card internal padding: 24px. Section vertical padding: 80px. Heading to content gap: 48px. Between bento grids: 80px. Logo cloud height: 48px with 32px horizontal spacing. No spacing value is ever not divisible by 8.",
+    "color_approach": "Monochromatic slate palette. Background slate-50, cards white, text slate-900 (primary) and slate-600 (secondary), borders slate-200. Single accent: blue-500 used exclusively for CTAs, active states, and metric highlights. No second accent, no gradients, no warm colors. The restraint is the aesthetic.",
+    "footer": "Compact 2-row footer. Row 1: 4-column grid of link groups (Product, Resources, Company, Legal) in 13px slate-600. Row 2: copyright left, social icons right. Background: white with 1px slate-200 top border. Total height: ~200px. No mega-footer excess.",
+    "navigation": "Fixed top bar, 56px height, white background with 1px solid #e2e8f0 bottom border — no transparency, no blur. Logo (text wordmark in 16px font-weight 600 slate-900, Inter or DM Sans) left-aligned with 24px left margin. Nav links right-aligned: 14px font-weight 500 slate-600, 32px horizontal spacing, no underlines. Hover: color transitions to blue-500 in 0.15s ease. Active page: blue-500 text with a 2px blue-500 bottom border inset to the nav bar. One primary CTA button far-right: 13px font-weight 600, blue-500 background, white text, 8px 16px padding, border-radius 6px. Mobile: hamburger icon (three 2px lines, 18px wide, slate-700) triggers a slide-down panel (white, full-width, 1px bottom border) with links stacked at 48px row height. The nav is a dashboard header bar — functional, compact, zero decoration.",
+    "responsive_behavior": "Three breakpoints: 1280px (full 12-column bento), 768px (8-column tablet), 480px (single-column mobile). At 768px: bento tiles reflow from 2-6 col spans to a maximum of 4 columns; 6-col tiles become full-width, 2-3 col tiles become 4-col. Hero split layout stacks — headline block goes full-width above the dashboard screenshot, metric cards shift to a 2x2 grid below the screenshot. Stat bars stack to 2x2 at 768px, single column at 480px. At 480px: all bento tiles become single-column full-width, stacked vertically with 1px borders between. Typography: headline scales from 32px to 24px at 480px, subheadline stays 16px. Section padding drops from 80px to 48px at 768px, 32px at 480px. Grid gap remains 16px at tablet, drops to 12px on mobile. What stays constant: 8px base unit, 1px border divider pattern, flat white-on-slate-50 surfaces, blue-500 as sole accent. The bento grid identity is preserved by maintaining the 1px-gap border pattern at all sizes.",
+    "micro_copy_tone": "Terse, operational, zero-fluff corporate. CTA buttons: 'Start monitoring', 'View dashboard', 'Get started free', 'See pricing'. Navigation links: 'Product', 'Pricing', 'Docs', 'Changelog'. Section eyebrows: 'REAL-TIME METRICS', 'INFRASTRUCTURE', 'INTEGRATIONS' — always uppercase, 12px, font-weight 600, letter-spacing 0.05em, blue-500. Empty states and loading: 'Loading data…', 'No incidents reported', '—' for null values. Pricing CTAs: 'Start free' (free tier), 'Contact sales' (enterprise). Voice is clipped, precise, noun-heavy — reads like a status dashboard, not a marketing page. No exclamation marks, no adjectives like 'amazing' or 'powerful'. Every word earns its pixel.",
+    "section_transitions": "No visual transitions between sections. Sections are separated by a full-width 1px solid #e2e8f0 horizontal rule — the same border weight used inside bento tiles. No gradients, no SVG shapes, no overlapping sections, no negative margins. Background alternates between white (#ffffff) and slate-50 (#f8fafc) at each major section, with the 1px rule always present at the boundary. The stat bars (48px height, slate-100 background, 4 metrics across) act as natural visual dividers between bento grid sections. No scroll-snap. The metronomic 80px padding + 1px rule pattern is the transition system — repetition itself creates rhythm.",
+    "interactive_states": "Buttons: hover transitions background from blue-500 to blue-600 over 0.2s ease, box-shadow adds 0 2px 8px rgba(37,99,235,0.25). Focus: 2px solid blue-500 outline with 2px offset (outline-offset). Active/pressed: background blue-700, translateY(1px). Disabled: background slate-200, text slate-400, cursor not-allowed, no hover change. Bento tiles: hover adds translateY(-2px) and box-shadow 0 4px 12px rgba(0,0,0,0.06) over 0.2s ease — functional lift, not dramatic. Focus-visible on tiles: 2px solid blue-500 outline. Links: hover color blue-500 with 0.15s ease, no underline change. Form inputs: focus ring 2px solid blue-500 with 1px offset, placeholder in slate-400. Stat bar metrics: no hover effect — static data, not interactive. All transitions under 200ms. Timing function: ease for everything, no springs or bounces.",
+    "anti_patterns": [
+      "Must NOT use rounded corners larger than 8px \u2014 all border-radius capped at 8px",
+      "Must NOT include any decorative illustrations, abstract shapes, or background patterns",
+      "Must NOT use more than one accent color \u2014 everything beyond slate and blue-500 is forbidden"
+    ]
+  }
+}

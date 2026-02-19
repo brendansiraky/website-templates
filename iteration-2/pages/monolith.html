@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vanta — Built for Silence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scroll-behavior: auto;
+    }
+
+    body {
+      font-family: 'Playfair Display', serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .section-snap {
+      scroll-snap-align: start;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .headline {
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+
+    .cta-link {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+      cursor: pointer;
+    }
+
+    .cta-link:hover {
+      opacity: 0.6;
+    }
+
+    .cta-link:active {
+      opacity: 0.4;
+    }
+
+    .cta-link:focus-visible {
+      outline: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-content {
+      animation: fadeIn 1.2s ease-out forwards;
+      opacity: 0;
+    }
+
+    /* Menu overlay */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .menu-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .menu-overlay a {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 48px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .menu-overlay a:hover {
+      opacity: 0.6;
+    }
+
+    .menu-overlay a:focus-visible {
+      outline: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    .menu-trigger {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 200;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      font-family: 'Playfair Display', serif;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: opacity 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .menu-trigger:hover {
+      opacity: 0.6;
+    }
+
+    .menu-trigger:focus-visible {
+      outline: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    /* Section 2 image */
+    .image-section img {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu Trigger -->
+  <button class="menu-trigger" id="menuTrigger" aria-label="Open menu">Menu</button>
+
+  <!-- Menu Overlay -->
+  <div class="menu-overlay" id="menuOverlay" role="dialog" aria-modal="true">
+    <a href="#statement">Work</a>
+    <a href="#image">About</a>
+    <a href="#close">Contact</a>
+  </div>
+
+  <!-- Section 1: The Statement -->
+  <section id="statement" class="section-snap bg-black text-white">
+    <div class="hero-content text-center" style="margin: 0 5vw; max-width: 800px;">
+      <h1 class="headline">Built for silence</h1>
+      <p class="mt-6 text-base font-normal leading-relaxed" style="font-weight: 400; font-size: 16px; line-height: 1.5;">
+        The instrument that disappears so the work remains
+      </p>
+      <a href="#image" class="cta-link text-white mt-8 inline-block">Enter</a>
+    </div>
+  </section>
+
+  <!-- Section 2: The Image -->
+  <section id="image" class="section-snap image-section p-0">
+    <img
+      src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80&auto=format"
+      alt="Atmospheric mountain landscape in mist"
+      loading="lazy"
+    />
+  </section>
+
+  <!-- Section 3: The Close -->
+  <section id="close" class="section-snap bg-white text-black">
+    <div class="text-center" style="margin: 0 5vw; max-width: 600px;">
+      <p style="font-size: 18px; line-height: 1.5; font-weight: 400; margin-bottom: 24px;">
+        Precision without ornamentation
+      </p>
+      <p style="font-size: 18px; line-height: 1.5; font-weight: 400; margin-bottom: 24px;">
+        Designed for those who need less
+      </p>
+      <p style="font-size: 18px; line-height: 1.5; font-weight: 400; margin-bottom: 32px;">
+        Ready now
+      </p>
+      <a href="#" class="cta-link text-black">Begin</a>
+    </div>
+  </section>
+
+  <!-- Legal -->
+  <div class="fixed bottom-4 left-0 right-0 text-center" style="z-index: 50;">
+    <p style="font-size: 12px; color: #666666; font-family: 'Playfair Display', serif;">
+      &copy; 2026 Vanta &middot; <a href="#" style="color: #666666; text-decoration: none;" class="cta-link">Terms</a>
+    </p>
+  </div>
+
+  <script>
+    const menuTrigger = document.getElementById('menuTrigger');
+    const menuOverlay = document.getElementById('menuOverlay');
+    let menuOpen = false;
+
+    function updateMenuColors() {
+      const sections = document.querySelectorAll('.section-snap');
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      const currentIndex = Math.round(scrollY / vh);
+
+      const section = sections[currentIndex];
+      if (!section) return;
+
+      const isBgBlack = section.classList.contains('bg-black') ||
+                         section.classList.contains('image-section');
+      const isWhite = section.classList.contains('bg-white');
+
+      if (!menuOpen) {
+        menuTrigger.style.color = isBgBlack ? '#ffffff' : '#000000';
+      }
+    }
+
+    menuTrigger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      if (menuOpen) {
+        menuOverlay.classList.add('active');
+        menuOverlay.style.backgroundColor = '#000000';
+        menuOverlay.querySelectorAll('a').forEach(a => a.style.color = '#ffffff');
+        menuTrigger.textContent = 'Close';
+        menuTrigger.style.color = '#ffffff';
+      } else {
+        menuOverlay.classList.remove('active');
+        menuTrigger.textContent = 'Menu';
+        updateMenuColors();
+      }
+    });
+
+    menuOverlay.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        menuOverlay.classList.remove('active');
+        menuTrigger.textContent = 'Menu';
+        setTimeout(updateMenuColors, 100);
+      });
+    });
+
+    window.addEventListener('scroll', updateMenuColors);
+    updateMenuColors();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOIDHAUS — Creative Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            serif: ['"EB Garamond"', 'serif'],
+          },
+          colors: {
+            accent: '#ff2d6f',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'EB Garamond', serif;
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Easing */
+    :root {
+      --ease-dramatic: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Halftone dot overlay */
+    .halftone::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-radial-gradient(circle, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 4px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Mix blend mode text */
+    .blend-difference { mix-blend-mode: difference; }
+
+    /* Condensed display text */
+    .display-text {
+      font-family: 'Anton', sans-serif;
+      text-transform: uppercase;
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+    }
+
+    /* Nav link hover: rotate tilt */
+    .nav-tilt {
+      transition: transform 300ms var(--ease-dramatic);
+      display: inline-block;
+    }
+    .nav-tilt:hover { transform: rotate(-3deg); }
+
+    /* Interactive links: skew on hover */
+    .skew-link {
+      display: inline-block;
+      transition: transform 300ms var(--ease-dramatic);
+    }
+    .skew-link:hover { transform: skewX(-4deg); }
+    .skew-link:active { transform: skewX(-8deg); transition: none; }
+    .skew-link:focus-visible {
+      outline: 2px solid #ff2d6f;
+      outline-offset: 4px;
+    }
+
+    /* Image hover */
+    .img-hover {
+      filter: contrast(1.2) grayscale(0.3);
+      transition: filter 400ms ease, transform 400ms ease;
+    }
+    .img-hover:hover {
+      filter: contrast(1.2) grayscale(0);
+      transform: skew(2deg);
+    }
+
+    /* Body text links */
+    .text-link {
+      text-decoration: none;
+      transition: text-decoration-color 250ms ease;
+    }
+    .text-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      text-decoration-color: #ff2d6f;
+    }
+
+    /* Section clip paths */
+    .clip-diagonal {
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    }
+    .clip-diagonal-reverse {
+      clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+    }
+    .clip-angle {
+      clip-path: polygon(0 0, 100% 8%, 100% 100%, 0 92%);
+    }
+
+    /* Word reveal animation */
+    @keyframes wordReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .word-reveal .word {
+      display: inline-block;
+      opacity: 0;
+    }
+    .word-reveal.visible .word {
+      animation: wordReveal 500ms var(--ease-dramatic) forwards;
+    }
+
+    /* Parallax helper */
+    .parallax-slow { will-change: transform; }
+
+    /* Mobile menu overlay */
+    .menu-overlay {
+      background: #000;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 8vw;
+    }
+    .menu-overlay.open { display: flex; }
+
+    .menu-overlay a {
+      font-family: 'Anton', sans-serif;
+      font-size: 64px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: #fff;
+      display: block;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .menu-overlay.open a {
+      animation: wordReveal 400ms var(--ease-dramatic) forwards;
+    }
+
+    /* Rotated side text */
+    .side-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      pointer-events: none;
+    }
+
+    /* Disabled state */
+    .disabled { opacity: 0.3; }
+
+    /* Sticky image section */
+    .sticky-image {
+      position: sticky;
+      top: 0;
+      z-index: 0;
+    }
+
+    @media (max-width: 640px) {
+      .display-text-hero { font-size: 48px !important; }
+      .display-text-large { font-size: 48px !important; }
+      .display-text-medium { font-size: 36px !important; }
+      .menu-overlay a { font-size: 48px; }
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .display-text-hero { font-size: 100px !important; }
+      .display-text-large { font-size: 80px !important; }
+      .display-text-medium { font-size: 56px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-[5vw] py-5 blend-difference">
+    <a href="#" class="display-text text-2xl text-white uppercase tracking-tight">VOIDHAUS</a>
+    <div class="hidden md:flex items-center gap-6">
+      <a href="#work" class="nav-tilt text-xs uppercase tracking-[0.15em] font-serif italic text-white">Work</a>
+      <a href="#studio" class="nav-tilt text-xs uppercase tracking-[0.15em] font-serif italic text-white">Studio</a>
+      <a href="#manifesto" class="nav-tilt text-xs uppercase tracking-[0.15em] font-serif italic text-white">Manifesto</a>
+      <a href="#contact" class="nav-tilt text-xs uppercase tracking-[0.15em] font-serif italic text-white">Contact</a>
+    </div>
+    <button id="menuToggle" class="md:hidden display-text text-[32px] text-white leading-none" aria-label="Open menu">=</button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenu" class="menu-overlay">
+    <button id="closeMenuBtn" class="absolute top-5 right-[5vw] display-text text-[32px] text-white" aria-label="Close menu">&times;</button>
+    <a href="#work" class="mobile-link" style="animation-delay: 0ms;">Work</a>
+    <a href="#studio" class="mobile-link" style="animation-delay: 80ms;">Studio</a>
+    <a href="#manifesto" class="mobile-link" style="animation-delay: 160ms;">Manifesto</a>
+    <a href="#contact" class="mobile-link" style="animation-delay: 240ms;">Contact</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center overflow-hidden halftone">
+    <!-- Background image -->
+    <div class="absolute inset-0 z-0">
+      <div class="w-full h-full bg-gradient-to-br from-gray-900 via-black to-gray-800" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 600%22><rect fill=%22%23111%22 width=%22800%22 height=%22600%22/><circle cx=%22400%22 cy=%22300%22 r=%22250%22 fill=%22%23222%22/><circle cx=%22350%22 cy=%22280%22 r=%22180%22 fill=%22%23191919%22/></svg>'); background-size: cover; filter: contrast(1.2) grayscale(0.3);"></div>
+    </div>
+
+    <!-- Side text -->
+    <div class="absolute right-[3vw] top-1/2 -translate-y-1/2 z-10 hidden lg:block">
+      <p class="side-text text-[14px] uppercase tracking-[0.1em] text-white/60 font-serif italic">Creative Studio &mdash; Est. 2019</p>
+    </div>
+
+    <!-- Hero text -->
+    <div class="relative z-10 px-[5vw] md:px-[8vw] w-[90vw] md:w-[80vw]" style="padding-top: 30vh;">
+      <h1 class="display-text display-text-hero blend-difference word-reveal" style="font-size: 180px;">
+        <span class="word" style="animation-delay: 0ms;">WE</span>
+        <span class="word" style="animation-delay: 100ms;">BREAK</span><br>
+        <span class="word font-serif italic text-accent" style="animation-delay: 200ms; font-size: 0.6em; line-height: 1;">beautiful</span>
+        <span class="word" style="animation-delay: 300ms;">RULES</span>
+      </h1>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-12 left-[5vw] z-10">
+      <p class="text-xs uppercase tracking-[0.1em] text-white/40 font-serif italic">Scroll</p>
+    </div>
+  </section>
+
+  <!-- Section 2: Work (Diagonal clip, black on white) -->
+  <section id="work" class="relative bg-white text-black clip-diagonal-reverse" style="padding-top: 15vh; min-height: 120vh;">
+    <div class="px-[5vw] md:px-[8vw]">
+      <p class="text-xs uppercase tracking-[0.15em] text-black/40 mb-8 font-serif">SELECTED PROJECTS</p>
+
+      <!-- Project 1: Full bleed with text overlay -->
+      <div class="relative mb-[-40px] md:mb-[-80px]">
+        <div class="w-full aspect-[16/9] bg-gradient-to-br from-gray-300 via-gray-200 to-gray-400 rounded-none overflow-hidden" style="filter: contrast(1.2) grayscale(0.3);">
+          <div class="w-full h-full bg-gradient-to-tr from-gray-400 via-gray-300 to-gray-500 flex items-center justify-center">
+            <div class="w-32 h-32 rounded-full bg-gray-600/30"></div>
+          </div>
+        </div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <h2 class="display-text display-text-large blend-difference text-white text-center" style="font-size: 120px;">ATLAS</h2>
+        </div>
+      </div>
+
+      <!-- Project 2: Asymmetric 70/30 with offset -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-0 mt-16 md:mt-24">
+        <div class="md:col-span-7">
+          <div class="aspect-[4/3] bg-gradient-to-bl from-gray-800 via-gray-700 to-black" style="filter: contrast(1.2) grayscale(0.3);"></div>
+        </div>
+        <div class="md:col-span-5 flex flex-col justify-center pl-0 md:pl-12 pt-8 md:pt-0 md:-mt-20">
+          <p class="text-xs uppercase tracking-[0.15em] text-black/40 mb-3 font-serif">CHAPTER 02</p>
+          <h3 class="display-text text-4xl md:text-5xl text-black mb-4">NOMAD<br><span class="font-serif italic text-accent" style="font-size: 0.5em;">identity</span></h3>
+          <p class="text-base text-black/60 max-w-sm leading-relaxed font-serif italic">A complete brand system for a decentralized travel collective. Seventy-two assets. Zero compromises.</p>
+          <a href="#" class="skew-link mt-6 text-sm uppercase tracking-[0.1em] text-black font-serif">See the work &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Studio (Black bg, wide format) -->
+  <section id="studio" class="relative bg-black text-white" style="padding: 120px 0 80px; min-height: 80vh;">
+    <div class="px-[5vw] md:px-[8vw]">
+      <p class="text-xs uppercase tracking-[0.15em] text-white/40 mb-12 font-serif">WHAT WE BELIEVE</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div class="md:col-span-5 md:col-start-2">
+          <h2 class="display-text display-text-medium word-reveal" style="font-size: 72px;">
+            <span class="word">DESIGN</span><br>
+            <span class="word">IS</span>
+            <span class="word font-serif italic text-accent" style="font-size: 0.6em;">tension</span>
+          </h2>
+        </div>
+        <div class="md:col-span-4 md:col-start-8 flex flex-col justify-end">
+          <p class="text-base leading-relaxed text-white/70 font-serif italic mb-6">
+            We believe the best work lives at the edge of discomfort. Every project starts with a question we cannot answer and ends with something we did not expect. We do not make pretty things. We make things that provoke.
+          </p>
+          <p class="text-base leading-relaxed text-white/70 font-serif italic">
+            Our studio is seven people in a room who disagree often and ship always. No account managers. No pitch decks. Just the work.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Testimonial (White bg, off-center quote) -->
+  <section class="bg-white text-black clip-angle" style="padding: 160px 0 200px; min-height: 60vh;">
+    <div class="px-[8vw] md:px-[20vw]" style="padding-right: 15vw;">
+      <blockquote class="font-serif italic text-3xl md:text-5xl lg:text-[56px] leading-tight text-black">
+        "They handed us something we were afraid to show the board. Then the board could not stop talking about it."
+      </blockquote>
+      <p class="mt-10 text-xs uppercase tracking-[0.15em] text-black/40 font-serif" style="letter-spacing: 0.15em;">
+        ELENA VOSS, CEO &mdash; NOMAD COLLECTIVE
+      </p>
+    </div>
+  </section>
+
+  <!-- Section 5: Services / Pricing (Black bg, typographic) -->
+  <section id="manifesto" class="bg-black text-white relative" style="padding: 100px 0 120px; min-height: 100vh; margin-top: -40px; z-index: 2;">
+    <div class="px-[5vw] md:px-[8vw]">
+      <p class="text-xs uppercase tracking-[0.15em] text-white/40 mb-16 font-serif">WHAT WE DO</p>
+
+      <!-- Service 1 -->
+      <div class="mb-20 md:mb-32">
+        <h3 class="display-text" style="font-size: clamp(48px, 10vw, 100px);">IDENTITY</h3>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
+          <div class="md:col-span-6 md:col-start-4">
+            <p class="font-serif italic text-base text-white/60 leading-relaxed">
+              Brand systems, visual identities, naming, and the strategic foundation underneath. We build brands that hold up at 16px and at 16 feet. Starting at <span class="text-white font-serif not-italic">$25,000</span>.
+            </p>
+          </div>
+        </div>
+        <a href="#contact" class="skew-link inline-block mt-6 text-sm font-serif text-white/80">&rarr;</a>
+      </div>
+
+      <!-- Service 2 -->
+      <div class="mb-20 md:mb-32">
+        <h3 class="display-text text-accent" style="font-size: clamp(48px, 10vw, 100px);">DIGITAL</h3>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
+          <div class="md:col-span-6 md:col-start-4">
+            <p class="font-serif italic text-base text-white/60 leading-relaxed">
+              Websites, products, and experiences that refuse to look like templates. Every pixel is a decision. Every interaction is an opinion. Starting at <span class="text-white font-serif not-italic">$40,000</span>.
+            </p>
+          </div>
+        </div>
+        <a href="#contact" class="skew-link inline-block mt-6 text-sm font-serif text-white/80">&rarr;</a>
+      </div>
+
+      <!-- Service 3 -->
+      <div class="mb-8">
+        <h3 class="display-text" style="font-size: clamp(48px, 10vw, 100px);">MOTION</h3>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
+          <div class="md:col-span-6 md:col-start-4">
+            <p class="font-serif italic text-base text-white/60 leading-relaxed">
+              Film, animation, and editorial content direction. We tell stories that make people stop scrolling and start watching. Starting at <span class="text-white font-serif not-italic">$15,000</span>.
+            </p>
+          </div>
+        </div>
+        <a href="#contact" class="skew-link inline-block mt-6 text-sm font-serif text-white/80">&rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Selected work horizontal strip (white bg, thin) -->
+  <section class="bg-white text-black" style="padding: 60px 0; min-height: 30vh;">
+    <div class="px-[5vw]">
+      <p class="text-xs uppercase tracking-[0.15em] text-black/40 mb-8 font-serif">CHAPTER 03</p>
+      <div class="flex gap-6 overflow-x-auto pb-4" style="-webkit-overflow-scrolling: touch;">
+        <div class="flex-shrink-0 w-[300px] md:w-[400px] aspect-[3/2] bg-gradient-to-br from-gray-200 to-gray-400 img-hover" style="transform: rotate(-2deg);"></div>
+        <div class="flex-shrink-0 w-[300px] md:w-[400px] aspect-[3/2] bg-gradient-to-tr from-gray-800 to-gray-600 img-hover" style="transform: rotate(1deg);"></div>
+        <div class="flex-shrink-0 w-[300px] md:w-[400px] aspect-[3/2] bg-gradient-to-bl from-gray-300 to-gray-500 img-hover" style="transform: rotate(-1deg);"></div>
+        <div class="flex-shrink-0 w-[300px] md:w-[400px] aspect-[3/2] bg-gradient-to-tl from-gray-700 to-gray-900 img-hover" style="transform: rotate(3deg);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Another featured project (Black bg, overlapping) -->
+  <section class="bg-black text-white relative" style="padding: 80px 0 160px; min-height: 100vh;">
+    <div class="px-[5vw] md:px-[8vw]">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-0 relative">
+        <div class="md:col-span-8 md:col-start-1 relative z-0">
+          <div class="aspect-[16/10] bg-gradient-to-br from-gray-700 via-gray-600 to-gray-800 img-hover" style="filter: contrast(1.2) grayscale(0.3);"></div>
+        </div>
+        <div class="md:col-span-5 md:col-start-7 relative z-10 md:-mt-20 pt-8 md:pt-0" style="margin-left: -40px;">
+          <h2 class="display-text display-text-large blend-difference" style="font-size: 100px;">ECHO</h2>
+          <p class="font-serif italic text-base text-white/60 mt-6 max-w-md leading-relaxed">
+            A sonic identity for an ambient music label. We designed the visual language to feel like something you hear rather than see.
+          </p>
+          <a href="#" class="skew-link inline-block mt-8 text-sm font-serif text-white/80">Go deeper &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer: Typographic statement -->
+  <footer id="contact" class="bg-white text-black relative" style="padding: 120px 0 60px; min-height: 50vh;">
+    <div class="px-[5vw] md:px-[8vw]">
+      <h2 class="display-text display-text-large word-reveal" style="font-size: clamp(64px, 12vw, 140px);">
+        <span class="word">LET'S</span><br>
+        <span class="word font-serif italic text-accent" style="font-size: 0.65em;">make</span>
+        <span class="word">TROUBLE</span>
+      </h2>
+
+      <div class="mt-16 md:mt-24 flex flex-col md:flex-row justify-between items-start gap-8">
+        <div>
+          <p class="text-[13px] font-mono text-black/50 mb-2">hello@voidhaus.studio</p>
+          <div class="flex gap-4 text-[13px] font-mono text-black/50">
+            <a href="#" class="text-link">Instagram</a>
+            <a href="#" class="text-link">Behance</a>
+          </div>
+        </div>
+        <p class="text-[13px] font-mono text-black/30">&copy; 2026 VOIDHAUS</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Word reveal on scroll
+    const wordObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          wordObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.word-reveal').forEach(el => wordObserver.observe(el));
+
+    // Auto-trigger hero word reveal
+    setTimeout(() => {
+      document.querySelector('.word-reveal')?.classList.add('visible');
+    }, 300);
+
+    // Parallax on scroll
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          document.querySelectorAll('.parallax-slow').forEach(el => {
+            const speed = parseFloat(el.dataset.speed) || 0.3;
+            el.style.transform = `translateY(${scrollY * speed}px)`;
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.add('open');
+    });
+
+    closeMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

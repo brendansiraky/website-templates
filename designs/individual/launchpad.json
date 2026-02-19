@@ -1,0 +1,68 @@
+{
+  "id": "launchpad",
+  "name": "Launchpad",
+  "one_liner": "An unapologetically bold startup statement that bets everything on a single unforgettable first impression.",
+  "meta": {
+    "style_tags": [
+      "Big Type",
+      "Colourful",
+      "Use of Animation",
+      "Typographic"
+    ],
+    "mood": [
+      "Confident",
+      "Distinctive",
+      "Magnetic"
+    ],
+    "energy": "high",
+    "density": "moderate",
+    "formality": "casual",
+    "tech_aesthetic": "high",
+    "best_for": [
+      "VC-backed startups",
+      "Product Hunt launches",
+      "AI tools"
+    ],
+    "avoid_for": [
+      "Traditional enterprises",
+      "Government agencies"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Dark-mode confidence radiating from a single massive gradient-text headline. The hero is 100vh of near-black with one statement and one CTA -- nothing else. Below the fold, alternating dark and light sections reveal features with scroll-triggered animations. Gradient accents (purple-to-blue or brand-specific) appear on text fills, CTA borders, and decorative elements. The design whispers 'we raised a Series A and our designer came from Stripe.'",
+    "css_techniques": [
+      "background-clip: text with linear-gradient for gradient-filled headline text",
+      "font-size: clamp(3rem, 8vw, 6rem) for responsive massive typography",
+      "CSS @keyframes for continuous gradient shimmer animation on CTA border",
+      "scroll-snap-type: y proximity for section-level scroll hints",
+      "transform: scale() triggered on scroll for growing hero elements"
+    ],
+    "animation_approach": "Mid-high energy with purpose. Hero headline may shimmer with a slow gradient animation (background-size: 200% 200%, animated over 4s). CTA button has an animated gradient border that cycles continuously (border-image with animated gradient or pseudo-element approach). Below the fold: sections fade in + translateY(30px) on scroll entry with cubic-bezier(0.16, 1, 0.3, 1) over 600ms, staggered by 100ms per element. Product screenshots scale from 0.95 to 1.0 on scroll. No bounce, no jitter -- motion is smooth and confident.",
+    "grid_philosophy": "Centered hero, structured sections. Hero is single-column, perfectly centered with 5vw side margins. Feature sections use a 3-column grid (gap: 32px) on light backgrounds, or a single large product screenshot (80% width) on dark backgrounds. The layout alternates between centered simplicity and organized grids. Asymmetric layouts appear once or twice (e.g., 60/40 split for a feature deep-dive) to break the centered pattern.",
+    "hero": {
+      "spatial_layout": "100vh viewport, near-black background (#09090b). One headline centered vertically (slightly above true center, at ~42% from top). Below the headline: a single line of secondary text in 18px, 40% opacity white. Below that: one CTA button with animated gradient border, centered. That is ALL that appears above the fold. No image, no navbar clutter, no social proof. The extreme restraint communicates supreme confidence. 5vw horizontal margins.",
+      "typography": "Bold geometric sans-serif (Satoshi, General Sans, or Inter 700) at clamp(3rem, 8vw, 6rem), line-height 1.05, letter-spacing -0.03em. The headline uses background-clip: text with a purple-to-blue linear-gradient (#8b5cf6 to #3b82f6) fill -- this is the signature visual. Secondary text: 18px, font-weight 400, rgba(255,255,255,0.5). Max headline width: 900px (10-12 words, 2 lines max). The typography does ALL the work since there is nothing else.",
+      "image_treatment": "No image in the hero at all. The first image appears below the fold: a product screenshot or UI mockup with subtle rounded corners (12px), floating on a light section background with a soft shadow (box-shadow: 0 20px 60px rgba(0,0,0,0.1)). Screenshots have a thin 1px border (#e5e7eb) to define edges. Optional: subtle gradient glow behind the screenshot (radial-gradient, same purple-to-blue, at 10% opacity)."
+    },
+    "section_pattern": {
+      "rhythm": "Alternating dark/light. Hero: dark 100vh. Section 2: light (#fafafa) with 3-column feature grid. Section 3: dark with large centered product screenshot. Section 4: light with social proof (logos + metrics). Section 5: dark gradient background with pricing. Section 6: dark final CTA. Each section is 80-100vh. The dark/light alternation creates clear chapter breaks and maintains visual energy.",
+      "feature_display": "On light sections: 3-column grid (32px gap) with icon + heading (20px, font-weight 600) + description (15px, line-height 1.6). Icons are small (24px), monochrome, stroke-style. No cards with backgrounds -- features sit directly on the section background. On dark sections: single feature highlighted with a large screenshot and 2-column text beside it (60/40 split). Maximum 6-9 features total, never more.",
+      "testimonials": "Not traditional testimonials. Social proof displayed as a metrics bar: 3-4 large numbers (48px, font-weight 700, gradient text) with labels below (14px, uppercase, letter-spacing 0.08em). Example: '50K+' / Active Users. Below metrics: a single row of 6-8 company logos in grayscale, 32px height, evenly spaced. No individual quotes unless from a recognizable name, in which case: one short quote (max 20 words) centered, attribution below.",
+      "pricing": "2-3 pricing cards on a dark or gradient background. Cards: dark surface (#18181b) with 1px border (#27272a), 32px padding, 16px border-radius. Tier name: 14px uppercase. Price: 48px, font-weight 700, white. Features: checkmark list, 15px, rgba(255,255,255,0.7). Highlighted tier: gradient border (same purple-to-blue) created via a pseudo-element. CTA in each card: gradient-filled button (not outline). Cards are equal width in a row, 24px gap."
+    },
+    "visual_texture": "Gradient accents on dark surfaces. Dark sections: #09090b background with subtle radial gradient glow (purple at 5% opacity, positioned behind key elements). Light sections: clean #fafafa, no texture. CTA buttons: animated gradient border creates the primary visual interest. No grain, no noise. Texture comes from the interplay of dark surfaces and vibrant gradient accents -- the contrast itself is the texture.",
+    "spacing_philosophy": "Generous and confident. Section padding: 96px top/bottom (120px on hero transitions). Element spacing: 48px between major elements, 24px between heading and description. Grid gaps: 32px. Hero text gets 5vw side margins. Max content width: 1100px. Button padding: 16px 32px. The spacing signals that there is room to breathe -- this product does not need to cram in every feature to convince you.",
+    "color_approach": "Dark mode with vibrant gradient accents. Base dark: #09090b. Light sections: #fafafa. Gradient accent: #8b5cf6 (purple) to #3b82f6 (blue) used on headline text (background-clip: text), CTA borders (animated), and subtle background glows. Text on dark: white (#ffffff) at 100% and 50% opacity. Text on light: near-black (#09090b). No pastel. No muted tones. Colors are either near-black, near-white, or electric gradient. The gradient is the brand.",
+    "footer": "Dark section continuing from the final CTA. Minimal: brand name (16px, font-weight 600, white), 3-4 navigation columns (Product, Company, Legal, Connect) in 14px, rgba(255,255,255,0.5) text. Bottom bar: copyright + 2-3 legal links in 13px. Optional: small gradient accent on the brand name. Total height: approximately 250px. Background: #09090b matching the dark sections.",
+    "navigation": "Fixed position, transparent over the dark hero, transitioning to a solid #09090b background with 1px border-bottom (#27272a) on scroll (triggered when scrollY > 80px via IntersectionObserver or scroll event). Height: 64px. Logo: text-only in Satoshi or Inter at 18px, font-weight 700, white, flush left with 5vw margin. Nav links: 3-4 items in 14px, font-weight 400, rgba(255,255,255,0.5), flush right with 32px spacing. Hover on links: text transitions to rgba(255,255,255,1.0) over 200ms ease-out, no underline, no transform. One CTA link in the nav styled as a small button: 13px uppercase, letter-spacing 0.05em, 8px 16px padding, 1px solid gradient border (same purple-to-blue #8b5cf6 to #3b82f6 via border-image or pseudo-element), border-radius: 8px. On mobile: hamburger icon (two horizontal lines, 20px wide, 2px thick, white, 6px apart) triggers a full-screen overlay in #09090b. Overlay links in 32px, font-weight 600, white, centered, stacked with 24px gap, entering with staggered 80ms translateY(20px) fade-in. The nav is confident and minimal -- it does not compete with the hero headline.",
+    "responsive_behavior": "Breakpoints at 1024px and 640px. Above 1024px: hero headline at clamp(3rem, 8vw, 6rem), 3-column feature grids, 60/40 asymmetric splits, full gradient glows behind screenshots. At 640-1024px: headline scales down via clamp, feature grid becomes 2-column (32px gap preserved), screenshots scale to 90% width, section padding reduces from 96px to 72px. Below 640px: headline at 36-42px (still bold and punchy), feature grid becomes single-column with 40px gap, 60/40 splits stack vertically (image above text), product screenshots become 100% width with 16px side padding, pricing cards stack vertically with 16px gap. The gradient text effect (background-clip: text) is preserved at all sizes. The animated gradient CTA border is preserved at all sizes. Dark/light section alternation is preserved. What NEVER changes: the #09090b dark base, the purple-to-blue gradient accent, the bold geometric sans-serif family, and the confident generous spacing. The page scales down in complexity but never in personality.",
+    "micro_copy_tone": "Confident, concise, slightly irreverent. CTA examples: 'Get started', 'Try it free', 'See it in action', 'Launch'. Navigation links: 'Product', 'Pricing', 'Docs', 'Blog' -- industry-standard nouns, no creativity tax on navigation. Section labels: 'Built for speed', 'Trusted by teams', 'Simple pricing' -- short declarative phrases that assert rather than describe. Empty states: 'Nothing here yet. But soon.' in 15px at 50% opacity. Pricing CTAs: 'Start free' for the default tier, 'Get started' for the highlighted tier, 'Talk to us' for enterprise. The voice is a YC-backed founder who has practiced their pitch: clear, direct, no filler words. It uses 'you' and 'your' to address the visitor. It never sounds desperate. It speaks as if the product's value is obvious and the only question is when you will start.",
+    "section_transitions": "Clean section breaks via alternating background color: #09090b (dark) to #fafafa (light) and back. No gradients between sections, no SVG waves, no borders. The transition is a hard background-color cut -- one section ends, the next begins with the opposite background. On dark-to-light transitions, the light section may have a subtle radial-gradient glow at the top (same purple-to-blue at 3% opacity, 600px radius, centered) as a soft echo of the brand gradient. Sections use scroll-snap-type: y proximity so they settle into view with a gentle snap. Each section fades in via the scroll-triggered translateY(30px) + opacity animation, which creates a natural reveal that softens the hard color transition. The dark/light rhythm IS the transition system.",
+    "interactive_states": "Buttons: primary CTA has an animated gradient border that cycles continuously (background-size: 200% 200%, animation: gradient-shift 4s ease infinite). On hover, the button background fills with the gradient (from transparent to the purple-to-blue gradient) over 200ms ease-out, text stays white. Focus-visible: 2px solid #8b5cf6 outline with 4px outline-offset, border-radius matching the button (8px). Active/pressed: scale(0.98) over 100ms, shadow reduces. Disabled: opacity: 0.3, animation paused, gradient frozen. Secondary buttons (outline style): hover fills background with rgba(255,255,255,0.05) on dark, rgba(0,0,0,0.03) on light. Feature items (no cards): text-based items have no hover effect -- they are static. Company logos in the social proof bar: filter: grayscale(1) opacity(0.5) transitioning to grayscale(0) opacity(1) on hover over 300ms. Links: hover transitions color to #8b5cf6 over 200ms. Form inputs: focus adds a 1px solid #8b5cf6 border, no glow, no ring expansion. All transitions use ease-out. The gradient animation on the CTA is the most prominent interactive element on the page -- everything else is subtle.",
+    "anti_patterns": [
+      "Must NOT clutter the hero with multiple elements -- headline plus one CTA only, nothing else above the fold",
+      "Must NOT use muted, pastel, or desaturated colors -- all accent colors must be vibrant and electric",
+      "Must NOT use traditional corporate layouts like icon-grid feature rows with 3 identical cards"
+    ]
+  }
+}

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waypoint — Follow the Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Continuous gradient background */
+    .gradient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        #fef3c7 0%,
+        #fed7aa 15%,
+        #fdba74 25%,
+        #fca5a1 35%,
+        #dbeafe 50%,
+        #93c5fd 60%,
+        #818cf8 72%,
+        #6366f1 82%,
+        #312e81 92%,
+        #1e1b4b 100%
+      );
+      background-attachment: fixed;
+      height: 100%;
+      width: 100%;
+      will-change: auto;
+    }
+
+    /* Gradient position is managed by CSS - background scrolls with page */
+    .gradient-scroll {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    /* Content wrapper */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Nav */
+    .river-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 24px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 600ms ease;
+      pointer-events: none;
+    }
+
+    .river-nav > * {
+      pointer-events: auto;
+    }
+
+    .nav-logo {
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 600ms ease;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      position: relative;
+      transition: color 600ms ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: currentColor;
+      transition: width 300ms ease-out;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Mobile menu trigger */
+    .mobile-trigger {
+      display: none;
+      font-size: 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 600ms ease;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-trigger {
+        display: block;
+      }
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 400ms ease;
+    }
+
+    .mobile-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .mobile-overlay a {
+      font-size: 24px;
+      font-weight: 500;
+      text-decoration: none;
+      display: block;
+      padding: 16px 0;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 300ms ease, transform 300ms ease, color 300ms ease;
+    }
+
+    .mobile-overlay.active a {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-overlay a:nth-child(1) { transition-delay: 100ms; }
+    .mobile-overlay a:nth-child(2) { transition-delay: 200ms; }
+    .mobile-overlay a:nth-child(3) { transition-delay: 300ms; }
+    .mobile-overlay a:nth-child(4) { transition-delay: 400ms; }
+
+    .mobile-close {
+      position: absolute;
+      top: 24px;
+      right: 5vw;
+      font-size: 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Narrative beat containers */
+    .beat {
+      opacity: 0;
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .beat.from-left {
+      transform: translateX(-60px);
+    }
+
+    .beat.from-right {
+      transform: translateX(60px);
+    }
+
+    .beat.from-center {
+      transform: translateY(40px);
+    }
+
+    .beat.visible {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+
+    /* Clip reveal for images */
+    .img-reveal {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 1.2s ease-out;
+    }
+
+    .img-reveal.visible {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Thread line */
+    .thread-line {
+      width: 2px;
+      height: 120px;
+      margin: 0 auto;
+      opacity: 0.15;
+    }
+
+    .thread-line-h {
+      height: 2px;
+      width: 48px;
+      margin: 0 auto;
+      opacity: 0.15;
+    }
+
+    /* Label style */
+    .beat-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 500;
+    }
+
+    /* Stat number */
+    .stat-number {
+      font-size: clamp(48px, 8vw, 56px);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Quote */
+    .river-quote {
+      font-size: clamp(20px, 3vw, 28px);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* CTA button */
+    .river-cta {
+      display: inline-block;
+      padding: 14px 36px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 300ms ease-out, box-shadow 300ms ease-out, transform 100ms ease;
+      cursor: pointer;
+    }
+
+    .river-cta:hover {
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .river-cta:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    .river-cta:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Serpentine positioning */
+    .pos-left {
+      max-width: 560px;
+      margin-left: 10%;
+      margin-right: auto;
+    }
+
+    .pos-right {
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: 10%;
+    }
+
+    .pos-center {
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    @media (max-width: 1024px) {
+      .pos-left { margin-left: 8%; }
+      .pos-right { margin-right: 8%; }
+    }
+
+    @media (max-width: 640px) {
+      .pos-left,
+      .pos-right,
+      .pos-center {
+        max-width: 90vw;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: left;
+      }
+      .pos-center {
+        text-align: center;
+      }
+    }
+
+    /* Footer */
+    .river-footer {
+      padding: 48px 5vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gradient Background -->
+  <div class="gradient-scroll" id="gradientBg"></div>
+
+  <!-- Navigation -->
+  <nav class="river-nav" id="mainNav">
+    <a href="#" class="nav-logo" id="navLogo">Waypoint</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#story" class="nav-link">Story</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#testimonial" class="nav-link">Voices</a>
+      <a href="#start" class="nav-link">Start</a>
+    </div>
+    <button class="mobile-trigger" id="mobileBtn" aria-label="Open menu">...</button>
+  </nav>
+
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay">
+    <button class="mobile-close" id="mobileClose" aria-label="Close menu">&times;</button>
+    <a href="#story">Story</a>
+    <a href="#features">Features</a>
+    <a href="#testimonial">Voices</a>
+    <a href="#start">Start</a>
+  </div>
+
+  <!-- Content -->
+  <div class="content-wrapper">
+
+    <!-- Hero: Opening sentence -->
+    <section style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 5vw;">
+      <div class="text-center beat from-center" style="max-width: 600px;">
+        <p style="font-size: clamp(28px, 5vw, 42px); font-weight: 600; line-height: 1.3; color: #1e1b4b;">
+          You have a story worth telling. Let your product tell it.
+        </p>
+      </div>
+      <!-- Thread line -->
+      <div class="thread-line mt-16" style="background-color: rgba(30, 27, 75, 0.25);"></div>
+    </section>
+
+    <!-- Beat 1: The Problem (left) -->
+    <section id="story" style="min-height: 150vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-left beat from-left">
+        <div class="beat-label mb-4" style="color: #92400e;">The Problem</div>
+        <h2 style="font-size: clamp(24px, 4vw, 36px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; color: #1e1b4b;">
+          Your users leave before they understand
+        </h2>
+        <p style="font-size: 18px; line-height: 1.7; color: #44403c;">
+          Attention is measured in seconds. Traditional landing pages give visitors a wall of information and hope something sticks. By the time they scroll past the hero, they have already decided to leave.
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 40px 0;">
+      <div class="thread-line" style="background-color: rgba(30, 27, 75, 0.15);"></div>
+    </div>
+
+    <!-- Beat 2: Illustration/Image (right) -->
+    <section style="min-height: 120vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-right">
+        <div class="img-reveal" style="border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
+          <img
+            src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80&auto=format"
+            alt="Team collaborating on product design around a table"
+            style="width: 100%; display: block; filter: sepia(0.1) saturate(1.1);"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 40px 0;">
+      <div class="thread-line" style="background-color: rgba(30, 27, 75, 0.12);"></div>
+    </div>
+
+    <!-- Beat 3: Stat (center) -->
+    <section style="min-height: 100vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-center beat from-center">
+        <div class="stat-number mb-4" style="color: #1e1b4b;" data-target="73" data-suffix="%">0%</div>
+        <p style="font-size: 18px; line-height: 1.7; color: #44403c;">
+          of visitors who experience a guided narrative stay through the entire story
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 40px 0;">
+      <div class="thread-line" style="background-color: rgba(30, 27, 75, 0.12);"></div>
+    </div>
+
+    <!-- Beat 4: Our Approach (left) -->
+    <section id="features" style="min-height: 150vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-left beat from-left">
+        <div class="beat-label mb-4" style="color: #1e40af;">Our Approach</div>
+        <h2 style="font-size: clamp(24px, 4vw, 36px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; color: #1e1b4b;">
+          One idea at a time, carried by the scroll
+        </h2>
+        <p style="font-size: 18px; line-height: 1.7; color: #374151;">
+          Waypoint transforms your product story into a guided scroll experience. Each feature, each benefit, each proof point arrives at exactly the right moment. Your visitors do not scan. They follow.
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.12);"></div>
+    </div>
+
+    <!-- Beat 5: Feature detail (right) -->
+    <section style="min-height: 150vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-right beat from-right">
+        <div class="beat-label mb-4" style="color: #a5b4fc;">Scroll-Driven Pacing</div>
+        <h2 style="font-size: clamp(24px, 4vw, 32px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; color: #fefce8;">
+          Content appears when your visitor is ready for it
+        </h2>
+        <p style="font-size: 18px; line-height: 1.7; color: #c7d2fe;">
+          Every text block, every image, every statistic is tied to scroll position. Nothing loads all at once. The pace is yours to control, and your visitor's to experience.
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.1);"></div>
+    </div>
+
+    <!-- Beat 6: Full-width image -->
+    <section style="min-height: 100vh; display: flex; align-items: center;">
+      <div class="img-reveal" style="width: 100%;">
+        <img
+          src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1920&q=80&auto=format"
+          alt="Code on a laptop screen in ambient lighting"
+          style="width: 100%; display: block; filter: sepia(0.1) saturate(1.1); max-height: 60vh; object-fit: cover;"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.1);"></div>
+    </div>
+
+    <!-- Beat 7: Feature (center stat) -->
+    <section style="min-height: 100vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-center beat from-center">
+        <div class="stat-number mb-4" style="color: #fefce8;" data-target="3.2" data-suffix="x">0x</div>
+        <p style="font-size: 18px; line-height: 1.7; color: #c7d2fe;">
+          higher conversion rate compared to traditional landing pages
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.1);"></div>
+    </div>
+
+    <!-- Beat 8: Result (left) -->
+    <section style="min-height: 150vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-left beat from-left">
+        <div class="beat-label mb-4" style="color: #a5b4fc;">The Result</div>
+        <h2 style="font-size: clamp(24px, 4vw, 32px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; color: #fefce8;">
+          Your product story becomes unforgettable
+        </h2>
+        <p style="font-size: 18px; line-height: 1.7; color: #c7d2fe;">
+          When visitors experience your product as a narrative rather than a catalog, something shifts. They remember. They share. They come back. The story becomes the product.
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line-h" style="background-color: rgba(255, 255, 255, 0.15);"></div>
+    </div>
+
+    <!-- Beat 9: Testimonial (center) -->
+    <section id="testimonial" style="min-height: 120vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-center beat from-center">
+        <div class="thread-line-h mb-8" style="background-color: rgba(255, 255, 255, 0.2); margin: 0 auto 32px;"></div>
+        <p class="river-quote mb-6" style="color: #fefce8;">
+          We replaced our entire marketing site with a single Waypoint story. Sign-ups increased by 140 percent in the first month. People actually read the whole page.
+        </p>
+        <p style="font-size: 14px; color: #a5b4fc;">
+          Lena Svensson, Head of Growth at Tideshift
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 60px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.08);"></div>
+    </div>
+
+    <!-- Beat 10: Second testimonial (right) -->
+    <section style="min-height: 120vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-right beat from-right">
+        <div class="thread-line-h mb-8" style="background-color: rgba(255, 255, 255, 0.2); width: 48px;"></div>
+        <p class="river-quote mb-6" style="color: #fefce8;">
+          The scroll is the interface. Once you understand that, Waypoint makes everything else feel like shouting into noise.
+        </p>
+        <p style="font-size: 14px; color: #a5b4fc;">
+          Marco Delgado, Product Lead at Nomad Labs
+        </p>
+      </div>
+    </section>
+
+    <!-- Thread -->
+    <div style="padding: 80px 0;">
+      <div class="thread-line" style="background-color: rgba(255, 255, 255, 0.06);"></div>
+    </div>
+
+    <!-- Beat 11: CTA / Pricing -->
+    <section id="start" style="min-height: 100vh; display: flex; align-items: center; padding: 0 5vw;">
+      <div class="pos-center beat from-center">
+        <h2 style="font-size: clamp(28px, 5vw, 36px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; color: #fefce8;">
+          Begin your story
+        </h2>
+        <p style="font-size: 18px; line-height: 1.7; color: #c7d2fe; margin-bottom: 32px; max-width: 420px; margin-left: auto; margin-right: auto;">
+          One plan. Everything you need to build a scroll narrative that converts.
+        </p>
+
+        <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; padding: 32px; max-width: 360px; margin: 0 auto 32px; text-align: center;">
+          <div style="font-size: 14px; font-weight: 500; color: #a5b4fc; margin-bottom: 8px;">Waypoint Pro</div>
+          <div style="font-size: 36px; font-weight: 700; color: #fefce8; margin-bottom: 16px;">49</div>
+          <ul style="font-size: 15px; line-height: 2; color: #c7d2fe; list-style: none; margin-bottom: 24px;">
+            <li>Unlimited scroll stories</li>
+            <li>Custom color journeys</li>
+            <li>Analytics and heatmaps</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#" class="river-cta" style="color: #fefce8;">Join the journey</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="river-footer" style="padding-top: 80px; padding-bottom: 40px;">
+      <p style="font-size: 14px; color: #a5b4fc;">
+        &copy; 2026 Waypoint &middot; <a href="#" style="color: #a5b4fc; text-decoration: none;">Terms</a> &middot; <a href="#" style="color: #a5b4fc; text-decoration: none;">Privacy</a>
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // Gradient background scroll
+    const gradientBg = document.getElementById('gradientBg');
+    const pageHeight = () => document.documentElement.scrollHeight - window.innerHeight;
+
+    function updateGradient() {
+      const progress = window.scrollY / pageHeight();
+      // Move the gradient based on scroll
+      const gradientLength = 300; // vh
+      const offset = progress * (gradientLength - 100);
+      gradientBg.style.background = `linear-gradient(
+        180deg,
+        #fef3c7 0%,
+        #fed7aa 12%,
+        #fdba74 22%,
+        #fca5a1 32%,
+        #dbeafe 45%,
+        #93c5fd 55%,
+        #818cf8 68%,
+        #6366f1 78%,
+        #312e81 90%,
+        #1e1b4b 100%
+      )`;
+      gradientBg.style.backgroundSize = `100% ${gradientLength}vh`;
+      gradientBg.style.backgroundPosition = `0 -${offset}vh`;
+    }
+
+    // Nav color adaptation
+    const navLogo = document.getElementById('navLogo');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const mobileBtn = document.getElementById('mobileBtn');
+
+    function updateNavColors() {
+      const progress = window.scrollY / pageHeight();
+      const isDark = progress > 0.4;
+      const color = isDark ? '#fefce8' : '#1e1b4b';
+
+      navLogo.style.color = color;
+      navLinks.forEach(l => l.style.color = color);
+      mobileBtn.style.color = color;
+    }
+
+    // Beat entrance animations
+    const beatObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          beatObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+
+    document.querySelectorAll('.beat').forEach(el => beatObserver.observe(el));
+
+    // Image clip reveals
+    const imgObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          imgObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.img-reveal').forEach(el => imgObserver.observe(el));
+
+    // Stat counter
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseFloat(el.dataset.target);
+          const suffix = el.dataset.suffix || '';
+          const isDecimal = String(target).includes('.');
+          const duration = 1500;
+          const start = performance.now();
+
+          function animate(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = target * eased;
+
+            if (isDecimal) {
+              el.textContent = current.toFixed(1) + suffix;
+            } else {
+              el.textContent = Math.round(current) + suffix;
+            }
+
+            if (progress < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              if (isDecimal) {
+                el.textContent = target.toFixed(1) + suffix;
+              } else {
+                el.textContent = target + suffix;
+              }
+            }
+          }
+
+          requestAnimationFrame(animate);
+          statObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-number[data-target]').forEach(el => statObserver.observe(el));
+
+    // Mobile overlay
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const mobileClose = document.getElementById('mobileClose');
+
+    function updateOverlayColors() {
+      const progress = window.scrollY / pageHeight();
+      // Create gradient-like background matching current scroll position
+      const isDark = progress > 0.4;
+      if (isDark) {
+        mobileOverlay.style.background = 'rgba(30, 27, 75, 0.95)';
+        mobileOverlay.querySelectorAll('a').forEach(a => a.style.color = '#fefce8');
+        mobileClose.style.color = '#fefce8';
+      } else {
+        mobileOverlay.style.background = 'rgba(254, 243, 199, 0.95)';
+        mobileOverlay.querySelectorAll('a').forEach(a => a.style.color = '#1e1b4b');
+        mobileClose.style.color = '#1e1b4b';
+      }
+    }
+
+    mobileBtn.addEventListener('click', () => {
+      updateOverlayColors();
+      mobileOverlay.classList.add('active');
+    });
+
+    mobileClose.addEventListener('click', () => {
+      mobileOverlay.classList.remove('active');
+    });
+
+    mobileOverlay.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileOverlay.classList.remove('active');
+      });
+    });
+
+    // Scroll listeners
+    window.addEventListener('scroll', () => {
+      updateGradient();
+      updateNavColors();
+    }, { passive: true });
+
+    // Initial calls
+    updateGradient();
+    updateNavColors();
+  </script>
+
+</body>
+</html>

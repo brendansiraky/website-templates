@@ -1,0 +1,70 @@
+{
+  "id": "longform-cinema",
+  "name": "Longform Cinema",
+  "one_liner": "A cinematic scroll experience that unfolds your product story frame by frame like a documentary.",
+  "meta": {
+    "style_tags": [
+      "Editorial",
+      "Use of Animation",
+      "Big Type",
+      "Horizontal Layout"
+    ],
+    "mood": [
+      "Immersive",
+      "Cinematic",
+      "Compelling"
+    ],
+    "energy": "medium",
+    "density": "moderate",
+    "formality": "high",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Product launches",
+      "Brand stories",
+      "Annual reports"
+    ],
+    "avoid_for": [
+      "Quick-decision SaaS",
+      "Utility tools"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Documentary film translated to web. Dark atmospheric backgrounds punctuated by cinematic 21:9 imagery, with every visual element driven by scroll position. Content unfolds in numbered chapters that pin and reveal over hundreds of viewport heights, creating a paced narrative that rewards patience. The feeling is watching a prestige film unfold, not scanning a marketing page.",
+    "css_techniques": [
+      "animation-timeline: scroll() for scroll-driven animations on every section",
+      "position: sticky for pinned narrative chapters spanning 200-400vh each",
+      "view-timeline for element-level scroll triggers on text and images",
+      "transform: translateZ() in perspective containers for parallax depth",
+      "clip-path reveals synced to scroll position for cinematic wipes"
+    ],
+    "animation_approach": "Every visual element responds to scroll position via animation-timeline: scroll(). Words appear one at a time on the hero during the first 50vh of scroll. Images fade from black using opacity tied to scroll progress. Stats count up as the user scrolls through their chapter. Parallax layers move at different rates via translateZ() in a perspective container. No hover animations, no autoplay -- the user's scroll IS the timeline. Easing is linear-mapped to scroll position, not spring-based.",
+    "grid_philosophy": "No traditional multi-column grid. Each chapter is a single full-width sticky container. Text containers max at 720px centered. Images break to full-bleed viewport width. Elements within chapters stack vertically and reveal sequentially via scroll. The page is essentially a vertical filmstrip -- one idea at a time, no side-by-side layouts.",
+    "hero": {
+      "spatial_layout": "100vh full viewport, dark background #0c0c0c. Headline words are invisible initially and appear one at a time as the user scrolls through the first 50vh. After the text fully reveals, a cinematic 21:9 aspect-ratio image fades in from black beneath the headline. An animated chevron scroll indicator sits at the bottom center. Total hero scroll depth: approximately 150vh before the first chapter pins.",
+      "typography": "Cinematic serif/sans pairing: display serif (e.g., Playfair Display or DM Serif Display) at 64-96px for chapter titles, geometric sans-serif (e.g., Inter or DM Sans) at 18px/1.6 for body text. Hero headline at 72-96px with letter-spacing: -0.02em. Chapter numbers in monospace 14px uppercase with letter-spacing: 0.2em. Weights: 700 for display, 400 for body.",
+      "image_treatment": "Cinematic 21:9 aspect ratio images with moody atmospheric lighting. Desaturated slightly with filter: saturate(0.85) brightness(0.9). Images fade in from pure black (opacity 0 to 1 over scroll range). No borders, no frames -- images bleed edge to edge. High contrast, shallow depth of field feel."
+    },
+    "section_pattern": {
+      "rhythm": "5-7 chapters, each pinned via position: sticky for 200-400vh of scroll depth. Chapters alternate between text-reveal, image-parallax, stat-counter, quote-cascade, and product-showcase types. Total page depth: 1500-2500vh. The pacing is slow and deliberate -- viewers spend 200vh with a single idea before moving on.",
+      "feature_display": "Features are NOT in grids or cards. Each feature is its own chapter. Chapter 2 might reveal a stat with parallax background. Chapter 3 might show a before/after slider driven by scroll. Chapter 4 cascades pull-quotes. Chapter 5 zooms a product screenshot from small to full-viewport as user scrolls. One idea per chapter, cinematically revealed.",
+      "testimonials": "Quotes cascade in one at a time during their dedicated chapter. Each quote fades and slides in from below as the user scrolls, pinned in a sticky container. Attribution appears in 14px monospace small caps after the quote fully enters. Quotes are 28-36px serif italic on dark backgrounds with a warm amber accent line to the left.",
+      "pricing": "If included, pricing occupies its own pinned chapter. Plan details reveal row by row as the user scrolls through a 200vh sticky section. Each tier emerges from darkness with a subtle clip-path wipe. Highlighted plan gets the warm amber #c2956a accent. Minimalist table layout, not cards."
+    },
+    "visual_texture": "Dark surfaces at #0c0c0c with no visible grain or noise. Depth comes from layered opacity and scroll-driven parallax rather than surface texture. Occasional warm amber #c2956a accent lines (2px height) as chapter dividers. No shadows on content containers. The darkness itself is the texture -- content floats in cinematic void.",
+    "spacing_philosophy": "0px between chapters because they are sticky-pinned and overlap. Internal chapter spacing: 48-80px between elements. Text containers: max-width 720px centered with 5vw horizontal padding. Images: full-bleed (100vw). Chapter numbers get 120px margin-top from the top of their container. The scroll depth itself (200-400vh per chapter) creates the pacing -- conventional padding is irrelevant.",
+    "color_approach": "Predominantly dark: #0c0c0c base with white #f5f5f5 text and #a3a3a3 secondary text. Selective warm highlights in amber gold #c2956a for accent lines, chapter numbers, and key stat values. Occasional contrast chapters flip to cream #faf8f2 background with dark text. Cinematic images carry their own color. The palette is monochromatic with one warm accent -- no gradients, no multicolor.",
+    "footer": "Minimal single-line footer in 13px monospace on dark background. Copyright, one or two links, no columns. The footer should feel like end credits -- brief and understated after the cinematic journey.",
+    "navigation": "Fixed position, fully transparent with no background, no border, no glass effect. Layout: text logo left in 14px monospace uppercase, letter-spacing: 0.2em, color #a3a3a3. A single 'Chapter' indicator right-aligned in 13px monospace showing the current chapter number (e.g., '03 / 07') updated via IntersectionObserver as chapters scroll past. No traditional navigation links -- the scroll IS the navigation, and chapters are accessed by scrolling. On hover, the logo brightens to #f5f5f5 over 300ms. Padding: 32px 5vw. Z-index above all sticky chapters. On mobile: identical layout, logo and chapter counter, no hamburger because there is no menu. If a menu is absolutely required, it is a small monospace 'Index' link that opens a dark overlay listing chapter titles in 18px serif, each clickable to scroll to that chapter position. The nav is a film's timecode display -- minimal, informational, never decorative.",
+    "responsive_behavior": "Two breakpoints: 1024px and 640px. Above 1024px: full cinematic experience with 21:9 images, 72-96px headlines, 720px text containers, chapters spanning 200-400vh of scroll depth, word-by-word hero reveal. At 640-1024px: hero headline drops to 56px, image aspect ratio softens to 16:9, text containers narrow to 600px, chapter scroll depth reduces to 150-250vh. Below 640px: headline at 36-40px, images become 16:9 or 4:3 to fit vertical screens, text container is 90vw, chapter scroll depth reduces to 100-200vh to prevent excessive scrolling on touch devices, word-by-word reveal simplifies to line-by-line reveal. Scroll-driven animations via animation-timeline remain active at all breakpoints -- this is non-negotiable as it defines the entire experience. Chapter sticky behavior persists on mobile. The dark palette, amber accent, and cinematic typography hold constant. Total page depth may reduce from 2000vh to 800-1200vh on mobile to respect touch-scroll fatigue.",
+    "micro_copy_tone": "Cinematic, measured, and authoritative -- every word lands like a title card. CTA buttons (rare): 'Begin', 'Watch the story', 'Continue'. Navigation chapter labels: 'I. The Problem', 'II. The Approach', 'III. The Evidence', 'IV. The Impact' -- roman numerals, no periods, formal. Section annotations in 13px monospace: 'Chapter 03', 'Year One', 'The Numbers'. Stat labels: terse and factual -- '4.2s', '99.97%', '140 countries'. No marketing superlatives (no 'revolutionary', 'game-changing'). Pricing copy (if present): plan names are single words ('Standard', 'Professional', 'Enterprise'). The voice is a documentary narrator -- calm, factual, letting the visuals do the emotional work. Every line of copy could be a subtitle at the bottom of a film frame.",
+    "section_transitions": "Chapters overlap via position: sticky, so there are no gaps between sections. The transition IS the scroll: as one chapter's sticky container reaches its scroll limit, the next chapter's content begins to overlap from beneath, creating a cinematic dissolve effect. Between certain chapters, a full-viewport black frame (100vh of pure #0c0c0c with no content) acts as a visual breath -- a hard cut, like a scene change. These black frames may contain only a centered chapter number in 14px monospace amber #c2956a. Some chapter transitions use clip-path: inset() animated via scroll to create a wipe effect -- the new chapter literally wipes over the old one. No SVG waves, no gradients between sections, no decorative dividers. The only structural marker between chapters is the optional 2px horizontal amber line that draws on via stroke-dashoffset at the chapter boundary.",
+    "interactive_states": "Almost none -- the scroll is the only interaction. Buttons (rare, used only for final CTA): default background transparent with 1px solid #a3a3a3 border, color #f5f5f5. On hover: border-color transitions to #c2956a, color transitions to #c2956a over 300ms ease. Focus-visible: 1px solid #c2956a outline offset 4px. Active/pressed: background fills to rgba(194,149,106,0.1). Disabled: opacity 0.3. Links in footer: color #a3a3a3 transitioning to #f5f5f5 on hover over 300ms. The chapter indicator in nav: no hover state, purely informational. Images: no hover state, they respond only to scroll position. Scroll-driven elements: no hover interaction at all -- they are controlled exclusively by animation-timeline. No cursor changes on scroll-animated elements. The page rewards patience, not clicks.",
+    "anti_patterns": [
+      "Must NOT use any visible-all-at-once layouts -- everything reveals on scroll via animation-timeline",
+      "Must NOT use card-based feature grids -- features emerge cinematically in dedicated chapters",
+      "Must NOT allow content to appear before its scroll-driven animation trigger fires",
+      "Must NOT use bright or saturated accent colors -- only the warm amber #c2956a",
+      "Must NOT have more than one idea visible per viewport at any scroll position"
+    ]
+  }
+}

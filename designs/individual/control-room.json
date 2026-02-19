@@ -1,0 +1,70 @@
+{
+  "id": "control-room",
+  "name": "Control Room",
+  "one_liner": "A product-forward dashboard preview that lets visitors experience the UI before they ever sign up.",
+  "meta": {
+    "style_tags": [
+      "Grid Layout",
+      "Corporate",
+      "Monochrome",
+      "Minimal"
+    ],
+    "mood": [
+      "Technical",
+      "Credible",
+      "Transparent"
+    ],
+    "energy": "medium",
+    "density": "dense",
+    "formality": "high",
+    "tech_aesthetic": "high",
+    "best_for": [
+      "SaaS products with visual UI",
+      "Analytics tools",
+      "Project management"
+    ],
+    "avoid_for": [
+      "Physical products",
+      "Lifestyle brands"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A marketing page that looks and feels like the product itself. The hero is a functional-looking dashboard mockup with simulated live data -- numbers counting up, mini-charts drawing in, status indicators pulsing. Dense panel grids aligned via subgrid create a cohesive UI-chrome feeling. Visitors should feel like they are already inside the app, not reading about it.",
+    "css_techniques": [
+      "CSS Grid with subgrid for globally-aligned nested dashboard panels",
+      "border: 1px solid #e5e7eb for consistent UI chrome across all panels",
+      "backdrop-filter: blur(8px) for layered panel depth on overlapping elements",
+      "container queries for responsive widget simulation within panels",
+      "CSS @keyframes for simulated real-time data: counting numbers, chart line-draws, pulsing dots"
+    ],
+    "animation_approach": "Simulated live data is the animation system. Numbers count up from 0 to their target over 2s with ease-out on page load. Mini SVG line-charts draw their stroke-dashoffset over 1.5s. Status indicator dots pulse with a 2s infinite animation (opacity 0.4 to 1). Hover on panels: translateY(-2px) with 0.15s ease transition. No scroll-driven animation, no parallax -- everything is subtle UI micro-interaction.",
+    "grid_philosophy": "Tight 12-column grid at 1280px max-width with 16px column gaps. The hero dashboard uses subgrid so nested panels (sidebar, main chart, metric cards, activity feed) all align to the same global column tracks. Below the hero, feature-zoom panels are 2-column (60/40 split) showing a highlighted dashboard area on one side, explanatory text on the other. Integration logos in a single-row auto-fill grid. Pricing in a 3-column equal-width grid styled as a settings panel.",
+    "hero": {
+      "spatial_layout": "Dashboard mockup spans 80% of viewport width (max 1024px), centered, starting 120px from top. The mockup has a dark sidebar (#111827, 220px wide), a main content area with chart and metric cards, and a header bar with navigation dots. Headline and CTA float ABOVE the dashboard in a semi-transparent bar (backdrop-filter: blur(8px), rgba(255,255,255,0.8)) pinned at the very top, 48px height. The product IS the hero -- text is minimal.",
+      "typography": "UI-grade sans-serif (Inter or SF Pro Display) throughout. Dashboard mockup text: 13px regular for labels, 24px semibold for metric values, 11px for axis labels. Marketing headline above dashboard: 28-32px font-weight 600. Body text: 15px/1.5 font-weight 400. No serif, no display font -- everything reads as product UI. Headers: 24px semibold max.",
+      "image_treatment": "No photography at all. The dashboard mockup IS the visual. It is built with HTML/CSS to look like a real product interface -- not a screenshot image. Charts are SVG with animated stroke-dashoffset. Panels have 1px #e5e7eb borders and white backgrounds. The mockup should look indistinguishable from an actual SaaS product."
+    },
+    "section_pattern": {
+      "rhythm": "Uniform density throughout. Hero dashboard (90vh) -> feature zoom panels alternating left/right (each ~60vh) -> integration logos strip (30vh) -> metrics/social proof in dashboard-style metric cards (50vh) -> pricing in settings-panel layout (60vh) -> CTA overlay on faded dashboard background (40vh). No dramatic height variation -- consistent and predictable like a real app.",
+      "feature_display": "Each feature is a 2-column panel: one side shows a zoomed-in area of the dashboard (the specific widget/chart relevant to that feature), the other side has a 24px heading, 15px paragraph, and optional bullet list. 4-5 features total, alternating image-left/text-right. Each feature panel has the same 1px border chrome as the hero dashboard, reinforcing that this IS the product.",
+      "testimonials": "Dashboard-style metric cards. Each testimonial sits in a card styled like a dashboard widget: 1px border, 12px padding, company logo at top-left (16px height), quote in 14px, attribution in 13px #6b7280. Three cards in a row, same height. No large quotes, no decorative marks -- pure data-card energy.",
+      "pricing": "Styled as a settings panel. Three tiers in equal-width columns with a shared header row. Each tier: plan name in 16px semibold, price in 28px, feature list in 14px with checkmarks (indigo #6366f1 for included, gray #d1d5db for excluded). Active/recommended tier has a 2px indigo top border and subtle #f5f3ff background tint. Toggle for monthly/annual styled as a real UI switch."
+    },
+    "visual_texture": "UI chrome: 1px solid #e5e7eb borders on every panel and card. No shadows heavier than box-shadow: 0 1px 3px rgba(0,0,0,0.05). No grain, no noise, no gradients on surfaces. White panels (#ffffff) on light gray background (#f9fafb). The dark sidebar (#111827) provides the only high-contrast element. Everything is flat, functional, and crisp.",
+    "spacing_philosophy": "Dense like a real application. 1px borders as primary dividers. 12px internal panel padding. 16px gap between panels in the grid. 48px between major sections (never more than 64px). 8px between a label and its value. 24px between a heading and its paragraph. Max container width 1280px. Every measurement divisible by 4.",
+    "color_approach": "Application UI palette: background #f9fafb, panels #ffffff with #e5e7eb borders, sidebar/nav #111827, primary text #111827, secondary text #6b7280, accent #6366f1 (indigo) for active states, CTAs, and interactive elements. Chart data colors: muted blue #60a5fa, green #34d399, amber #fbbf24, purple #a78bfa -- all at 60% saturation. Monochromatic base with one indigo accent. No warm colors outside of chart data.",
+    "footer": "Styled as an app footer bar: single row, dark background #111827, 48px height. Logo left, three text links center (14px, #9ca3af), copyright right. Thin 1px #374151 top border. Compact and functional.",
+    "navigation": "The nav IS the dashboard header bar. Fixed top, 48px height, semi-transparent white (rgba(255,255,255,0.85)) with backdrop-filter: blur(8px) and 1px solid #e5e7eb bottom border. Logo: 15px font-weight 600 #111827, styled as a product wordmark that could be an actual app logo. Nav links right-aligned: 14px font-weight 500 #6b7280, 28px spacing. Hover: color changes to #6366f1 (indigo) over 0.15s. Active link: #6366f1 with a 2px indigo bottom border inset 12px from bottom edge. Primary CTA: 13px font-weight 600, #6366f1 background, white text, 6px 14px padding, border-radius 6px — styled like an in-app action button ('Open Dashboard'). Mobile: the header becomes a dark #111827 app-chrome bar with a grid icon (2x2 dots) that opens a slide-in sidebar panel mimicking the dashboard sidebar — #111827 background, 240px wide, links at 44px row height in 14px #9ca3af. The nav must be indistinguishable from a real product's navigation.",
+    "responsive_behavior": "Three breakpoints: 1280px (full dashboard mockup), 768px (simplified layout), 480px (mobile app view). At 768px: the hero dashboard mockup drops the sidebar — only the main content area (chart + metrics) is shown, scaling to 90% viewport width. Feature zoom panels stack vertically instead of 60/40 split — the dashboard detail goes full-width above, text below. Pricing columns go from 3 to 2 (with third stacking below). At 480px: hero dashboard becomes a single metric card + mini chart, styled like a mobile app widget. Feature panels become full-width with dashboard detail screenshots at 100% width. Pricing stacks to single column with horizontal swipe affordance. Typography: marketing headline scales from 28-32px to 22px at 480px. Dashboard mockup text stays proportional via container queries. Section padding: 48px to 32px at 768px, 24px at 480px. What stays constant: 1px #e5e7eb borders on every panel, indigo #6366f1 as sole accent, the dashboard-chrome visual language (panels, metric cards, status dots). The page always feels like a product interface, even on mobile.",
+    "micro_copy_tone": "Product-UI native — reads like in-app copy, not marketing. CTA buttons: 'Open dashboard', 'Start free trial', 'View live demo', 'Explore features'. Navigation links: 'Product', 'Features', 'Pricing', 'Docs'. Section eyebrows: 'Overview', 'Analytics', 'Integrations', 'Security' — styled as dashboard tab labels in 13px font-weight 500 #6b7280, no uppercase. Empty states: 'No data yet', 'Connect a source to begin', '0 incidents'. Pricing CTAs: 'Get started' (free), 'Upgrade' (paid), 'Talk to sales' (enterprise). Loading: skeleton placeholder rectangles with a shimmer animation (the same one a real app would use). Voice is clear, neutral, product-documentation-grade. No hype words, no superlatives — the product UI speaks for itself. Copy supports the interface rather than selling it.",
+    "section_transitions": "No decorative transitions. Sections are separated by 1px solid #e5e7eb horizontal rules — identical to the panel borders inside the dashboard mockup, reinforcing the product-UI illusion. Background stays #f9fafb throughout (no alternating), with individual panels and dashboard elements providing visual differentiation via their white backgrounds and 1px borders. The CTA section at the bottom uses a faded dashboard background (the hero mockup at 8% opacity as a background-image) to bookend the page. Between feature-zoom panels: 48px gap, no border — the panels themselves are visually distinct enough. No scroll-snap, no parallax, no overlapping sections. Transitions are invisible because in a real app, sections do not transition — they simply exist.",
+    "interactive_states": "Buttons: hover transitions background from #6366f1 to #4f46e5 over 0.15s ease, no shadow change — flat like an app button. Focus-visible: 2px solid #6366f1 outline with 2px offset on white background. Active/pressed: background #4338ca, translateY(1px). Disabled: background #e5e7eb, text #9ca3af, cursor not-allowed. Dashboard panels: hover adds translateY(-2px) and box-shadow 0 4px 8px rgba(0,0,0,0.05) over 0.15s — a subtle lift like hovering over a widget. Status indicator dots: pulse animation continues regardless of hover (they simulate live data, not user interaction). Cards in pricing/testimonials: hover adds the same 2px lift. Links: hover color changes to #6366f1 over 0.15s, no underline. Form inputs (monthly/annual toggle): styled as a real UI switch — 40px wide, 20px tall, #6366f1 active background, white knob with 0.2s ease transition. Focus-visible on toggle: 2px solid #6366f1 ring. All interactive feedback is subtle and app-native — nothing should feel 'marketing-page' animated.",
+    "anti_patterns": [
+      "Must NOT use abstract illustrations -- only product UI serves as imagery",
+      "Must NOT use section spacing larger than 64px -- density must match a real application",
+      "Must NOT use decorative elements that could not exist in a real dashboard interface",
+      "Must NOT use display or serif typefaces -- everything is UI-grade sans-serif",
+      "Must NOT use photography or lifestyle imagery anywhere on the page"
+    ]
+  }
+}

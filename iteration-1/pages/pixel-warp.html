@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SynthForge - Build at the Speed of Light</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: '#0a001a',
+            card: '#12002a',
+            chrome: '#333366',
+            neon: {
+              magenta: '#ff00ff',
+              cyan: '#00ffff',
+              green: '#39ff14',
+            },
+            body: '#f0f0f0',
+            muted: '#d0d0d0',
+            link: '#a0a0a0',
+          },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            body: ['Space Grotesk', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* ---- Scan-line overlay ---- */
+    .scanlines::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ---- Grid-dot substrate ---- */
+    .grid-dots {
+      background-image: radial-gradient(circle, rgba(51,51,102,0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* ---- Chrome / metallic text ---- */
+    .chrome-text {
+      background: linear-gradient(135deg, #a0a0a0, #ffffff, #c0c0c0, #ffffff, #a0a0a0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ---- Neon glow text-shadows ---- */
+    .glow-magenta {
+      text-shadow: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px rgba(255,0,255,0.25);
+    }
+    .glow-cyan {
+      text-shadow: 0 0 10px #00ffff, 0 0 30px #00ffff, 0 0 60px rgba(0,255,255,0.25);
+    }
+    .glow-green {
+      text-shadow: 0 0 10px #39ff14, 0 0 30px #39ff14, 0 0 60px rgba(57,255,20,0.25);
+    }
+
+    /* ---- Neon border glow helpers ---- */
+    .border-glow-magenta {
+      border: 2px solid #ff00ff;
+      box-shadow: 0 0 10px #ff00ff, inset 0 0 10px rgba(255,0,255,0.05);
+    }
+    .border-glow-cyan {
+      border: 2px solid #00ffff;
+      box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0,255,255,0.05);
+    }
+    .border-glow-green {
+      border: 2px solid #39ff14;
+      box-shadow: 0 0 10px #39ff14, inset 0 0 10px rgba(57,255,20,0.05);
+    }
+
+    /* ---- Neon flicker animation (irregular fluorescent tube) ---- */
+    @keyframes neonFlicker {
+      0%, 100% { opacity: 1; }
+      41% { opacity: 1; }
+      42% { opacity: 0.85; }
+      43% { opacity: 1; }
+      77% { opacity: 1; }
+      78% { opacity: 0.88; }
+      80% { opacity: 1; }
+    }
+    .neon-flicker {
+      animation: neonFlicker 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* ---- Hue-rotate cycling for borders ---- */
+    @keyframes hueShift {
+      from { filter: hue-rotate(0deg); }
+      to   { filter: hue-rotate(360deg); }
+    }
+    .hue-cycle {
+      animation: hueShift 8s linear infinite;
+    }
+
+    /* ---- Floating shape rotation ---- */
+    @keyframes floatSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ---- Glitch on hover ---- */
+    @keyframes glitch {
+      0%   { transform: translate(0, 0); }
+      20%  { transform: translate(2px, -1px); }
+      40%  { transform: translate(-1px, 2px); }
+      60%  { transform: translate(1px, 1px); }
+      80%  { transform: translate(-2px, -1px); }
+      100% { transform: translate(0, 0); }
+    }
+    .hover-glitch:hover {
+      animation: glitch 0.3s ease-in-out;
+    }
+
+    /* ---- Slide-in from left ---- */
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-60px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    /* ---- Slide-in from right ---- */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(60px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .slide-in-left {
+      opacity: 0;
+      animation: slideInLeft 0.4s ease-out forwards;
+    }
+    .slide-in-right {
+      opacity: 0;
+      animation: slideInRight 0.4s ease-out forwards;
+    }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+
+    /* ---- Horizontal scroll showcase ---- */
+    .showcase-strip {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 16px;
+    }
+    .showcase-strip::-webkit-scrollbar {
+      height: 4px;
+    }
+    .showcase-strip::-webkit-scrollbar-track {
+      background: #12002a;
+    }
+    .showcase-strip::-webkit-scrollbar-thumb {
+      background: #ff00ff;
+      border-radius: 2px;
+    }
+    .showcase-item {
+      flex: 0 0 380px;
+      scroll-snap-align: start;
+    }
+
+    /* ---- Window chrome title bar ---- */
+    .window-chrome {
+      border-radius: 6px 6px 0 0;
+      overflow: hidden;
+    }
+    .window-chrome .title-bar {
+      background: #333366;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .window-chrome .title-bar .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .window-chrome .title-bar .dot-red   { background: #ff5f57; }
+    .window-chrome .title-bar .dot-yellow { background: #febc2e; }
+    .window-chrome .title-bar .dot-green  { background: #28c840; }
+
+    /* ---- Footer hue-rotating rule ---- */
+    .footer-rule {
+      height: 1px;
+      background: #ff00ff;
+      animation: hueShift 8s linear infinite;
+    }
+
+    /* ---- Hero floating shapes ---- */
+    .hero-shape {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.2;
+    }
+
+    /* Scrollbar global */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a001a; }
+    ::-webkit-scrollbar-thumb { background: #333366; }
+
+    /* ---- Recommended pricing card border ---- */
+    .pricing-recommended {
+      border: 2px solid #ff00ff;
+      box-shadow: 0 0 15px #ff00ff, 0 0 30px rgba(255,0,255,0.2);
+      animation: hueShift 8s linear infinite;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="scanlines grid-dots bg-base text-body font-body leading-relaxed">
+
+  <!-- ============================= -->
+  <!--           NAVIGATION          -->
+  <!-- ============================= -->
+  <nav class="fixed top-0 left-0 right-0 z-[9999] bg-base/80 backdrop-blur-sm border-b border-chrome/30">
+    <div class="max-w-7xl mx-auto flex items-center justify-between px-8 py-4">
+      <a href="#" class="font-display font-bold text-2xl chrome-text tracking-wider">SynthForge</a>
+      <div class="hidden md:flex items-center gap-8 font-mono text-[13px] text-link">
+        <a href="#features" class="hover:text-neon-cyan transition-colors">Features</a>
+        <a href="#showcase" class="hover:text-neon-cyan transition-colors">Showcase</a>
+        <a href="#testimonials" class="hover:text-neon-green transition-colors">Testimonials</a>
+        <a href="#pricing" class="hover:text-neon-magenta transition-colors">Pricing</a>
+      </div>
+      <a href="#pricing" class="border-glow-magenta px-4 py-2 font-display font-semibold text-sm text-neon-magenta hover-glitch rounded-sm">
+        Get Started
+      </a>
+    </div>
+  </nav>
+
+  <!-- ============================= -->
+  <!--             HERO              -->
+  <!-- ============================= -->
+  <section class="relative min-h-screen overflow-hidden flex items-center" style="padding-top:80px;">
+    <!-- Floating geometric shapes -->
+    <svg class="hero-shape" style="top:12%;right:18%;width:120px;height:120px;animation:floatSpin 20s linear infinite;">
+      <polygon points="60,5 115,95 5,95" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.5"/>
+    </svg>
+    <svg class="hero-shape" style="top:60%;right:10%;width:80px;height:80px;animation:floatSpin 25s linear infinite reverse;">
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#00ffff" stroke-width="2" opacity="0.5"/>
+    </svg>
+    <svg class="hero-shape" style="top:25%;right:35%;width:100px;height:100px;animation:floatSpin 30s linear infinite;">
+      <rect x="15" y="15" width="70" height="70" fill="none" stroke="#39ff14" stroke-width="1.5" opacity="0.4" transform="rotate(15, 50, 50)"/>
+    </svg>
+    <svg class="hero-shape" style="bottom:20%;left:5%;width:60px;height:60px;animation:floatSpin 18s linear infinite reverse;">
+      <polygon points="30,2 58,30 30,58 2,30" fill="none" stroke="#ff00ff" stroke-width="1.5" opacity="0.3"/>
+    </svg>
+    <svg class="hero-shape" style="top:8%;left:40%;width:50px;height:50px;animation:floatSpin 22s linear infinite;">
+      <circle cx="25" cy="25" r="22" fill="none" stroke="#00ffff" stroke-width="1" opacity="0.3"/>
+    </svg>
+
+    <div class="w-full max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-10 gap-8 items-center">
+      <!-- Left column: headline + CTA (off-center, sits at ~15% from left via the 10-col grid) -->
+      <div class="lg:col-span-6 lg:col-start-1 lg:pl-[5%]">
+        <p class="font-mono text-[13px] text-neon-cyan mb-4 tracking-widest uppercase glow-cyan neon-flicker">Next-Gen Creative Engine</p>
+        <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-[1.1] chrome-text neon-flicker mb-6"
+            style="text-shadow: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px rgba(255,0,255,0.25);">
+          Ship Interfaces<br>at Warp Speed
+        </h1>
+        <p class="text-base text-muted max-w-lg mb-8 leading-relaxed">
+          SynthForge is the creative developer toolkit that turns your wildest UI ideas into production-ready code.
+          Real-time preview. Zero config. Maximum vibes.
+        </p>
+        <div class="flex flex-wrap gap-4 items-center">
+          <a href="#pricing" class="inline-block border-glow-magenta bg-neon-magenta/10 px-8 py-3 font-display font-bold text-neon-magenta hover-glitch rounded-sm text-lg transition-all hover:bg-neon-magenta/20">
+            Start Building Free
+          </a>
+          <a href="#features" class="inline-block font-mono text-[13px] text-link hover:text-neon-cyan transition-colors underline underline-offset-4">
+            See what's inside &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Right column: retro window chrome mockup -->
+      <div class="lg:col-span-4 hidden lg:block">
+        <div class="window-chrome border-glow-magenta">
+          <div class="title-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="font-mono text-[11px] text-link ml-2">synthforge.app</span>
+          </div>
+          <div class="bg-card p-6" style="min-height:320px;">
+            <!-- Fake IDE / output -->
+            <div class="font-mono text-[13px] space-y-2">
+              <p><span class="text-neon-green">$</span> <span class="text-muted">synth init --template neon</span></p>
+              <p class="text-neon-cyan">Creating project scaffold...</p>
+              <p class="text-neon-cyan">Installing dependencies...</p>
+              <p class="text-neon-green">Done in 1.2s</p>
+              <br>
+              <p><span class="text-neon-green">$</span> <span class="text-muted">synth dev</span></p>
+              <p class="text-neon-magenta">Live preview at localhost:4000</p>
+              <p class="text-neon-green">Hot-reload enabled</p>
+              <p class="text-neon-cyan">0 errors, 0 warnings</p>
+              <br>
+              <div class="border border-chrome/40 p-3 mt-2 rounded-sm">
+                <p class="text-neon-magenta text-[11px] uppercase tracking-wider mb-1">Output</p>
+                <div class="w-full h-2 bg-neon-magenta/30 rounded-sm mb-1"></div>
+                <div class="w-3/4 h-2 bg-neon-cyan/30 rounded-sm mb-1"></div>
+                <div class="w-1/2 h-2 bg-neon-green/30 rounded-sm"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--          FEATURES             -->
+  <!-- ============================= -->
+  <section id="features" class="relative py-20 lg:py-[80px]">
+    <div class="max-w-7xl mx-auto px-8">
+      <p class="font-mono text-[13px] text-neon-cyan tracking-widest uppercase mb-3 glow-cyan">Capabilities</p>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl glow-cyan neon-flicker mb-12" style="-webkit-text-fill-color: #00ffff;">
+        Everything You Need to Create
+      </h2>
+
+      <!-- Staggered 2-column layout: 55% / 40% with 5% gap -->
+      <div class="grid grid-cols-1 md:grid-cols-[55%_40%] gap-6 md:gap-[5%]">
+        <!-- Feature 1 -->
+        <div class="bg-card border-t-2 border-t-neon-cyan border-glow-cyan p-8 rounded-sm slide-in-left hover-glitch">
+          <div class="flex items-start gap-4">
+            <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <div>
+              <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Instant Preview</h3>
+              <p class="text-[15px] text-muted leading-relaxed">See changes the moment you type. Our sub-millisecond hot-reload engine refreshes your preview faster than your screen can paint a new frame.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 2 (offset down for stagger) -->
+        <div class="bg-card border-t-2 border-t-neon-cyan border-glow-cyan p-8 rounded-sm md:mt-12 slide-in-right delay-100 hover-glitch">
+          <div class="flex items-start gap-4">
+            <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <div>
+              <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Responsive by Default</h3>
+              <p class="text-[15px] text-muted leading-relaxed">Every component ships fully responsive. Test on mobile, tablet, and desktop without writing a single media query.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="bg-card border-t-2 border-t-neon-cyan border-glow-cyan p-8 rounded-sm slide-in-left delay-200 hover-glitch">
+          <div class="flex items-start gap-4">
+            <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <div>
+              <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Component Library</h3>
+              <p class="text-[15px] text-muted leading-relaxed">400+ handcrafted components with neon, glassmorphism, brutalist, and retro aesthetic presets. Drag. Drop. Deploy.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 4 (staggered) -->
+        <div class="bg-card border-t-2 border-t-neon-cyan border-glow-cyan p-8 rounded-sm md:mt-12 slide-in-right delay-300 hover-glitch">
+          <div class="flex items-start gap-4">
+            <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <div>
+              <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Code Export</h3>
+              <p class="text-[15px] text-muted leading-relaxed">Export clean, production-ready HTML, React, Vue, or Svelte. No vendor lock-in, no proprietary markup. Your code, your way.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 5 (window-chrome frame) -->
+        <div class="window-chrome border-glow-cyan slide-in-left delay-300">
+          <div class="title-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="font-mono text-[11px] text-link ml-2">theme-engine.config</span>
+          </div>
+          <div class="bg-card p-8">
+            <div class="flex items-start gap-4">
+              <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+              </svg>
+              <div>
+                <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Theme Engine</h3>
+                <p class="text-[15px] text-muted leading-relaxed">Create custom design tokens, color palettes, and spacing scales. Switch between themes at runtime with a single variable change.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="bg-card border-t-2 border-t-neon-cyan border-glow-cyan p-8 rounded-sm md:mt-12 slide-in-right delay-400 hover-glitch">
+          <div class="flex items-start gap-4">
+            <svg class="flex-shrink-0 w-8 h-8 text-neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+              <path d="M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            <div>
+              <h3 class="font-display font-semibold text-[22px] glow-cyan mb-2" style="-webkit-text-fill-color:#00ffff;">Team Sync</h3>
+              <p class="text-[15px] text-muted leading-relaxed">Real-time collaboration with live cursors, comments, and version history. Your whole creative team in one workspace.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--       SHOWCASE STRIP          -->
+  <!-- ============================= -->
+  <section id="showcase" class="relative py-20 lg:py-[80px]">
+    <div class="max-w-7xl mx-auto px-8">
+      <p class="font-mono text-[13px] text-neon-magenta tracking-widest uppercase mb-3 glow-magenta">Showcase</p>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl glow-magenta neon-flicker mb-10" style="-webkit-text-fill-color:#ff00ff;">
+        Built With SynthForge
+      </h2>
+    </div>
+
+    <div class="showcase-strip px-8">
+      <!-- Showcase item 1 -->
+      <div class="showcase-item window-chrome border-glow-magenta">
+        <div class="title-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="font-mono text-[11px] text-link ml-2">neonbeats.io</span>
+        </div>
+        <div class="bg-card p-6" style="min-height:220px;">
+          <div class="space-y-3">
+            <div class="h-4 w-3/4 bg-neon-magenta/20 rounded-sm"></div>
+            <div class="h-3 w-full bg-neon-cyan/15 rounded-sm"></div>
+            <div class="h-3 w-5/6 bg-neon-cyan/15 rounded-sm"></div>
+            <div class="flex gap-2 mt-4">
+              <div class="h-20 w-20 border border-neon-magenta/40 rounded-sm flex items-center justify-center">
+                <svg class="w-8 h-8 text-neon-magenta/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="h-2 w-full bg-neon-green/20 rounded-sm"></div>
+                <div class="h-2 w-4/5 bg-neon-green/15 rounded-sm"></div>
+                <div class="h-2 w-3/5 bg-neon-green/10 rounded-sm"></div>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono text-[11px] text-link mt-4">Music streaming platform</p>
+        </div>
+      </div>
+
+      <!-- Showcase item 2 -->
+      <div class="showcase-item window-chrome border-glow-cyan">
+        <div class="title-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="font-mono text-[11px] text-link ml-2">pixelvault.gg</span>
+        </div>
+        <div class="bg-card p-6" style="min-height:220px;">
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <div class="h-16 bg-neon-cyan/15 rounded-sm border border-neon-cyan/20"></div>
+            <div class="h-16 bg-neon-magenta/15 rounded-sm border border-neon-magenta/20"></div>
+            <div class="h-16 bg-neon-green/15 rounded-sm border border-neon-green/20"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="h-3 w-full bg-neon-cyan/20 rounded-sm"></div>
+            <div class="h-3 w-4/5 bg-neon-cyan/15 rounded-sm"></div>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <div class="px-3 py-1 border border-neon-cyan/40 text-[10px] font-mono text-neon-cyan rounded-sm">NFT</div>
+            <div class="px-3 py-1 border border-neon-green/40 text-[10px] font-mono text-neon-green rounded-sm">Gaming</div>
+          </div>
+          <p class="font-mono text-[11px] text-link mt-4">Digital collectibles marketplace</p>
+        </div>
+      </div>
+
+      <!-- Showcase item 3 -->
+      <div class="showcase-item window-chrome border-glow-green">
+        <div class="title-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="font-mono text-[11px] text-link ml-2">glitchlab.dev</span>
+        </div>
+        <div class="bg-card p-6" style="min-height:220px;">
+          <div class="font-mono text-[12px] space-y-1">
+            <p class="text-neon-green">// shader playground</p>
+            <p class="text-muted">uniform float u_time;</p>
+            <p class="text-muted">void main() {</p>
+            <p class="text-neon-cyan pl-4">gl_FragColor = vec4(</p>
+            <p class="text-neon-magenta pl-8">sin(u_time), 0.0, 1.0, 1.0</p>
+            <p class="text-neon-cyan pl-4">);</p>
+            <p class="text-muted">}</p>
+          </div>
+          <p class="font-mono text-[11px] text-link mt-4">WebGL shader editor</p>
+        </div>
+      </div>
+
+      <!-- Showcase item 4 -->
+      <div class="showcase-item window-chrome border-glow-magenta">
+        <div class="title-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="font-mono text-[11px] text-link ml-2">retrowave.fm</span>
+        </div>
+        <div class="bg-card p-6" style="min-height:220px;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-sm border border-neon-magenta/40 flex items-center justify-center">
+              <svg class="w-6 h-6 text-neon-magenta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="h-3 w-24 bg-neon-magenta/25 rounded-sm mb-1"></div>
+              <div class="h-2 w-16 bg-link/20 rounded-sm"></div>
+            </div>
+          </div>
+          <div class="flex items-end gap-[3px] h-16">
+            <div class="w-2 bg-neon-magenta/50 rounded-t-sm" style="height:40%"></div>
+            <div class="w-2 bg-neon-cyan/50 rounded-t-sm" style="height:70%"></div>
+            <div class="w-2 bg-neon-green/50 rounded-t-sm" style="height:55%"></div>
+            <div class="w-2 bg-neon-magenta/50 rounded-t-sm" style="height:85%"></div>
+            <div class="w-2 bg-neon-cyan/50 rounded-t-sm" style="height:45%"></div>
+            <div class="w-2 bg-neon-green/50 rounded-t-sm" style="height:65%"></div>
+            <div class="w-2 bg-neon-magenta/50 rounded-t-sm" style="height:90%"></div>
+            <div class="w-2 bg-neon-cyan/50 rounded-t-sm" style="height:35%"></div>
+            <div class="w-2 bg-neon-green/50 rounded-t-sm" style="height:75%"></div>
+            <div class="w-2 bg-neon-magenta/50 rounded-t-sm" style="height:50%"></div>
+            <div class="w-2 bg-neon-cyan/50 rounded-t-sm" style="height:60%"></div>
+            <div class="w-2 bg-neon-green/50 rounded-t-sm" style="height:80%"></div>
+          </div>
+          <p class="font-mono text-[11px] text-link mt-4">Internet radio player</p>
+        </div>
+      </div>
+
+      <!-- Showcase item 5 -->
+      <div class="showcase-item window-chrome border-glow-cyan">
+        <div class="title-bar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="font-mono text-[11px] text-link ml-2">synthboard.app</span>
+        </div>
+        <div class="bg-card p-6" style="min-height:220px;">
+          <div class="grid grid-cols-4 gap-2">
+            <div class="h-10 bg-neon-magenta/20 rounded-sm border border-neon-magenta/30"></div>
+            <div class="h-10 bg-neon-cyan/20 rounded-sm border border-neon-cyan/30"></div>
+            <div class="h-10 bg-neon-green/20 rounded-sm border border-neon-green/30"></div>
+            <div class="h-10 bg-neon-magenta/20 rounded-sm border border-neon-magenta/30"></div>
+            <div class="h-10 bg-neon-cyan/20 rounded-sm border border-neon-cyan/30"></div>
+            <div class="h-10 bg-neon-green/20 rounded-sm border border-neon-green/30"></div>
+            <div class="h-10 bg-neon-magenta/20 rounded-sm border border-neon-magenta/30"></div>
+            <div class="h-10 bg-neon-cyan/20 rounded-sm border border-neon-cyan/30"></div>
+          </div>
+          <div class="mt-3 space-y-2">
+            <div class="h-2 w-full bg-neon-green/20 rounded-sm"></div>
+            <div class="h-2 w-3/4 bg-neon-cyan/15 rounded-sm"></div>
+          </div>
+          <p class="font-mono text-[11px] text-link mt-4">MIDI controller dashboard</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--        TESTIMONIALS           -->
+  <!-- ============================= -->
+  <section id="testimonials" class="relative py-20 lg:py-[80px]">
+    <div class="max-w-7xl mx-auto px-8">
+      <p class="font-mono text-[13px] text-neon-green tracking-widest uppercase mb-3 glow-green">What People Say</p>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl glow-green neon-flicker mb-12" style="-webkit-text-fill-color:#39ff14;">
+        Trusted by Creators
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Testimonial 1: Magenta -->
+        <div class="bg-card border-glow-magenta p-8 rounded-sm hover-glitch">
+          <div class="border-l-4 border-neon-magenta pl-5 mb-6" style="box-shadow: -4px 0 10px rgba(255,0,255,0.3);">
+            <p class="text-[22px] italic leading-relaxed text-body">
+              "SynthForge cut our design-to-code time by 80%. We shipped our entire rebrand in two weeks."
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border-2 border-neon-magenta flex items-center justify-center text-neon-magenta font-display font-bold text-sm" style="box-shadow: 0 0 8px rgba(255,0,255,0.4);">
+              AK
+            </div>
+            <div>
+              <p class="font-mono text-[13px] text-body">Aria Kusuma</p>
+              <p class="font-mono text-[13px] text-link">Lead Designer, NeonBeats</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2: Cyan -->
+        <div class="bg-card border-glow-cyan p-8 rounded-sm hover-glitch">
+          <div class="border-l-4 border-neon-cyan pl-5 mb-6" style="box-shadow: -4px 0 10px rgba(0,255,255,0.3);">
+            <p class="text-[22px] italic leading-relaxed text-body">
+              "The component library is insane. I built a full game launcher UI in an afternoon without touching CSS."
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border-2 border-neon-cyan flex items-center justify-center text-neon-cyan font-display font-bold text-sm" style="box-shadow: 0 0 8px rgba(0,255,255,0.4);">
+              MR
+            </div>
+            <div>
+              <p class="font-mono text-[13px] text-body">Marcus Reeves</p>
+              <p class="font-mono text-[13px] text-link">Indie Dev, PixelVault</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3: Green -->
+        <div class="bg-card border-glow-green p-8 rounded-sm hover-glitch">
+          <div class="border-l-4 border-neon-green pl-5 mb-6" style="box-shadow: -4px 0 10px rgba(57,255,20,0.3);">
+            <p class="text-[22px] italic leading-relaxed text-body">
+              "Finally a tool that doesn't make everything look like a Bootstrap template. Our users noticed instantly."
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border-2 border-neon-green flex items-center justify-center text-neon-green font-display font-bold text-sm" style="box-shadow: 0 0 8px rgba(57,255,20,0.4);">
+              JL
+            </div>
+            <div>
+              <p class="font-mono text-[13px] text-body">Juno Lin</p>
+              <p class="font-mono text-[13px] text-link">CTO, RetroWave FM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--           PRICING             -->
+  <!-- ============================= -->
+  <section id="pricing" class="relative py-20 lg:py-[80px]">
+    <div class="max-w-7xl mx-auto px-8">
+      <p class="font-mono text-[13px] text-neon-magenta tracking-widest uppercase mb-3 glow-magenta">Pricing</p>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl glow-magenta neon-flicker mb-12" style="-webkit-text-fill-color:#ff00ff;">
+        Choose Your Power Level
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 justify-items-center">
+        <!-- Starter Tier -->
+        <div class="w-full max-w-[280px] window-chrome border-glow-magenta">
+          <div class="title-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="font-mono text-[11px] text-link ml-2">starter.plan</span>
+          </div>
+          <div class="bg-card p-8 text-center">
+            <h3 class="font-display font-bold text-xl mb-2 glow-magenta" style="-webkit-text-fill-color:#ff00ff;">Starter</h3>
+            <p class="text-[36px] font-display font-bold chrome-text mb-1" style="text-shadow: 0 0 10px rgba(255,0,255,0.3);">$0</p>
+            <p class="font-mono text-[13px] text-link mb-6">forever free</p>
+            <ul class="text-left space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> 10 components
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> HTML export
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Community support
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-link">
+                <span class="text-link/40">&mdash;</span> Custom themes
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-link">
+                <span class="text-link/40">&mdash;</span> Team features
+              </li>
+            </ul>
+            <a href="#" class="block w-full border-glow-magenta px-6 py-3 font-display font-bold text-neon-magenta hover-glitch rounded-sm text-center transition-all hover:bg-neon-magenta/10">
+              Get Started
+            </a>
+          </div>
+        </div>
+
+        <!-- Pro Tier (Recommended) -->
+        <div class="w-full max-w-[280px] window-chrome pricing-recommended">
+          <div class="title-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="font-mono text-[11px] text-link ml-2">pro.plan // recommended</span>
+          </div>
+          <div class="bg-card p-8 text-center">
+            <h3 class="font-display font-bold text-xl mb-2 glow-cyan" style="-webkit-text-fill-color:#00ffff;">Pro</h3>
+            <p class="text-[36px] font-display font-bold chrome-text mb-1" style="text-shadow: 0 0 10px rgba(0,255,255,0.3);">$29</p>
+            <p class="font-mono text-[13px] text-link mb-6">per month</p>
+            <ul class="text-left space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Unlimited components
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> All export formats
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Priority support
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Custom themes
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-link">
+                <span class="text-link/40">&mdash;</span> Team features
+              </li>
+            </ul>
+            <a href="#" class="block w-full bg-neon-magenta/20 border-glow-cyan px-6 py-3 font-display font-bold text-neon-cyan hover-glitch rounded-sm text-center transition-all hover:bg-neon-cyan/20">
+              Go Pro
+            </a>
+          </div>
+        </div>
+
+        <!-- Team Tier -->
+        <div class="w-full max-w-[280px] window-chrome border-glow-green">
+          <div class="title-bar">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="font-mono text-[11px] text-link ml-2">team.plan</span>
+          </div>
+          <div class="bg-card p-8 text-center">
+            <h3 class="font-display font-bold text-xl mb-2 glow-green" style="-webkit-text-fill-color:#39ff14;">Team</h3>
+            <p class="text-[36px] font-display font-bold chrome-text mb-1" style="text-shadow: 0 0 10px rgba(57,255,20,0.3);">$79</p>
+            <p class="font-mono text-[13px] text-link mb-6">per seat / month</p>
+            <ul class="text-left space-y-3 mb-8">
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Everything in Pro
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Live collaboration
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Version history
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> Admin dashboard
+              </li>
+              <li class="flex items-center gap-2 text-[15px] text-muted">
+                <span class="text-neon-green glow-green">&#10003;</span> SSO & SAML
+              </li>
+            </ul>
+            <a href="#" class="block w-full border-glow-green px-6 py-3 font-display font-bold text-neon-green hover-glitch rounded-sm text-center transition-all hover:bg-neon-green/10">
+              Start Trial
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--           FOOTER              -->
+  <!-- ============================= -->
+  <footer class="relative pt-0 pb-10">
+    <div class="footer-rule mb-10"></div>
+    <div class="max-w-7xl mx-auto px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
+        <a href="#" class="font-display font-bold text-2xl chrome-text tracking-wider">SynthForge</a>
+        <div class="flex flex-wrap gap-6 font-mono text-[13px] text-link">
+          <a href="#features" class="hover:text-neon-cyan transition-colors" style="text-shadow: none;">Features</a>
+          <a href="#showcase" class="hover:text-neon-cyan transition-colors" style="text-shadow: none;">Showcase</a>
+          <a href="#testimonials" class="hover:text-neon-green transition-colors" style="text-shadow: none;">Testimonials</a>
+          <a href="#pricing" class="hover:text-neon-magenta transition-colors" style="text-shadow: none;">Pricing</a>
+          <a href="#" class="hover:text-neon-cyan transition-colors" style="text-shadow: none;">Docs</a>
+          <a href="#" class="hover:text-neon-cyan transition-colors" style="text-shadow: none;">GitHub</a>
+          <a href="#" class="hover:text-neon-magenta transition-colors" style="text-shadow: none;">Twitter</a>
+        </div>
+      </div>
+      <div class="border-t border-chrome/20 pt-6">
+        <p class="font-mono text-[13px] text-link">&copy; 2026 SynthForge. All rights reserved. Built for creators who refuse to be boring.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================= -->
+  <!--    SCROLL ANIMATION SCRIPT    -->
+  <!-- ============================= -->
+  <script>
+    // Intersection Observer for slide-in animations
+    document.addEventListener('DOMContentLoaded', function() {
+      const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.style.animationPlayState = 'running';
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.slide-in-left, .slide-in-right').forEach(function(el) {
+        el.style.animationPlayState = 'paused';
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>

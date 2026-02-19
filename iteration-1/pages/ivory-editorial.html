@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison — Architecture of Light</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#faf8f5',
+            charcoal: '#1a1a1a',
+            rule: '#e5e0d8',
+          },
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          maxWidth: {
+            editorial: '680px',
+          },
+          letterSpacing: {
+            caps: '0.15em',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #faf8f5;
+      color: #1a1a1a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .snap-section {
+      scroll-snap-align: start;
+    }
+
+    /* Scroll indicator animation */
+    @keyframes scrollDown {
+      0% { transform: translateY(0); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(24px); opacity: 0; }
+    }
+
+    .scroll-indicator::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 40px;
+      background-color: #faf8f5;
+      animation: scrollDown 2s ease-out infinite;
+    }
+
+    /* Fade-in on scroll */
+    .fade-in {
+      opacity: 0;
+      transition: opacity 800ms ease-out;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+    }
+
+    /* Link underline reveal */
+    .link-reveal {
+      position: relative;
+      text-decoration: none;
+    }
+
+    .link-reveal::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: #1a1a1a;
+      transition: width 400ms ease;
+    }
+
+    .link-reveal:hover::after {
+      width: 100%;
+    }
+
+    /* Hero image treatment */
+    .editorial-image {
+      filter: saturate(0.7) contrast(1.1);
+    }
+
+    /* Navigation link style */
+    .nav-link {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #1a1a1a;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: #1a1a1a;
+      transition: width 400ms ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Hero overlay nav links */
+    .nav-link-light {
+      color: #faf8f5;
+    }
+
+    .nav-link-light::after {
+      background-color: #faf8f5;
+    }
+  </style>
+</head>
+<body class="font-serif">
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-16 py-6" style="mix-blend-mode: difference;">
+    <a href="#" class="font-sans text-xs uppercase tracking-caps text-ivory">Maison</a>
+    <div class="flex gap-8">
+      <a href="#philosophy" class="nav-link nav-link-light hidden md:inline">Philosophy</a>
+      <a href="#collection" class="nav-link nav-link-light hidden md:inline">Collection</a>
+      <a href="#pricing" class="nav-link nav-link-light hidden md:inline">Commission</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="snap-section relative w-full h-screen overflow-hidden flex items-center justify-center">
+    <img
+      src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80&auto=format"
+      alt="Architectural interior with dramatic light"
+      class="absolute inset-0 w-full h-full object-cover editorial-image"
+    >
+    <div class="relative z-10 text-center px-6">
+      <h1 class="font-serif font-normal text-ivory leading-none" style="font-size: clamp(56px, 8vw, 96px); line-height: 1.05;">
+        Architecture of Light
+      </h1>
+      <p class="font-sans text-sm uppercase tracking-caps text-ivory mt-8 opacity-80" style="font-size: 14px;">
+        Spaces designed for the way stillness feels
+      </p>
+    </div>
+    <div class="scroll-indicator absolute bottom-20 left-1/2 -translate-x-1/2 z-10"></div>
+  </section>
+
+  <!-- Introduction Text Section -->
+  <section class="snap-section min-h-[60vh] flex items-center justify-center" style="padding: 160px 24px;">
+    <div class="max-w-editorial mx-auto text-center fade-in">
+      <p class="font-sans text-xs uppercase tracking-caps text-charcoal opacity-50 mb-12">
+        Philosophy
+      </p>
+      <p class="font-serif text-charcoal" style="font-size: 18px; line-height: 1.8;" id="philosophy">
+        We believe a room should hold nothing more than light and intention. Maison is a studio for architects and interior designers who understand that restraint is the highest form of luxury.
+      </p>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Image -->
+  <section class="snap-section relative w-full" style="height: 100vh;">
+    <img
+      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80&auto=format"
+      alt="Minimal interior with natural light"
+      class="w-full h-full object-cover editorial-image"
+    >
+  </section>
+
+  <!-- Features Section -->
+  <section class="snap-section min-h-[60vh] flex items-center justify-center" style="padding: 160px 24px;" id="collection">
+    <div class="max-w-editorial mx-auto fade-in">
+      <p class="font-sans text-xs uppercase tracking-caps text-charcoal opacity-50 mb-16 text-center">
+        The Collection
+      </p>
+
+      <div class="text-center" style="font-size: 18px; line-height: 1.8;">
+        <p class="font-serif text-charcoal">
+          Material studies in stone, oak, and hand-forged steel. Each element selected for the silence it brings to a room.
+        </p>
+      </div>
+
+      <div class="w-full h-px bg-rule my-12"></div>
+
+      <div class="text-center" style="font-size: 18px; line-height: 1.8;">
+        <p class="font-serif text-charcoal">
+          Spatial compositions calibrated to the arc of daylight. Openings placed where morning enters first and evening lingers longest.
+        </p>
+      </div>
+
+      <div class="w-full h-px bg-rule my-12"></div>
+
+      <div class="text-center" style="font-size: 18px; line-height: 1.8;">
+        <p class="font-serif text-charcoal">
+          Bespoke joinery from a single workshop in Kyoto. Forty years of craft distilled into the joint between two surfaces.
+        </p>
+      </div>
+
+      <div class="w-full h-px bg-rule my-12"></div>
+
+      <div class="text-center" style="font-size: 18px; line-height: 1.8;">
+        <p class="font-serif text-charcoal">
+          Palettes drawn from fog, limestone, and linen. Color restrained until it is almost memory.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Image -->
+  <section class="snap-section relative w-full" style="height: 100vh;">
+    <img
+      src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1920&q=80&auto=format"
+      alt="Architectural detail in warm light"
+      class="w-full h-full object-cover editorial-image"
+    >
+  </section>
+
+  <!-- Testimonial Section -->
+  <section class="snap-section min-h-[60vh] flex items-center justify-center" style="padding: 160px 24px;">
+    <div class="max-w-editorial mx-auto text-center fade-in">
+      <blockquote class="font-serif italic text-charcoal" style="font-size: clamp(24px, 3.5vw, 32px); line-height: 1.5;">
+        &ldquo;They understood that the most important thing in the room was the emptiness between objects.&rdquo;
+      </blockquote>
+      <p class="font-sans text-sm uppercase tracking-caps text-charcoal opacity-50 mt-10" style="font-size: 14px;">
+        &mdash; Elara Vestergaard, Atelier Nordisk
+      </p>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Image -->
+  <section class="snap-section relative w-full" style="height: 100vh;">
+    <img
+      src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920&q=80&auto=format"
+      alt="Minimal space with dramatic shadows"
+      class="w-full h-full object-cover editorial-image"
+    >
+  </section>
+
+  <!-- Second Testimonial -->
+  <section class="snap-section min-h-[60vh] flex items-center justify-center" style="padding: 160px 24px;">
+    <div class="max-w-editorial mx-auto text-center fade-in">
+      <blockquote class="font-serif italic text-charcoal" style="font-size: clamp(24px, 3.5vw, 32px); line-height: 1.5;">
+        &ldquo;A home that asks for nothing and gives back everything. Absolute clarity in every surface.&rdquo;
+      </blockquote>
+      <p class="font-sans text-sm uppercase tracking-caps text-charcoal opacity-50 mt-10" style="font-size: 14px;">
+        &mdash; James Okafor, Stillpoint Residences
+      </p>
+    </div>
+  </section>
+
+  <!-- Pricing / Commission Section -->
+  <section class="snap-section min-h-[60vh] flex items-center justify-center" style="padding: 160px 24px;" id="pricing">
+    <div class="max-w-editorial mx-auto text-center fade-in">
+      <p class="font-sans text-xs uppercase tracking-caps text-charcoal opacity-50 mb-16">
+        Commission
+      </p>
+
+      <p class="font-serif text-charcoal" style="font-size: 18px; line-height: 1.8;">
+        Residential commissions begin at 120,000 for a complete spatial study, material specification, and atelier fabrication.
+      </p>
+
+      <div class="w-full h-px bg-rule my-12"></div>
+
+      <p class="font-serif text-charcoal" style="font-size: 18px; line-height: 1.8;">
+        Consultations are by introduction only. Each project is a collaboration of twelve to eighteen months.
+      </p>
+
+      <div class="w-full h-px bg-rule my-12"></div>
+
+      <p class="font-serif text-charcoal mt-12" style="font-size: 18px; line-height: 1.8;">
+        <a href="#" class="link-reveal">Begin a conversation</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Final Full-Bleed Image -->
+  <section class="snap-section relative w-full" style="height: 100vh;">
+    <img
+      src="https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920&q=80&auto=format"
+      alt="Light falling through architectural form"
+      class="w-full h-full object-cover editorial-image"
+    >
+  </section>
+
+  <!-- Footer -->
+  <footer class="snap-section">
+    <div class="border-t border-rule mx-8 md:mx-16"></div>
+    <div class="flex flex-col md:flex-row items-center justify-between px-8 md:px-16" style="height: 80px;">
+      <span class="font-sans text-sm text-charcoal uppercase tracking-caps" style="font-size: 14px;">Maison</span>
+      <div class="flex gap-8">
+        <a href="#" class="link-reveal font-sans text-charcoal" style="font-size: 14px;">Studio</a>
+        <a href="#" class="link-reveal font-sans text-charcoal" style="font-size: 14px;">Journal</a>
+        <a href="#" class="link-reveal font-sans text-charcoal" style="font-size: 14px;">Contact</a>
+      </div>
+      <span class="font-sans text-charcoal opacity-50" style="font-size: 14px;">&copy; 2026</span>
+    </div>
+  </footer>
+
+  <!-- Intersection Observer for fade-ins -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+
+      document.querySelectorAll('.fade-in').forEach(function (el) {
+        observer.observe(el);
+      });
+    });
+  </script>
+
+</body>
+</html>

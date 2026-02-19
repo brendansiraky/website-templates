@@ -1,0 +1,70 @@
+{
+  "id": "story-river",
+  "name": "Story River",
+  "one_liner": "A sequential scroll narrative that carries visitors downstream through your product story like a visual current.",
+  "meta": {
+    "style_tags": [
+      "Use of Animation",
+      "Editorial",
+      "Unusual Layout",
+      "Colourful"
+    ],
+    "mood": [
+      "Flowing",
+      "Guided",
+      "Discovery-oriented"
+    ],
+    "energy": "medium",
+    "density": "moderate",
+    "formality": "moderate",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Product onboarding stories",
+      "How-it-works pages",
+      "Annual reviews"
+    ],
+    "avoid_for": [
+      "Quick-scan comparison pages",
+      "Pricing-focused pages"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A continuous scroll narrative where the background color evolves from warm dawn amber through sky blue to deep indigo night as the user scrolls. Content flows in a serpentine path -- text block left, illustration right, stat center, quote left, image full-width -- like a river meandering downstream. Every element appears at a precise scroll position via animation-range. The page is extremely long (800-1200vh) but sparse, with one idea visible at a time. It feels like an illustrated storybook unwinding.",
+    "css_techniques": [
+      "animation-timeline: view() for element-level scroll-triggered entrance animations",
+      "position: sticky with z-index layering for depth and overlap between narrative beats",
+      "CSS @keyframes with animation-range for precise scroll-position mapping",
+      "clip-path: inset() animating on scroll for reveal/wipe effects on images and text",
+      "gradient mask-image for smooth fade transitions between narrative elements"
+    ],
+    "animation_approach": "Continuous scroll-driven motion via animation-timeline: view(). Each content block has an animation-range that maps its entrance to a specific scroll window (e.g., entry 10% to entry 40%). Content enters from alternating sides: text from the left slides in via translateX(-60px) to translateX(0) with opacity 0 to 1; next element from the right mirrors this. Images reveal via clip-path: inset(0 100% 0 0) animating to inset(0 0 0 0) as user scrolls past. Background color interpolation happens via a long gradient on a fixed background-attachment element. No hover animations -- the scroll is the only interaction driver.",
+    "grid_philosophy": "No traditional grid. Content containers are max-width 560px, positioned alternately 10-20% from the left edge, 10-20% from the right edge, or centered. The serpentine path means: element 1 at left, element 2 at right, element 3 centered, element 4 at left, and so on. Full-width images break this pattern occasionally at 100vw. Vertical spacing between elements is 80-160px, but the scroll depth (100-200vh per narrative beat) makes elements appear one at a time. No side-by-side layouts.",
+    "hero": {
+      "spatial_layout": "Not a traditional hero. The page begins with 100vh of solid warm amber #fef3c7 background and a single centered sentence in 36-42px type. As the user scrolls, the background begins its color journey (amber shifts toward peach) and the first narrative element enters from the left edge. No image, no CTA above the fold -- just one sentence and the invitation to scroll. A thin animated line (2px, darker than background) extends downward from the sentence, acting as a visual thread for the user to follow.",
+      "typography": "Clean sans-serif (e.g., DM Sans or Plus Jakarta Sans) at medium sizes: narrative headings 28-36px at font-weight 600, body text 18px/1.7 at font-weight 400. Stats/numbers in 48-56px font-weight 700. Pull quotes in 24-28px italic. Small labels in 12px uppercase with letter-spacing 0.15em. Text color adapts to background: dark #1e1b4b on light backgrounds (top of page), transitioning to white #fefce8 as the background darkens (bottom of page). No extreme typographic drama -- readability across all background colors is the priority.",
+      "image_treatment": "Illustrated vignettes or warm photography that supports the narrative. Images reveal via clip-path: inset() wipe on scroll. Rounded corners (16px border-radius) on contained images. Full-bleed images have no rounding. Slight warm color cast (filter: sepia(0.1) saturate(1.1)) to harmonize with the shifting background palette. Images are supporting characters, not the focus -- the scroll-color journey is the visual experience."
+    },
+    "section_pattern": {
+      "rhythm": "No sections in the traditional sense. Content flows continuously: text block left (150vh depth) -> illustration right (100vh) -> stat center (80vh) -> quote left (120vh) -> full-width image (100vh) -> text right (150vh). The river path guides the eye in a serpentine pattern. Each narrative beat is 80-200vh of scroll depth with sparse content. Total page depth: 800-1200vh. The pacing has pools (slower, more space) and rapids (quicker sequence of elements).",
+      "feature_display": "Features are narrative beats, not a grid. Each feature is introduced with a small uppercase label (12px, 0.15em tracking), a 28-32px heading, and 2-3 lines of 18px body text. The text appears at alternating edges of the viewport. An accompanying illustration or icon enters from the opposite side. Features are separated by 150-200vh of scroll, so only one is visible at a time. The sequence tells a story: problem -> approach -> solution -> result.",
+      "testimonials": "A quote appears as a narrative beat in the river: 24-28px italic text, centered, on whatever background color the scroll has reached. A thin horizontal line (2px, 48px wide, centered) appears above the quote via clip-path reveal. Attribution in 14px below: name and title, no photo. One testimonial per narrative beat, fully isolated from other content.",
+      "pricing": "Not the focus of this design system. If included, it appears near the end of the journey (deep indigo background territory) as a simple centered card: plan name, price in 36px, 4-5 features in a list, CTA button. One card, not a comparison. Styled with a semi-transparent white border (1px solid rgba(255,255,255,0.2)) against the dark background."
+    },
+    "visual_texture": "The continuously shifting background gradient IS the texture. No grain, no noise, no patterns. Occasional thin lines (2px) in a color slightly darker than the current background serve as visual threads connecting narrative beats. The only depth comes from the position: sticky layering where elements briefly overlap during scroll transitions. Shadows are minimal: 0 4px 16px rgba(0,0,0,0.1) on contained images only.",
+    "spacing_philosophy": "Extreme vertical spacing. 100-200vh per narrative beat. Content containers: max-width 560px, positioned 10-20% from alternating edges (not centered, not full-width). Vertical spacing between elements within a beat: 24-32px. Between beats: 80-160px of empty scroll space where only the shifting background color is visible. Horizontal padding: 5vw minimum. The page is LONG (1000vh+) but sparse -- the background gradient does the work between content.",
+    "color_approach": "Continuous gradient from top to bottom of page: dawn amber #fef3c7 -> soft peach #fed7aa -> sky blue #dbeafe -> twilight #818cf8 -> deep indigo night #1e1b4b. The gradient is applied to a fixed-position background element and interpolates based on scroll position. Text adapts: dark #1e1b4b on light backgrounds (top half), white #fefce8 on dark backgrounds (bottom half), with a transition zone in the middle. No additional accent colors -- the gradient itself provides all chromatic interest.",
+    "footer": "Minimal, on the deep indigo #1e1b4b background where the journey ends. Single line of 14px text in #a5b4fc (muted indigo-200). Copyright and one or two links. The footer is the end of the river -- quiet and resolved. No columns, no repeated navigation.",
+    "navigation": "Fixed position, transparent background, floating over the shifting gradient at z-index: 100. Logo is text-only in DM Sans or Plus Jakarta Sans at 16px, font-weight 600, positioned flush left with 5vw margin. Text color adapts with the scroll gradient: dark #1e1b4b on the upper half of the page, transitioning to #fefce8 on the lower half via a CSS variable updated by the scroll-driven animation system. Nav links: 3-4 items in 13px, font-weight 400, letter-spacing 0.05em, flush right with 24px spacing between links. Hover on links: a thin 2px underline in the current text color slides in from left via width: 0 to width: 100% over 300ms ease-out. On mobile: links are hidden behind a minimal '...' character (three dots, not a hamburger) in 18px, triggering a centered overlay with the current scroll gradient as background. Overlay links in 24px, centered, stacked with 32px vertical spacing, each entering with a 100ms staggered translateY(20px) fade-in. The nav is a quiet companion that travels the entire river journey without demanding attention.",
+    "responsive_behavior": "Breakpoints at 1024px and 640px. Above 1024px: content containers at max-width 560px positioned at alternating 10-20% from left/right edges, full serpentine path active, 100-200vh per narrative beat. At 640-1024px: serpentine positioning compresses to 8-15% from edges, narrative beat depth reduces to 80-150vh, headline type drops from 28-36px to 24-30px, stats from 48-56px to 36-44px. Below 640px: the serpentine path collapses to centered layout (all content blocks centered, max-width 90vw) but the scroll-driven animations, clip-path reveals, and alternating-side entrance animations (translateX from left then right) are preserved to maintain the river-flow feeling. Beat depth reduces to 60-120vh. Body text stays at 18px for readability. The continuously shifting background gradient, the thin 2px connecting thread lines, and the one-idea-at-a-time pacing NEVER change at any breakpoint -- these define the experience. Full-bleed images remain full-bleed. The page is still extremely long on mobile; that is intentional.",
+    "micro_copy_tone": "Warm, narrative, gently guiding. CTA examples: 'Continue the story', 'See how it works', 'Start your journey', 'Scroll to begin'. Navigation links: 'Story', 'Features', 'Pricing', 'Start' -- simple nouns that read like chapter markers. Section labels in 12px uppercase with 0.15em tracking serve as narrative chapter headings: 'The Problem', 'Our Approach', 'The Result', 'What People Say'. Empty states: 'The story continues...' in 18px italic. Pricing CTA: 'Begin' or 'Join the journey'. The voice is a calm narrator -- it speaks in the second person ('you') to make the scroll feel personal. It never rushes, never shouts, and uses present tense to keep the reader in the moment. Sentences are short. Paragraphs are 2-3 lines max. Every word earns its place in the current.",
+    "section_transitions": "No hard boundaries between sections. The continuously shifting background gradient (amber -> peach -> blue -> indigo) provides the only transition: as the user scrolls, the color evolves so gradually that section changes are felt rather than seen. Between narrative beats, 80-160px of empty space contains only the shifting gradient and optionally a thin 2px vertical or horizontal line (in a color slightly darker than the current background, e.g., rgba(0,0,0,0.1)) acting as a visual thread connecting one beat to the next. Sticky elements from the previous beat may briefly overlap the incoming beat via z-index stacking before scrolling out, creating a 40-60px overlap zone. No borders, no SVG waves, no clip-path dividers between sections. The river does not have walls -- it flows.",
+    "interactive_states": "Minimal interaction beyond scroll. Buttons (rare, appearing only at journey's end for CTA): hover shifts background opacity from 0.9 to 1.0 and adds a subtle box-shadow: 0 4px 16px rgba(0,0,0,0.15) over 300ms ease-out. Focus-visible: 2px solid outline in a color complementary to the current scroll gradient position (#1e1b4b on light backgrounds, #fefce8 on dark), 4px outline-offset. Active/pressed: translateY(1px) and shadow reduces to 0 2px 8px. Disabled: opacity: 0.4. Links in narrative text: hover underline appears in the current text color via text-decoration-thickness: 1px, text-underline-offset: 4px over 300ms. Images, stat numbers, and narrative text blocks are NOT interactive -- they are scroll-driven only and must not respond to hover or click. The scroll is the only interaction that matters; hover states are reserved for the few navigational elements that exist.",
+    "anti_patterns": [
+      "Must NOT show multiple content blocks simultaneously -- one idea at a time in the viewport",
+      "Must NOT use conventional section backgrounds with hard edges -- color comes from the continuous scroll gradient",
+      "Must NOT allow any content to be visible before its scroll position triggers its entrance animation",
+      "Must NOT use card grids, multi-column layouts, or side-by-side comparisons",
+      "Must NOT use colors outside the dawn-to-night gradient spectrum (no neon, no pure red, no green)"
+    ]
+  }
+}

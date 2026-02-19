@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velora — AI That Understands Your Codebase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            dark: '#09090b',
+            light: '#fafafa',
+            surface: '#18181b',
+            border: '#27272a',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Animated gradient text shimmer on hero headline */
+    .gradient-text-animated {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6, #8b5cf6);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient-shift 4s ease infinite;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Animated gradient border for CTA */
+    .gradient-border-animated {
+      position: relative;
+      background: #09090b;
+      z-index: 1;
+    }
+
+    .gradient-border-animated::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6, #8b5cf6, #3b82f6);
+      background-size: 300% 300%;
+      animation: border-shimmer 3s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes border-shimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Gradient filled button */
+    .gradient-btn {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      transition: opacity 0.2s ease;
+    }
+
+    .gradient-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Fade-in-up animation for scroll-triggered elements */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fade-in-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scale-in for screenshots */
+    .scale-in {
+      transform: scale(0.95);
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .scale-in.visible {
+      transform: scale(1);
+    }
+
+    /* Stagger delays */
+    .stagger-1 { transition-delay: 100ms; }
+    .stagger-2 { transition-delay: 200ms; }
+    .stagger-3 { transition-delay: 300ms; }
+    .stagger-4 { transition-delay: 400ms; }
+    .stagger-5 { transition-delay: 500ms; }
+
+    /* Hero headline responsive sizing */
+    .hero-headline {
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    /* Subtle glow behind elements on dark bg */
+    .purple-glow {
+      position: relative;
+    }
+
+    .purple-glow::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.05), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scroll snap hint */
+    html {
+      scroll-snap-type: y proximity;
+    }
+
+    section {
+      scroll-snap-align: start;
+    }
+
+    /* Logo grayscale */
+    .logo-grayscale {
+      filter: grayscale(100%) brightness(0.6);
+      opacity: 0.5;
+      transition: opacity 0.3s ease;
+    }
+
+    .logo-grayscale:hover {
+      opacity: 0.8;
+    }
+
+    /* Pricing card highlighted border */
+    .pricing-highlight {
+      position: relative;
+    }
+
+    .pricing-highlight::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      z-index: -1;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- =============== HERO — 100vh, near-black, headline + CTA only =============== -->
+  <section class="relative min-h-screen flex flex-col items-center justify-center bg-dark overflow-hidden" style="padding-top: 0;">
+    <!-- Subtle radial glow behind hero -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 40%, rgba(139,92,246,0.06) 0%, transparent 60%);"></div>
+
+    <div class="relative z-10 text-center" style="margin: 0 5vw; margin-top: -8vh;">
+      <h1 class="hero-headline font-extrabold gradient-text-animated max-w-[900px] mx-auto">
+        Ship code that writes itself.
+      </h1>
+      <p class="mt-6 text-lg text-white/50 font-normal max-w-xl mx-auto">
+        Velora is the AI code engine that understands your entire codebase, not just the file you have open.
+      </p>
+      <div class="mt-10">
+        <a href="#features" class="inline-block rounded-full gradient-border-animated px-8 py-4 text-white font-semibold text-base tracking-tight">
+          Start building for free
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== SECTION 2 — Light, 3-column feature grid =============== -->
+  <section class="bg-light py-24 md:py-32">
+    <div class="max-w-[1100px] mx-auto px-6" id="features">
+      <div class="text-center mb-16 fade-in-up">
+        <h2 class="text-3xl md:text-4xl font-bold text-dark tracking-tight">Built for the way you actually work</h2>
+        <p class="mt-4 text-base text-dark/60 max-w-lg mx-auto leading-relaxed">
+          Not another autocomplete. Velora reasons across your project, understands dependencies, and writes production-grade code in context.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Feature 1 -->
+        <div class="fade-in-up stagger-1">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">Full-repo reasoning</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Indexes your entire codebase into a semantic graph. Velora knows how your auth middleware connects to your API routes before you do.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="fade-in-up stagger-2">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">Multi-file edits</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Rename a function and Velora updates every import, test mock, and documentation reference across your monorepo in one pass.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="fade-in-up stagger-3">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">Type-safe output</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Generated code passes your linter, your type checker, and your code review standards. No more fixing AI slop at 2 AM.</p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="fade-in-up stagger-1">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">IDE-native</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Works inside VS Code, JetBrains, and Neovim. No browser tabs, no context-switching, no copy-paste workflows.</p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="fade-in-up stagger-2">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">Zero data retention</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Your code never leaves your machine for training. SOC 2 Type II certified. On-prem deployment available for enterprise.</p>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="fade-in-up stagger-3">
+          <svg class="w-6 h-6 text-dark/80 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+          <h3 class="text-xl font-semibold text-dark mb-2">Framework-aware</h3>
+          <p class="text-[15px] text-dark/60 leading-relaxed">Knows the difference between Next.js App Router and Pages Router. Generates idiomatic code for React, Vue, Django, Rails, and more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== SECTION 3 — Dark, large centered screenshot + 60/40 split =============== -->
+  <section class="bg-dark py-24 md:py-32 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 30%, rgba(139,92,246,0.05) 0%, transparent 60%);"></div>
+
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 fade-in-up">
+        <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight">See it in action</h2>
+        <p class="mt-4 text-base text-white/50 max-w-lg mx-auto leading-relaxed">
+          One prompt. Velora reads 847 files, traces the dependency graph, and delivers a working PR.
+        </p>
+      </div>
+
+      <!-- Large product screenshot mockup -->
+      <div class="fade-in-up scale-in mb-24">
+        <div class="mx-auto rounded-xl border border-[#e5e7eb] overflow-hidden relative" style="width: 80%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+          <!-- Fake IDE screenshot -->
+          <div class="bg-[#1e1e2e] w-full">
+            <!-- Title bar -->
+            <div class="flex items-center gap-2 px-4 py-3 bg-[#181825] border-b border-[#27272a]">
+              <div class="w-3 h-3 rounded-full bg-[#f38ba8]"></div>
+              <div class="w-3 h-3 rounded-full bg-[#f9e2af]"></div>
+              <div class="w-3 h-3 rounded-full bg-[#a6e3a1]"></div>
+              <span class="ml-4 text-xs text-white/40 font-mono">velora &mdash; src/api/routes/auth.ts</span>
+            </div>
+            <!-- Code area -->
+            <div class="p-6 font-mono text-sm leading-6">
+              <p class="text-white/30">// Velora generated &mdash; 3 files modified, 0 type errors</p>
+              <p class="mt-2"><span class="text-[#cba6f7]">import</span> <span class="text-white/80">{ authMiddleware }</span> <span class="text-[#cba6f7]">from</span> <span class="text-[#a6e3a1]">'@/middleware/auth'</span></p>
+              <p><span class="text-[#cba6f7]">import</span> <span class="text-white/80">{ rateLimiter }</span> <span class="text-[#cba6f7]">from</span> <span class="text-[#a6e3a1]">'@/middleware/rate-limit'</span></p>
+              <p><span class="text-[#cba6f7]">import</span> <span class="text-white/80">{ validateBody }</span> <span class="text-[#cba6f7]">from</span> <span class="text-[#a6e3a1]">'@/utils/validation'</span></p>
+              <p class="mt-4"><span class="text-[#89b4fa]">export const</span> <span class="text-[#f9e2af]">loginRoute</span> = <span class="text-[#cba6f7]">router</span>.<span class="text-[#89b4fa]">post</span>(</p>
+              <p class="pl-4"><span class="text-[#a6e3a1]">'/auth/login'</span>,</p>
+              <p class="pl-4"><span class="text-white/80">rateLimiter({ window: </span><span class="text-[#fab387]">60</span><span class="text-white/80">, max: </span><span class="text-[#fab387]">5</span><span class="text-white/80"> }),</span></p>
+              <p class="pl-4"><span class="text-white/80">validateBody(LoginSchema),</span></p>
+              <p class="pl-4"><span class="text-[#cba6f7]">async</span> <span class="text-white/80">(req, res) => {</span></p>
+              <p class="pl-8"><span class="text-[#89b4fa]">const</span> <span class="text-white/80">user = </span><span class="text-[#cba6f7]">await</span> <span class="text-white/80">authenticate(req.body)</span></p>
+              <p class="pl-8"><span class="text-[#89b4fa]">const</span> <span class="text-white/80">token = signToken({ sub: user.id })</span></p>
+              <p class="pl-8"><span class="text-white/80">res.json({ token, user: sanitize(user) })</span></p>
+              <p class="pl-4"><span class="text-white/80">}</span></p>
+              <p><span class="text-white/80">)</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 60/40 split feature deep-dive -->
+      <div class="flex flex-col md:flex-row items-center gap-12 md:gap-16">
+        <div class="md:w-[60%] fade-in-up">
+          <div class="rounded-xl border border-[#27272a] overflow-hidden bg-surface" style="box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+            <!-- Terminal mockup -->
+            <div class="flex items-center gap-2 px-4 py-3 bg-[#111113] border-b border-[#27272a]">
+              <div class="w-3 h-3 rounded-full bg-[#f38ba8]"></div>
+              <div class="w-3 h-3 rounded-full bg-[#f9e2af]"></div>
+              <div class="w-3 h-3 rounded-full bg-[#a6e3a1]"></div>
+              <span class="ml-4 text-xs text-white/40 font-mono">terminal</span>
+            </div>
+            <div class="p-6 font-mono text-sm leading-6">
+              <p><span class="text-[#a6e3a1]">$</span> <span class="text-white/80">velora generate "add rate limiting to all auth routes"</span></p>
+              <p class="mt-2 text-white/50">Indexing project... 847 files scanned</p>
+              <p class="text-white/50">Identified 12 auth routes across 4 modules</p>
+              <p class="text-white/50">Analyzing existing middleware pipeline...</p>
+              <p class="mt-2 text-[#a6e3a1]">Done. 6 files modified, 0 type errors, 0 lint warnings.</p>
+              <p class="text-[#a6e3a1]">PR #284 created: "Add rate limiting to auth routes"</p>
+            </div>
+          </div>
+        </div>
+        <div class="md:w-[40%] fade-in-up stagger-2">
+          <h3 class="text-2xl font-bold text-white tracking-tight">One command. Entire features.</h3>
+          <p class="mt-4 text-base text-white/50 leading-relaxed">Describe what you want in plain English. Velora handles the implementation across every file that needs to change, creates the PR, and passes CI on the first try.</p>
+          <p class="mt-4 text-base text-white/50 leading-relaxed">No more bouncing between files. No more missing an import in a test helper three directories deep.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== SECTION 4 — Light, social proof: metrics + logos =============== -->
+  <section class="bg-light py-24 md:py-32">
+    <div class="max-w-[1100px] mx-auto px-6">
+      <!-- Metrics bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center mb-20">
+        <div class="fade-in-up stagger-1">
+          <div class="text-5xl font-bold gradient-text">52K+</div>
+          <div class="mt-2 text-sm font-medium uppercase tracking-widest text-dark/50">Active Users</div>
+        </div>
+        <div class="fade-in-up stagger-2">
+          <div class="text-5xl font-bold gradient-text">3.2M</div>
+          <div class="mt-2 text-sm font-medium uppercase tracking-widest text-dark/50">PRs Generated</div>
+        </div>
+        <div class="fade-in-up stagger-3">
+          <div class="text-5xl font-bold gradient-text">94%</div>
+          <div class="mt-2 text-sm font-medium uppercase tracking-widest text-dark/50">First-pass CI Rate</div>
+        </div>
+        <div class="fade-in-up stagger-4">
+          <div class="text-5xl font-bold gradient-text">4.9</div>
+          <div class="mt-2 text-sm font-medium uppercase tracking-widest text-dark/50">VS Code Rating</div>
+        </div>
+      </div>
+
+      <!-- Single quote -->
+      <div class="text-center mb-16 fade-in-up">
+        <p class="text-xl md:text-2xl font-medium text-dark/80 italic max-w-2xl mx-auto">"Velora replaced three internal tools and a full-time contractor."</p>
+        <p class="mt-4 text-sm text-dark/50 font-medium">Sarah Chen, VP Engineering at Lattice</p>
+      </div>
+
+      <!-- Company logos row -->
+      <div class="flex flex-wrap items-center justify-center gap-10 md:gap-16 fade-in-up">
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Vercel</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Stripe</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Linear</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Notion</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Figma</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 140 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Datadog</text></svg>
+        <svg class="h-8 logo-grayscale" viewBox="0 0 120 30" fill="currentColor"><text x="0" y="22" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#09090b">Plaid</text></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== SECTION 5 — Dark gradient, pricing =============== -->
+  <section class="bg-dark py-24 md:py-32 relative overflow-hidden" id="pricing">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 50%, rgba(59,130,246,0.04) 0%, transparent 60%);"></div>
+
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 fade-in-up">
+        <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Simple, honest pricing</h2>
+        <p class="mt-4 text-base text-white/50 max-w-lg mx-auto leading-relaxed">
+          Start free. Scale when you are ready. No surprise invoices.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Free tier -->
+        <div class="fade-in-up stagger-1 bg-surface border border-border rounded-2xl p-8">
+          <div class="text-sm font-medium uppercase tracking-widest text-white/50 mb-4">Starter</div>
+          <div class="flex items-baseline gap-1 mb-6">
+            <span class="text-5xl font-bold text-white">$0</span>
+            <span class="text-base text-white/40">/month</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              50 generations per month
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Single repo indexing
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              VS Code extension
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Community support
+            </li>
+          </ul>
+          <a href="#" class="block w-full text-center gradient-btn rounded-xl py-3 px-6 text-white font-semibold text-sm">Get started</a>
+        </div>
+
+        <!-- Pro tier (highlighted) -->
+        <div class="fade-in-up stagger-2 pricing-highlight bg-surface rounded-2xl p-8 relative z-10">
+          <div class="text-sm font-medium uppercase tracking-widest text-white/50 mb-4">Pro</div>
+          <div class="flex items-baseline gap-1 mb-6">
+            <span class="text-5xl font-bold text-white">$29</span>
+            <span class="text-base text-white/40">/month</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Unlimited generations
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Monorepo support
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              All IDE extensions
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Priority support
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Custom style rules
+            </li>
+          </ul>
+          <a href="#" class="block w-full text-center gradient-btn rounded-xl py-3 px-6 text-white font-semibold text-sm">Start free trial</a>
+        </div>
+
+        <!-- Enterprise tier -->
+        <div class="fade-in-up stagger-3 bg-surface border border-border rounded-2xl p-8">
+          <div class="text-sm font-medium uppercase tracking-widest text-white/50 mb-4">Enterprise</div>
+          <div class="flex items-baseline gap-1 mb-6">
+            <span class="text-5xl font-bold text-white">Custom</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Everything in Pro
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              On-prem deployment
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              SSO & SAML
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Dedicated support engineer
+            </li>
+            <li class="flex items-start gap-3 text-[15px] text-white/70">
+              <svg class="w-5 h-5 text-[#8b5cf6] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Custom model fine-tuning
+            </li>
+          </ul>
+          <a href="#" class="block w-full text-center gradient-btn rounded-xl py-3 px-6 text-white font-semibold text-sm">Talk to sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== SECTION 6 — Dark, final CTA =============== -->
+  <section class="bg-dark py-24 md:py-32 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.06) 0%, transparent 50%);"></div>
+
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10 text-center">
+      <h2 class="text-4xl md:text-5xl font-bold gradient-text-animated tracking-tight fade-in-up">Stop writing boilerplate.<br>Start shipping product.</h2>
+      <p class="mt-6 text-lg text-white/50 max-w-xl mx-auto fade-in-up stagger-1">
+        Join 52,000 developers who write less code and ship more features.
+      </p>
+      <div class="mt-10 fade-in-up stagger-2">
+        <a href="#" class="inline-block rounded-full gradient-border-animated px-8 py-4 text-white font-semibold text-base tracking-tight">
+          Get started for free
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== FOOTER =============== -->
+  <footer class="bg-dark border-t border-border">
+    <div class="max-w-[1100px] mx-auto px-6 py-16">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-1">
+          <span class="text-base font-semibold gradient-text">Velora</span>
+          <p class="mt-3 text-sm text-white/40 leading-relaxed">AI that understands<br>your codebase.</p>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <h4 class="text-sm font-medium text-white/70 mb-4">Product</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Features</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Pricing</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Changelog</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Docs</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h4 class="text-sm font-medium text-white/70 mb-4">Company</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">About</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Blog</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Careers</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Press</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h4 class="text-sm font-medium text-white/70 mb-4">Legal</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Privacy</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Terms</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Security</a></li>
+          </ul>
+        </div>
+
+        <!-- Connect -->
+        <div>
+          <h4 class="text-sm font-medium text-white/70 mb-4">Connect</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Twitter</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">GitHub</a></li>
+            <li><a href="#" class="text-sm text-white/50 hover:text-white/80 transition-colors">Discord</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-[13px] text-white/40">&copy; 2026 Velora, Inc. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="text-[13px] text-white/40 hover:text-white/60 transition-colors">Privacy Policy</a>
+          <a href="#" class="text-[13px] text-white/40 hover:text-white/60 transition-colors">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =============== Scroll animation script =============== -->
+  <script>
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px',
+      }
+    );
+
+    document.querySelectorAll('.fade-in-up, .scale-in').forEach((el) => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

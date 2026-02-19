@@ -1,0 +1,69 @@
+{
+  "id": "broken-canvas",
+  "name": "Broken Canvas",
+  "one_liner": "An art-directed explosion where typography breaks free from the grid and images overlap in deliberate collision.",
+  "meta": {
+    "style_tags": [
+      "Big Type",
+      "Unusual Layout",
+      "Unusual Navigation",
+      "Use of Animation",
+      "Typographic"
+    ],
+    "mood": [
+      "Audacious",
+      "Artistic",
+      "Provocative"
+    ],
+    "energy": "high",
+    "density": "moderate",
+    "formality": "casual",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Design agencies",
+      "Creative studios",
+      "Fashion brands"
+    ],
+    "avoid_for": [
+      "B2B enterprise",
+      "Healthcare"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Deconstructed editorial chaos where nothing aligns on purpose. Massive condensed display type (120-200px) collides with high-contrast imagery using mix-blend-mode: difference. Sections break into irregular polygonal shapes via clip-path, and the deliberate asymmetry reads as intentional art direction rather than broken layout.",
+    "css_techniques": [
+      "CSS Grid with grid-column: span for overlapping elements",
+      "mix-blend-mode: difference for text over images",
+      "clip-path: polygon() for non-rectangular section boundaries",
+      "transform: rotate() for tilted elements at -3deg to 5deg",
+      "position: sticky for layered scroll reveals with z-index stacking"
+    ],
+    "animation_approach": "Mid-high intensity. Text reveals character-by-character or word-by-word on scroll entry using IntersectionObserver. Parallax image layers shift at different scroll speeds (0.3x to 0.8x). Hover triggers subtle distortion or skew on images (transform: skew(2deg)). Easing is sharp and dramatic: cubic-bezier(0.16, 1, 0.3, 1). No bounce or spring effects -- motion feels decisive and editorial.",
+    "grid_philosophy": "Intentionally broken grid. Base is a 12-column CSS Grid but elements routinely span unexpected column ranges (e.g., an image spans columns 1-7 while text sits in columns 5-10, creating overlap). No two sections share the same column layout. Some elements use negative margins (-40px to -80px) to break out of their grid cells. Asymmetric placement is the core design principle.",
+    "hero": {
+      "spatial_layout": "Full 100vh viewport. Massive condensed sans-serif headline (160-200px, font-weight 900) positioned at roughly 30% from top, spanning 80% of viewport width. A high-contrast image sits behind or partially overlapping the text, covering roughly 60% of viewport. Text uses mix-blend-mode: difference so it inverts over the image. No conventional subtitle -- instead a small text block (14px, uppercase, letter-spacing: 0.1em) rotated 90deg and positioned at the right edge. No visible CTA button -- scroll is the action.",
+      "typography": "Condensed black sans-serif (e.g., Oswald 900, Bebas Neue, or Anton) at 160-200px for the headline, line-height 0.85. Mixed with a contrasting serif (e.g., EB Garamond italic) at 16-18px for secondary text. Scale contrast is extreme: 10:1 ratio between headline and body. One word in the headline may be set in the serif italic as a deliberate mismatch.",
+      "image_treatment": "High-contrast black-and-white or desaturated photography, cropped unexpectedly (e.g., tight face crop, extreme close-up of hands/texture). Images are never fully contained -- they bleed off at least one edge. filter: contrast(1.2) grayscale(0.3) applied. Images serve as texture for the typography, not as standalone visual elements."
+    },
+    "section_pattern": {
+      "rhythm": "Wildly varying. Section heights range from 50vh to 150vh with no predictable pattern. One section may be a thin horizontal strip (30vh) followed by an expansive full-bleed image (120vh). The irregularity IS the rhythm -- if two sections feel similar, the design has failed.",
+      "feature_display": "NO grid of feature cards. Each feature is a unique composition: one might be a full-bleed image with text punched through using mix-blend-mode, the next a 70/30 asymmetric two-column with the narrow column offset upward by 80px, the next a horizontal scroll strip showing work samples. Features are editorial spreads, not cards.",
+      "testimonials": "Single oversized quote (48-64px, serif italic) positioned off-center (20% from left edge). Attribution in small caps (12px, letter-spacing 0.15em) placed far below the quote (40px gap). No avatar, no card background. The quote itself is the visual element.",
+      "pricing": "NOT traditional pricing cards. Pricing displayed as a typographic composition: plan names in 80px condensed type stacked vertically, prices in contrasting serif, features listed as a continuous paragraph (not bullet points). The entire pricing section reads like a magazine spread."
+    },
+    "visual_texture": "High-contrast with no softness. No gradients, no blurred shadows. Texture comes from the collision of type and image (mix-blend-mode: difference creates visual energy). Sharp 1px lines used sparingly as compositional elements. Occasional use of halftone dot pattern overlay (via background-image repeating-radial-gradient) at 5% opacity for editorial print feeling.",
+    "spacing_philosophy": "Intentionally inconsistent. Some elements have 200px top margins, others have -40px (negative, creating overlaps). Section padding ranges from 40px to 200px within the same page. The irregularity is a designed system: tight clusters of elements contrast with vast empty spaces. When two elements are close, they are VERY close (8px). When apart, VERY apart (160px+).",
+    "color_approach": "High-contrast duotone. Pure black #000 and pure white #fff as the structural colors. One electric accent color (hot pink, electric cyan, or acid yellow) used surgically: on a single word per headline, on hover states, and nowhere else. The accent appears maybe 5 times on the entire page. Images carry their own tonal range but are desaturated. The restraint of the accent color makes each instance powerful.",
+    "footer": "Not a conventional footer. Final section is a large typographic element (the brand name or a closing statement in 120px type) with minimal contact info in small monospace text (13px) positioned asymmetrically. No columns, no link lists, no sitemap. An email address and maybe two social links. The footer IS a design statement.",
+    "navigation": "Fixed position, transparent background, layered over hero content at z-index: 100. Logo is text-only in condensed black sans-serif (Oswald 900 or Anton) at 24px, uppercase, positioned flush left with 5vw margin. Nav links are 12px uppercase, letter-spacing 0.15em, in a contrasting serif italic (EB Garamond), positioned flush right. Links use mix-blend-mode: difference so they remain legible over any background. Hover on links: the link text rotates -3deg via transform: rotate(-3deg) over 300ms cubic-bezier(0.16, 1, 0.3, 1) -- a physical tilt, no color change. On mobile: a single '=' character (not a hamburger icon) in 32px condensed sans-serif triggers a full-screen overlay menu. The overlay is pure black with white condensed type at 64px listing each link, stacked left-aligned with 24px gap. Links in the overlay enter with staggered 80ms character-by-character reveal. The nav itself is barely there -- it refuses to compete with the compositions below it.",
+    "responsive_behavior": "Breakpoints at 1024px and 640px. Above 1024px: full overlapping grid compositions, 160-200px headline type, images bleeding off edges, negative margins active. At 640-1024px: headline drops to 80-120px, overlap reduced (negative margins halved from -80px to -40px), grid columns simplified from 12-col to 6-col but asymmetry preserved via different span values. Below 640px: headlines at 48-72px still condensed and impactful, layouts become single-column but elements retain their rotational transforms (rotate(-3deg) stays), images still bleed off-screen on one edge (overflow-x: hidden on body), text blocks shift from alternating left/right to full-width with asymmetric padding (padding-left: 8vw, padding-right: 3vw). What NEVER changes: mix-blend-mode: difference on text over images, the condensed black type family, the extreme scale contrast between headline and body, the clip-path polygon section boundaries, and the one-accent-color restraint. The chaos compresses but never becomes orderly.",
+    "micro_copy_tone": "Provocative, clipped, art-director energy. CTA examples: 'See the work', 'Enter', '→', 'Go deeper'. Navigation links: 'Work', 'Studio', 'Manifesto', 'Contact' -- singular nouns, no verbs, no fluff. Section labels are whispered in 12px uppercase tracking: 'SELECTED PROJECTS', 'WHAT WE BELIEVE', 'CHAPTER 03'. Empty states and loading: a single blinking cursor '|' or the word 'Loading' in serif italic, nothing more. Pricing CTAs: 'Begin' or just '→'. The voice is a gallerist who gives you one sentence and trusts you to understand. It never explains twice. It never uses exclamation marks. It treats the visitor as intelligent and curious.",
+    "section_transitions": "No uniform separator. Each transition is unique: one section ends with a clip-path: polygon() creating a diagonal slash (e.g., polygon(0 0, 100% 0, 100% 85%, 0 100%)) while the next section begins with the complementary angle. Another transition uses a 40px negative margin-top with higher z-index on the incoming section, creating a physical overlap where content collides. A third uses a full-bleed sticky image that the next section scrolls over. Some transitions have no separator at all -- the background simply changes from black to white with no gradient, no line, just a hard cut. The inconsistency IS the system. If two consecutive transitions use the same technique, the design has failed. Transitions reinforce the irregularity of the section rhythm.",
+    "interactive_states": "Buttons (typographic links, not traditional buttons): hover triggers a skew transform (transform: skewX(-4deg)) over 300ms cubic-bezier(0.16, 1, 0.3, 1), no color change, the text physically tilts. Focus-visible: 2px solid outline in the electric accent color with 4px outline-offset, no glow, no ring. Active/pressed: the element snaps to skewX(-8deg) instantly (transition: none on active). Images on hover: filter shifts from grayscale(0.3) to grayscale(0) over 400ms and a subtle skew (transform: skew(2deg)) is applied. Cards do not exist in this system. Links in body text: underline appears on hover via text-decoration-thickness: 2px, text-underline-offset: 4px, in the accent color. Disabled states: opacity: 0.3, no other visual change. All timing uses the same sharp easing: cubic-bezier(0.16, 1, 0.3, 1). The 90deg-rotated text elements on the page edges are NOT interactive and must not respond to hover.",
+    "anti_patterns": [
+      "Must NOT use a uniform grid for feature cards -- every composition must be unique",
+      "Must NOT use conventional button styles -- CTAs are typographic (underlined text, arrowed links)",
+      "Must NOT have any section that looks like it could belong in a corporate SaaS template"
+    ]
+  }
+}

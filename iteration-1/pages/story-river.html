@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currentflow — Let Your Data Tell Its Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* ===== Background gradient journey: dawn amber -> peach -> sky blue -> twilight -> deep indigo ===== */
+    .river-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: -1;
+      background: linear-gradient(
+        to bottom,
+        #fef3c7 0%,
+        #fef3c7 3%,
+        #fed7aa 18%,
+        #dbeafe 40%,
+        #818cf8 65%,
+        #1e1b4b 85%,
+        #1e1b4b 100%
+      );
+      height: 100%;
+      min-height: 100%;
+      pointer-events: none;
+    }
+
+    html {
+      position: relative;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===== The visual thread line ===== */
+    .thread-line {
+      width: 2px;
+      background: rgba(120, 90, 50, 0.25);
+      margin: 0 auto;
+    }
+
+    /* ===== Scroll-driven animations via animation-timeline: view() ===== */
+    @keyframes slideFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-60px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(60px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes clipReveal {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    @keyframes clipRevealLeft {
+      from {
+        clip-path: inset(0 0 0 100%);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    @keyframes lineReveal {
+      from {
+        clip-path: inset(0 50% 0 50%);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    @keyframes threadGrow {
+      from {
+        height: 0;
+      }
+      to {
+        height: 120px;
+      }
+    }
+
+    /* ===== Narrative beats: scroll-triggered entrance ===== */
+    .beat-from-left {
+      animation: slideFromLeft linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 40%;
+    }
+
+    .beat-from-right {
+      animation: slideFromRight linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 40%;
+    }
+
+    .beat-center {
+      animation: fadeUp linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 40%;
+    }
+
+    .beat-clip-reveal {
+      animation: clipReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 50%;
+    }
+
+    .beat-clip-reveal-left {
+      animation: clipRevealLeft linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 50%;
+    }
+
+    .beat-line-reveal {
+      animation: lineReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 35%;
+    }
+
+    /* ===== Image treatment ===== */
+    .river-img {
+      filter: sepia(0.1) saturate(1.1);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .river-img-full {
+      filter: sepia(0.1) saturate(1.1);
+    }
+
+    /* ===== Text color classes for light/dark backgrounds ===== */
+    .text-dawn {
+      color: #1e1b4b;
+    }
+
+    .text-night {
+      color: #fefce8;
+    }
+
+    .text-night-muted {
+      color: #a5b4fc;
+    }
+
+    /* ===== Label style ===== */
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 600;
+    }
+
+    /* ===== Positioning helpers for the serpentine path ===== */
+    .pos-left {
+      margin-left: 10vw;
+      margin-right: auto;
+    }
+
+    .pos-right {
+      margin-right: 10vw;
+      margin-left: auto;
+    }
+
+    .pos-center {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+      .pos-left,
+      .pos-right {
+        margin-left: 5vw;
+        margin-right: 5vw;
+      }
+    }
+
+    /* ===== Hero thread animation ===== */
+    .hero-thread {
+      animation: threadGrow 1s ease-out 0.8s both;
+    }
+
+    /* ===== Pricing card ===== */
+    .pricing-card {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ===== Scroll padding for content ===== */
+    .narrative-beat {
+      padding-left: 5vw;
+      padding-right: 5vw;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed background gradient -->
+  <div class="river-bg" aria-hidden="true"></div>
+
+  <!-- ===================================================================
+       HERO — 100vh, warm amber, single centered sentence + thread
+       =================================================================== -->
+  <section class="relative flex flex-col items-center justify-center" style="height: 100vh;">
+    <h1 class="text-dawn text-center px-8 leading-tight" style="font-size: clamp(28px, 5vw, 42px); font-weight: 600; max-width: 680px;">
+      Every dataset has a story waiting to be&nbsp;told.
+    </h1>
+    <div class="hero-thread thread-line mt-10" style="width: 2px;"></div>
+  </section>
+
+
+  <!-- ===================================================================
+       BEAT 1 — Problem (from left) — amber/peach zone
+       =================================================================== -->
+  <div style="height: 160px;" aria-hidden="true"></div>
+  <div class="narrative-beat beat-from-left pos-left" style="max-width: 560px;">
+    <p class="label text-dawn" style="opacity: 0.6;">The problem</p>
+    <h2 class="text-dawn mt-4" style="font-size: clamp(24px, 3.5vw, 32px); font-weight: 600; line-height: 1.3;">
+      Your analytics are buried in dashboards nobody opens.
+    </h2>
+    <p class="text-dawn mt-5" style="font-size: 18px; line-height: 1.7; opacity: 0.8;">
+      Teams spend weeks building reports that get glanced at once. Data sits in silos. Insights die in spreadsheets. The people who need to act on the numbers never see them — because they drown in charts they did not ask for.
+    </p>
+  </div>
+
+  <div style="height: 200vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT 2 — Illustration / image (from right) — peach zone
+       =================================================================== -->
+  <div class="narrative-beat pos-right beat-clip-reveal" style="max-width: 480px;">
+    <img
+      src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=960&h=640&fit=crop&auto=format"
+      alt="Data visualization flowing across screens"
+      class="river-img w-full"
+      loading="lazy"
+    >
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT 3 — Stat (center) — peach-to-blue transition
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center text-center" style="max-width: 560px;">
+    <p class="label text-dawn" style="opacity: 0.5;">The cost of silence</p>
+    <p class="text-dawn mt-4" style="font-size: clamp(42px, 6vw, 56px); font-weight: 700; line-height: 1.1;">
+      73%
+    </p>
+    <p class="text-dawn mt-3" style="font-size: 18px; line-height: 1.7; opacity: 0.75;">
+      of business decisions are made without looking at the data that was prepared for them.
+    </p>
+  </div>
+
+  <div style="height: 180vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT 4 — Quote / Testimonial 1 (center) — blue zone
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center text-center" style="max-width: 560px;">
+    <div class="beat-line-reveal mx-auto" style="width: 48px; height: 2px; background: rgba(30, 27, 75, 0.3);"></div>
+    <p class="mt-8" style="font-size: clamp(20px, 3vw, 26px); font-style: italic; line-height: 1.6; color: #1e1b4b; opacity: 0.85;">
+      "We had fourteen dashboards and zero shared understanding. Currentflow turned our metrics into a narrative the whole company could follow."
+    </p>
+    <p class="mt-6" style="font-size: 14px; color: #1e1b4b; opacity: 0.55;">
+      Mara Chen, VP of Product at Luminary Health
+    </p>
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT 5 — Approach (from left) — entering blue zone
+       =================================================================== -->
+  <div class="narrative-beat beat-from-left pos-left" style="max-width: 560px;">
+    <p class="label" style="color: #1e1b4b; opacity: 0.5;">A different approach</p>
+    <h2 class="mt-4" style="font-size: clamp(24px, 3.5vw, 32px); font-weight: 600; line-height: 1.3; color: #1e1b4b;">
+      What if your data spoke for itself?
+    </h2>
+    <p class="mt-5" style="font-size: 18px; line-height: 1.7; color: #1e1b4b; opacity: 0.8;">
+      Currentflow takes your raw metrics and weaves them into living narratives — stories that update in real time, told in plain language, delivered where your team already works. No chart literacy required.
+    </p>
+  </div>
+
+  <div style="height: 200vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT 6 — Image (from right, clip reveal) — blue zone
+       =================================================================== -->
+  <div class="narrative-beat pos-right beat-clip-reveal-left" style="max-width: 480px;">
+    <img
+      src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=960&h=640&fit=crop&auto=format"
+      alt="Clean narrative interface showing data insights"
+      class="river-img w-full"
+      loading="lazy"
+    >
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       FEATURE BEAT 1 — Narrative Engine (from right) — blue-to-twilight
+       =================================================================== -->
+  <div class="narrative-beat beat-from-right pos-right" style="max-width: 560px;">
+    <p class="label" style="color: #1e1b4b; opacity: 0.45;">Feature 01</p>
+    <h2 class="mt-4" style="font-size: clamp(24px, 3.5vw, 30px); font-weight: 600; line-height: 1.3; color: #1e1b4b;">
+      Narrative Engine
+    </h2>
+    <p class="mt-5" style="font-size: 18px; line-height: 1.7; color: #1e1b4b; opacity: 0.78;">
+      Point Currentflow at any data source — SQL databases, spreadsheets, APIs — and it generates a clear, contextual story. Trends become sentences. Anomalies become alerts. Your Monday standup report writes itself.
+    </p>
+  </div>
+
+  <div style="height: 180vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       BEAT — Full-width image break — twilight zone
+       =================================================================== -->
+  <div class="beat-clip-reveal" style="width: 100vw;">
+    <img
+      src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1920&h=800&fit=crop&auto=format"
+      alt="Team collaborating around a shared narrative view"
+      class="river-img-full w-full"
+      style="max-height: 60vh; object-fit: cover;"
+      loading="lazy"
+    >
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       FEATURE BEAT 2 — Story Streams (from left) — twilight zone
+       =================================================================== -->
+  <div class="narrative-beat beat-from-left pos-left" style="max-width: 560px;">
+    <p class="label text-night" style="opacity: 0.5;">Feature 02</p>
+    <h2 class="text-night mt-4" style="font-size: clamp(24px, 3.5vw, 30px); font-weight: 600; line-height: 1.3;">
+      Story Streams
+    </h2>
+    <p class="text-night mt-5" style="font-size: 18px; line-height: 1.7; opacity: 0.78;">
+      Every team gets their own living feed of data narratives. Engineering sees deployment velocity in context. Sales sees pipeline movement as a plot with characters. Marketing watches campaign arcs unfold. Same data, different stories.
+    </p>
+  </div>
+
+  <div style="height: 180vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       STAT BEAT — Result (center) — twilight-to-indigo
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center text-center" style="max-width: 560px;">
+    <p class="label text-night" style="opacity: 0.45;">The result</p>
+    <p class="text-night mt-4" style="font-size: clamp(42px, 6vw, 56px); font-weight: 700; line-height: 1.1;">
+      4.2x
+    </p>
+    <p class="text-night mt-3" style="font-size: 18px; line-height: 1.7; opacity: 0.7;">
+      faster time-to-decision for teams using Currentflow versus traditional dashboards.
+    </p>
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       FEATURE BEAT 3 — Pulse Alerts (from right) — deep indigo zone
+       =================================================================== -->
+  <div class="narrative-beat beat-from-right pos-right" style="max-width: 560px;">
+    <p class="label text-night" style="opacity: 0.45;">Feature 03</p>
+    <h2 class="text-night mt-4" style="font-size: clamp(24px, 3.5vw, 30px); font-weight: 600; line-height: 1.3;">
+      Pulse Alerts
+    </h2>
+    <p class="text-night mt-5" style="font-size: 18px; line-height: 1.7; opacity: 0.78;">
+      When the story shifts — a sudden spike, a trend reversal, a metric crossing a threshold — Currentflow tells you immediately, in Slack, email, or your command line. Not a chart. A sentence. With context.
+    </p>
+  </div>
+
+  <div style="height: 180vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       TESTIMONIAL 2 — Quote (center) — deep indigo zone
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center text-center" style="max-width: 560px;">
+    <div class="beat-line-reveal mx-auto" style="width: 48px; height: 2px; background: rgba(255, 255, 255, 0.25);"></div>
+    <p class="text-night mt-8" style="font-size: clamp(20px, 3vw, 26px); font-style: italic; line-height: 1.6; opacity: 0.85;">
+      "Our CEO reads the Currentflow digest every morning. She has never once opened a dashboard. That tells you everything."
+    </p>
+    <p class="mt-6" style="font-size: 14px; color: #a5b4fc;">
+      James Okafor, Head of Data at Stratos Commerce
+    </p>
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       FEATURE BEAT 4 — Shared Chapters (from left) — deep indigo
+       =================================================================== -->
+  <div class="narrative-beat beat-from-left pos-left" style="max-width: 560px;">
+    <p class="label text-night" style="opacity: 0.45;">Feature 04</p>
+    <h2 class="text-night mt-4" style="font-size: clamp(24px, 3.5vw, 30px); font-weight: 600; line-height: 1.3;">
+      Shared Chapters
+    </h2>
+    <p class="text-night mt-5" style="font-size: 18px; line-height: 1.7; opacity: 0.78;">
+      Collaborate on the narrative. Annotate a data story with your interpretation. Tag a colleague into a chapter. Build institutional knowledge that compounds — not slide decks that expire.
+    </p>
+  </div>
+
+  <div style="height: 180vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       IMAGE — (from right, clip reveal) — deep indigo
+       =================================================================== -->
+  <div class="narrative-beat pos-right beat-clip-reveal" style="max-width: 480px;">
+    <img
+      src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=960&h=640&fit=crop&auto=format"
+      alt="Abstract data streams visualization"
+      class="river-img w-full"
+      loading="lazy"
+    >
+  </div>
+
+  <div style="height: 160vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       TESTIMONIAL 3 — Quote (center) — deep indigo
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center text-center" style="max-width: 560px;">
+    <div class="beat-line-reveal mx-auto" style="width: 48px; height: 2px; background: rgba(255, 255, 255, 0.25);"></div>
+    <p class="text-night mt-8" style="font-size: clamp(20px, 3vw, 26px); font-style: italic; line-height: 1.6; opacity: 0.85;">
+      "I finally understand what our data team has been trying to tell us for two years. Currentflow made it obvious."
+    </p>
+    <p class="mt-6" style="font-size: 14px; color: #a5b4fc;">
+      Priya Naidu, COO at Verdant Robotics
+    </p>
+  </div>
+
+  <div style="height: 140vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       PRICING — Single card, deep indigo background
+       =================================================================== -->
+  <div class="narrative-beat beat-center pos-center" style="max-width: 400px;">
+    <div class="pricing-card rounded-2xl p-10 text-center">
+      <p class="label text-night" style="opacity: 0.5;">Start your story</p>
+      <p class="text-night mt-3" style="font-size: 20px; font-weight: 600;">Team Plan</p>
+      <p class="text-night mt-4" style="font-size: 36px; font-weight: 700;">
+        $49<span style="font-size: 16px; font-weight: 400; opacity: 0.6;">/mo</span>
+      </p>
+      <ul class="mt-8 space-y-3 text-left" style="font-size: 15px; color: #fefce8; opacity: 0.75;">
+        <li class="flex items-start gap-3">
+          <span style="color: #a5b4fc; flex-shrink: 0;">&#10003;</span>
+          Unlimited data source connections
+        </li>
+        <li class="flex items-start gap-3">
+          <span style="color: #a5b4fc; flex-shrink: 0;">&#10003;</span>
+          Real-time narrative generation
+        </li>
+        <li class="flex items-start gap-3">
+          <span style="color: #a5b4fc; flex-shrink: 0;">&#10003;</span>
+          Slack, email, and CLI delivery
+        </li>
+        <li class="flex items-start gap-3">
+          <span style="color: #a5b4fc; flex-shrink: 0;">&#10003;</span>
+          Up to 25 team members
+        </li>
+        <li class="flex items-start gap-3">
+          <span style="color: #a5b4fc; flex-shrink: 0;">&#10003;</span>
+          Shared Chapters with annotations
+        </li>
+      </ul>
+      <a href="#" class="block mt-10 py-3 px-8 rounded-lg text-center" style="background: rgba(255,255,255,0.15); color: #fefce8; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); transition: background 0.3s;">
+        Begin the Journey
+      </a>
+    </div>
+  </div>
+
+  <div style="height: 100vh;" aria-hidden="true"></div>
+
+
+  <!-- ===================================================================
+       FOOTER — Minimal, deep indigo, end of the river
+       =================================================================== -->
+  <footer class="py-16 text-center" style="background: transparent;">
+    <p style="font-size: 14px; color: #a5b4fc;">
+      &copy; 2026 Currentflow, Inc. &nbsp;&middot;&nbsp;
+      <a href="#" style="color: #a5b4fc; text-decoration: underline; text-underline-offset: 3px;">Privacy</a> &nbsp;&middot;&nbsp;
+      <a href="#" style="color: #a5b4fc; text-decoration: underline; text-underline-offset: 3px;">Terms</a>
+    </p>
+  </footer>
+
+  <div style="height: 10vh;" aria-hidden="true"></div>
+
+</body>
+</html>

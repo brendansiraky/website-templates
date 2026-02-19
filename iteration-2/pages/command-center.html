@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel — Infrastructure Monitoring Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+}
+</script>
+<style>
+* { font-feature-settings: 'tnum' on, 'lnum' on; }
+
+/* Counter animation */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.counter-animate {
+  animation: countUp 0.4s ease forwards;
+}
+
+/* Bento tile hover */
+.bento-tile {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.bento-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.bento-tile:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 0;
+}
+
+/* Button states */
+.btn-primary {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover {
+  background-color: #2563eb;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+}
+.btn-primary:active {
+  background-color: #1d4ed8;
+  transform: translateY(1px);
+}
+.btn-primary:disabled {
+  background-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-primary:disabled:hover {
+  background-color: #e2e8f0;
+  box-shadow: none;
+}
+.btn-primary:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Nav link hover */
+.nav-link {
+  transition: color 0.15s ease;
+}
+.nav-link:hover {
+  color: #3b82f6;
+}
+
+/* Mobile menu */
+.mobile-menu {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.mobile-menu.open {
+  max-height: 400px;
+}
+
+/* Bento gap-as-border pattern */
+.bento-grid {
+  background-color: #e2e8f0;
+  gap: 1px;
+}
+.bento-grid > * {
+  background-color: #ffffff;
+}
+
+/* Stat bar */
+.stat-bar {
+  background-color: #f1f5f9;
+  height: 48px;
+}
+
+/* Pricing active column */
+.pricing-active {
+  background-color: #eff6ff;
+  border-top: 2px solid #3b82f6;
+}
+
+/* Form focus */
+input:focus, select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+/* Scroll-triggered counter animation */
+.count-target { opacity: 0; }
+.count-target.visible { opacity: 1; }
+</style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 h-14 flex items-center">
+  <div class="w-full max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <a href="#" class="text-base font-semibold text-slate-900">Sentinel</a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#features" class="nav-link text-sm font-medium text-slate-600">Product</a>
+      <a href="#pricing" class="nav-link text-sm font-medium text-slate-600">Pricing</a>
+      <a href="#" class="nav-link text-sm font-medium text-slate-600">Docs</a>
+      <a href="#" class="nav-link text-sm font-medium text-slate-600">Changelog</a>
+      <a href="#" class="btn-primary bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-md">Start monitoring</a>
+    </div>
+    <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Open menu">
+      <span class="block w-[18px] h-[2px] bg-slate-700"></span>
+      <span class="block w-[18px] h-[2px] bg-slate-700"></span>
+      <span class="block w-[18px] h-[2px] bg-slate-700"></span>
+    </button>
+  </div>
+  <div id="mobileMenu" class="mobile-menu md:hidden absolute top-14 left-0 right-0 bg-white border-b border-slate-200">
+    <a href="#features" class="block px-6 h-12 leading-[48px] text-sm font-medium text-slate-600 nav-link">Product</a>
+    <a href="#pricing" class="block px-6 h-12 leading-[48px] text-sm font-medium text-slate-600 nav-link">Pricing</a>
+    <a href="#" class="block px-6 h-12 leading-[48px] text-sm font-medium text-slate-600 nav-link">Docs</a>
+    <a href="#" class="block px-6 h-12 leading-[48px] text-sm font-medium text-slate-600 nav-link">Changelog</a>
+    <div class="px-6 py-3">
+      <a href="#" class="btn-primary inline-block bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-md">Start monitoring</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="pt-14 bg-slate-50">
+  <div class="max-w-7xl mx-auto px-4 min-h-[85vh] flex items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full items-center">
+      <!-- Left: Headline -->
+      <div class="lg:col-span-5 py-12 lg:py-0">
+        <h1 class="text-2xl md:text-[32px] font-semibold text-slate-900 leading-tight mb-4">Infrastructure monitoring that never sleeps</h1>
+        <p class="text-base text-slate-600 leading-relaxed mb-8 max-w-md">Real-time visibility into every service, every metric, every anomaly. Detect incidents before your users do.</p>
+        <div class="flex gap-3">
+          <a href="#" class="btn-primary bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-md">Get started free</a>
+          <a href="#" class="nav-link text-sm font-medium text-slate-600 px-4 py-2">View dashboard</a>
+        </div>
+      </div>
+      <!-- Right: Dashboard Screenshot -->
+      <div class="lg:col-span-7 relative">
+        <!-- Metric overlay cards -->
+        <div class="absolute -left-4 top-8 z-10 hidden lg:grid grid-cols-2 gap-2">
+          <div class="bg-white border border-slate-200 rounded-md p-3 shadow-sm">
+            <div class="text-xs text-slate-500 mb-1">Uptime</div>
+            <div class="text-xl font-bold text-blue-500 count-target" data-target="99.9" data-suffix="%">99.9%</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-3 shadow-sm">
+            <div class="text-xs text-slate-500 mb-1">Events/s</div>
+            <div class="text-xl font-bold text-blue-500 count-target" data-target="2.4" data-suffix="M">2.4M</div>
+          </div>
+        </div>
+        <div class="absolute -left-4 bottom-12 z-10 hidden lg:grid grid-cols-2 gap-2">
+          <div class="bg-white border border-slate-200 rounded-md p-3 shadow-sm">
+            <div class="text-xs text-slate-500 mb-1">P99 Latency</div>
+            <div class="text-xl font-bold text-blue-500 count-target" data-target="12" data-suffix="ms">12ms</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-3 shadow-sm">
+            <div class="text-xs text-slate-500 mb-1">Active Alerts</div>
+            <div class="text-xl font-bold text-blue-500 count-target" data-target="0" data-suffix="">0</div>
+          </div>
+        </div>
+        <!-- Dashboard frame -->
+        <div class="border border-slate-200 rounded-lg bg-white overflow-hidden">
+          <!-- Browser chrome -->
+          <div class="flex items-center gap-2 px-4 py-2 bg-slate-50 border-b border-slate-200">
+            <div class="flex gap-1.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+            </div>
+            <div class="text-xs text-slate-400 ml-2">app.sentinel.io/dashboard</div>
+          </div>
+          <!-- Dashboard content -->
+          <div class="p-4">
+            <!-- Dashboard nav row -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex gap-4">
+                <span class="text-xs font-semibold text-blue-500 border-b-2 border-blue-500 pb-1">Overview</span>
+                <span class="text-xs text-slate-400">Services</span>
+                <span class="text-xs text-slate-400">Alerts</span>
+              </div>
+              <span class="text-xs text-slate-400">Last 24h</span>
+            </div>
+            <!-- Mini chart area -->
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="bg-slate-50 rounded p-3">
+                <div class="text-xs text-slate-500 mb-1">Requests</div>
+                <div class="text-sm font-bold text-slate-900">14.2M</div>
+                <div class="mt-2 h-8 flex items-end gap-px">
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:40%"></div>
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:55%"></div>
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:35%"></div>
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:70%"></div>
+                  <div class="flex-1 bg-blue-300 rounded-sm" style="height:85%"></div>
+                  <div class="flex-1 bg-blue-400 rounded-sm" style="height:90%"></div>
+                  <div class="flex-1 bg-blue-500 rounded-sm" style="height:100%"></div>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded p-3">
+                <div class="text-xs text-slate-500 mb-1">Error Rate</div>
+                <div class="text-sm font-bold text-slate-900">0.02%</div>
+                <div class="mt-2 h-8 flex items-end gap-px">
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:20%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:15%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:25%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:10%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:18%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:12%"></div>
+                  <div class="flex-1 bg-slate-200 rounded-sm" style="height:8%"></div>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded p-3">
+                <div class="text-xs text-slate-500 mb-1">Throughput</div>
+                <div class="text-sm font-bold text-slate-900">842 MB/s</div>
+                <div class="mt-2 h-8 flex items-end gap-px">
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:60%"></div>
+                  <div class="flex-1 bg-blue-200 rounded-sm" style="height:65%"></div>
+                  <div class="flex-1 bg-blue-300 rounded-sm" style="height:72%"></div>
+                  <div class="flex-1 bg-blue-300 rounded-sm" style="height:68%"></div>
+                  <div class="flex-1 bg-blue-400 rounded-sm" style="height:80%"></div>
+                  <div class="flex-1 bg-blue-400 rounded-sm" style="height:78%"></div>
+                  <div class="flex-1 bg-blue-500 rounded-sm" style="height:88%"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Service list -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span><span class="text-slate-700">api-gateway</span></div>
+                <span class="text-slate-400">p99: 8ms</span>
+              </div>
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span><span class="text-slate-700">auth-service</span></div>
+                <span class="text-slate-400">p99: 14ms</span>
+              </div>
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span><span class="text-slate-700">payment-processor</span></div>
+                <span class="text-slate-400">p99: 22ms</span>
+              </div>
+              <div class="flex items-center justify-between text-xs py-1.5">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span><span class="text-slate-700">notification-worker</span></div>
+                <span class="text-slate-400">p99: 6ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Mobile metric cards -->
+        <div class="grid grid-cols-2 gap-2 mt-4 lg:hidden">
+          <div class="bg-white border border-slate-200 rounded-md p-3">
+            <div class="text-xs text-slate-500 mb-1">Uptime</div>
+            <div class="text-lg font-bold text-blue-500">99.9%</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-3">
+            <div class="text-xs text-slate-500 mb-1">Events/s</div>
+            <div class="text-lg font-bold text-blue-500">2.4M</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-3">
+            <div class="text-xs text-slate-500 mb-1">P99 Latency</div>
+            <div class="text-lg font-bold text-blue-500">12ms</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-3">
+            <div class="text-xs text-slate-500 mb-1">Active Alerts</div>
+            <div class="text-lg font-bold text-blue-500">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Logo Cloud -->
+<div class="border-t border-slate-200 bg-white">
+  <div class="max-w-7xl mx-auto px-4 h-12 flex items-center justify-center gap-8 overflow-hidden">
+    <span class="text-xs text-slate-400 font-medium whitespace-nowrap">Trusted by</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap">Stripe</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap">Vercel</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap">Cloudflare</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap hidden sm:block">Datadog</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap hidden sm:block">Linear</span>
+    <span class="text-sm font-semibold text-slate-300 whitespace-nowrap hidden md:block">GitLab</span>
+  </div>
+</div>
+
+<!-- Stat Bar 1 -->
+<div class="stat-bar border-t border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 h-full grid grid-cols-2 md:grid-cols-4 items-center text-center">
+    <div><span class="text-lg font-bold text-blue-500 count-target" data-target="99.99" data-suffix="%">99.99%</span> <span class="text-xs text-slate-500 ml-1">SLA uptime</span></div>
+    <div><span class="text-lg font-bold text-blue-500 count-target" data-target="50" data-suffix="B+">50B+</span> <span class="text-xs text-slate-500 ml-1">events/day</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500 count-target" data-target="2400" data-suffix="+">2400+</span> <span class="text-xs text-slate-500 ml-1">integrations</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500 count-target" data-target="150" data-suffix="ms">&lt;150ms</span> <span class="text-xs text-slate-500 ml-1">alert latency</span></div>
+  </div>
+</div>
+
+<!-- Features Bento 1: Real-Time Metrics -->
+<section id="features" class="py-20 md:py-20 bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-12">
+      <span class="text-xs font-semibold tracking-wider text-blue-500 uppercase">Real-time metrics</span>
+      <h2 class="text-2xl font-semibold text-slate-900 mt-3">Monitor everything in one place</h2>
+    </div>
+    <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden">
+      <div class="bento-tile lg:col-span-6 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Live dashboards</h3>
+        <p class="text-sm text-slate-600">Customizable dashboards with sub-second data refresh. Build views from 80+ widget types including time series, heatmaps, and service maps.</p>
+      </div>
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">15s granularity</h3>
+        <p class="text-sm text-slate-600">Metric resolution down to 15-second intervals with 13-month retention at full fidelity.</p>
+      </div>
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Smart alerts</h3>
+        <p class="text-sm text-slate-600">Anomaly detection with composite conditions. Route to Slack, PagerDuty, or webhooks.</p>
+      </div>
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Distributed tracing</h3>
+        <p class="text-sm text-slate-600">End-to-end request tracing across microservices. Flamegraphs and span waterfall views included.</p>
+      </div>
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Log aggregation</h3>
+        <p class="text-sm text-slate-600">Ingest, index, and search logs at any scale. Pattern recognition automatically groups related entries.</p>
+      </div>
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">SLO tracking</h3>
+        <p class="text-sm text-slate-600">Define service level objectives with error budgets. Track burn rate and get alerts before breaches occur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stat Bar 2 -->
+<div class="stat-bar border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 h-full grid grid-cols-2 md:grid-cols-4 items-center text-center">
+    <div><span class="text-lg font-bold text-blue-500">3,200+</span> <span class="text-xs text-slate-500 ml-1">companies</span></div>
+    <div><span class="text-lg font-bold text-blue-500">12</span> <span class="text-xs text-slate-500 ml-1">data regions</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500">SOC 2</span> <span class="text-xs text-slate-500 ml-1">compliant</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500">99.99%</span> <span class="text-xs text-slate-500 ml-1">data durability</span></div>
+  </div>
+</div>
+
+<!-- Features Bento 2: Infrastructure -->
+<section class="py-20 md:py-20 bg-slate-50 border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-12">
+      <span class="text-xs font-semibold tracking-wider text-blue-500 uppercase">Infrastructure</span>
+      <h2 class="text-2xl font-semibold text-slate-900 mt-3">Built for scale from day one</h2>
+    </div>
+    <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden">
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Multi-cloud</h3>
+        <p class="text-sm text-slate-600">Native support for AWS, GCP, Azure, and hybrid environments. Unified view across all providers.</p>
+      </div>
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Kubernetes native</h3>
+        <p class="text-sm text-slate-600">Auto-discovery of pods, nodes, and services. Correlate cluster metrics with application performance.</p>
+      </div>
+      <div class="bento-tile lg:col-span-4 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Zero-trust security</h3>
+        <p class="text-sm text-slate-600">End-to-end encryption. RBAC, SSO, and audit logging for every action across your organization.</p>
+      </div>
+      <div class="bento-tile lg:col-span-6 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Infrastructure as code</h3>
+        <p class="text-sm text-slate-600">Terraform provider, Pulumi SDK, and a declarative YAML config format. Version control your monitoring alongside your infrastructure.</p>
+      </div>
+      <div class="bento-tile lg:col-span-6 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">OpenTelemetry first</h3>
+        <p class="text-sm text-slate-600">Full OTLP support for metrics, traces, and logs. No vendor lock-in. Bring your own collectors or use ours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 py-16 flex flex-col md:flex-row items-center gap-8 border-t border-b border-slate-200">
+    <div class="flex-shrink-0 text-sm font-semibold text-slate-300">Cloudflare</div>
+    <p class="text-base italic text-slate-700 flex-1 text-center md:text-left">"Sentinel reduced our mean time to detection from 12 minutes to under 30 seconds. The correlation engine surfaces root causes we would have spent hours hunting for manually."</p>
+    <div class="flex-shrink-0 text-sm text-slate-500">Sarah Chen, VP Engineering</div>
+  </div>
+</section>
+
+<!-- Stat Bar 3 -->
+<div class="stat-bar border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 h-full grid grid-cols-2 md:grid-cols-4 items-center text-center">
+    <div><span class="text-lg font-bold text-blue-500">&lt;30s</span> <span class="text-xs text-slate-500 ml-1">MTTD</span></div>
+    <div><span class="text-lg font-bold text-blue-500">87%</span> <span class="text-xs text-slate-500 ml-1">noise reduction</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500">10x</span> <span class="text-xs text-slate-500 ml-1">faster queries</span></div>
+    <div class="hidden md:block"><span class="text-lg font-bold text-blue-500">0</span> <span class="text-xs text-slate-500 ml-1">data sampling</span></div>
+  </div>
+</div>
+
+<!-- Features Bento 3: Integrations -->
+<section class="py-20 md:py-20 bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-12">
+      <span class="text-xs font-semibold tracking-wider text-blue-500 uppercase">Integrations</span>
+      <h2 class="text-2xl font-semibold text-slate-900 mt-3">Connect your entire stack</h2>
+    </div>
+    <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden">
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v2.25A2.25 2.25 0 006 10.5zm0 9.75h2.25A2.25 2.25 0 0010.5 18v-2.25a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25V18A2.25 2.25 0 006 20.25zm9.75-9.75H18a2.25 2.25 0 002.25-2.25V6A2.25 2.25 0 0018 3.75h-2.25A2.25 2.25 0 0013.5 6v2.25a2.25 2.25 0 002.25 2.25z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">CI/CD</h3>
+        <p class="text-sm text-slate-600">GitHub Actions, GitLab CI, Jenkins, CircleCI. Track deployments and correlate with performance changes.</p>
+      </div>
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Incident response</h3>
+        <p class="text-sm text-slate-600">PagerDuty, Opsgenie, Slack, Microsoft Teams. Automated runbooks and escalation policies.</p>
+      </div>
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Databases</h3>
+        <p class="text-sm text-slate-600">PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch. Query performance monitoring built in.</p>
+      </div>
+      <div class="bento-tile lg:col-span-3 p-6">
+        <svg class="w-6 h-6 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/></svg>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">Languages & frameworks</h3>
+        <p class="text-sm text-slate-600">SDKs for Go, Python, Node.js, Java, Ruby, .NET. Auto-instrumentation with one-line setup.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-20 md:py-20 bg-slate-50 border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="mb-12">
+      <span class="text-xs font-semibold tracking-wider text-blue-500 uppercase">Pricing</span>
+      <h2 class="text-2xl font-semibold text-slate-900 mt-3">See pricing</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse border border-slate-200 bg-white">
+        <thead>
+          <tr class="bg-slate-50">
+            <th class="text-sm font-semibold text-slate-900 p-4 border border-slate-200 w-1/4">Plan</th>
+            <th class="text-sm font-semibold text-slate-900 p-4 border border-slate-200 w-1/4">Free</th>
+            <th class="text-sm font-semibold text-slate-900 p-4 border border-slate-200 w-1/4 pricing-active">Pro</th>
+            <th class="text-sm font-semibold text-slate-900 p-4 border border-slate-200 w-1/4">Enterprise</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-slate-600">
+          <tr>
+            <td class="p-4 border border-slate-200 font-medium text-slate-900">Price</td>
+            <td class="p-4 border border-slate-200"><span class="text-2xl font-bold text-slate-900">$0</span><span class="text-xs text-slate-500">/mo</span></td>
+            <td class="p-4 border border-slate-200 pricing-active"><span class="text-2xl font-bold text-slate-900">$29</span><span class="text-xs text-slate-500">/host/mo</span></td>
+            <td class="p-4 border border-slate-200"><span class="text-sm text-slate-600">Custom</span></td>
+          </tr>
+          <tr>
+            <td class="p-4 border border-slate-200 font-medium text-slate-900">Hosts</td>
+            <td class="p-4 border border-slate-200">5</td>
+            <td class="p-4 border border-slate-200 pricing-active">Unlimited</td>
+            <td class="p-4 border border-slate-200">Unlimited</td>
+          </tr>
+          <tr>
+            <td class="p-4 border border-slate-200 font-medium text-slate-900">Retention</td>
+            <td class="p-4 border border-slate-200">1 day</td>
+            <td class="p-4 border border-slate-200 pricing-active">13 months</td>
+            <td class="p-4 border border-slate-200">Custom</td>
+          </tr>
+          <tr>
+            <td class="p-4 border border-slate-200 font-medium text-slate-900">Integrations</td>
+            <td class="p-4 border border-slate-200">10</td>
+            <td class="p-4 border border-slate-200 pricing-active">All</td>
+            <td class="p-4 border border-slate-200">All + custom</td>
+          </tr>
+          <tr>
+            <td class="p-4 border border-slate-200 font-medium text-slate-900">Support</td>
+            <td class="p-4 border border-slate-200">Community</td>
+            <td class="p-4 border border-slate-200 pricing-active">Email + chat</td>
+            <td class="p-4 border border-slate-200">Dedicated CSM</td>
+          </tr>
+          <tr>
+            <td class="p-4 border border-slate-200"></td>
+            <td class="p-4 border border-slate-200"><a href="#" class="btn-primary inline-block bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-md">Start free</a></td>
+            <td class="p-4 border border-slate-200 pricing-active"><a href="#" class="btn-primary inline-block bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-md">Start monitoring</a></td>
+            <td class="p-4 border border-slate-200"><a href="#" class="nav-link text-sm font-medium text-blue-500">Contact sales</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+      <div>
+        <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Product</h4>
+        <ul class="space-y-2">
+          <li><a href="#" class="nav-link text-xs text-slate-600">Metrics</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Traces</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Logs</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Alerts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Resources</h4>
+        <ul class="space-y-2">
+          <li><a href="#" class="nav-link text-xs text-slate-600">Documentation</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">API reference</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Status page</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Company</h4>
+        <ul class="space-y-2">
+          <li><a href="#" class="nav-link text-xs text-slate-600">About</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Careers</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Press</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Legal</h4>
+        <ul class="space-y-2">
+          <li><a href="#" class="nav-link text-xs text-slate-600">Privacy</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Terms</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">DPA</a></li>
+          <li><a href="#" class="nav-link text-xs text-slate-600">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-slate-200">
+      <span class="text-xs text-slate-500">&copy; 2026 Sentinel, Inc. All rights reserved.</span>
+      <div class="flex gap-4 mt-4 md:mt-0">
+        <a href="#" class="nav-link text-slate-400 hover:text-blue-500" aria-label="Twitter">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="nav-link text-slate-400 hover:text-blue-500" aria-label="GitHub">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+        </a>
+        <a href="#" class="nav-link text-slate-400 hover:text-blue-500" aria-label="LinkedIn">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile menu toggle
+document.getElementById('hamburger').addEventListener('click', function() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+// Close mobile menu on link click
+document.querySelectorAll('#mobileMenu a').forEach(function(link) {
+  link.addEventListener('click', function() {
+    document.getElementById('mobileMenu').classList.remove('open');
+  });
+});
+
+// Counter animation on scroll
+const counterObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible', 'counter-animate');
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.count-target').forEach(function(el) {
+  counterObserver.observe(el);
+});
+</script>
+
+</body>
+</html>

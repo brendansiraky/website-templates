@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridline — Precision Infrastructure for Modern Teams</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+            red: {
+              600: '#dc2626',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Dot grid background */
+    body {
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Annotation label style */
+    .zone-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      position: absolute;
+      top: -10px;
+      left: 12px;
+      background: #ffffff;
+      padding: 0 6px;
+      line-height: 1;
+    }
+
+    /* Dashed border zone */
+    .zone {
+      border: 1px dashed #94a3b8;
+      position: relative;
+    }
+
+    /* Hover: dashed to solid */
+    .zone-hover:hover {
+      border-style: solid;
+      transition: border-style 0s, border-color 200ms ease;
+      border-color: #64748b;
+    }
+
+    /* Dimension line horizontal */
+    .dim-line-h::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -12px;
+      right: -12px;
+      height: 1px;
+      background: #94a3b8;
+    }
+    .dim-line-h::before {
+      /* End caps */
+      box-shadow:
+        -12px -3px 0 0 #94a3b8,
+        -12px 3px 0 0 #94a3b8;
+    }
+
+    /* Red marker dot */
+    .red-dot {
+      width: 8px;
+      height: 8px;
+      background: #dc2626;
+      border-radius: 0;
+      display: inline-block;
+    }
+
+    .red-dot-round {
+      width: 8px;
+      height: 8px;
+      background: #dc2626;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Section divider */
+    .section-divider {
+      border-top: 1px dashed #94a3b8;
+      position: relative;
+    }
+
+    .section-divider-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      position: absolute;
+      top: -8px;
+      left: 0;
+      background: #ffffff;
+      padding: 0 8px;
+      line-height: 1;
+    }
+
+    /* Stroke draw-on animation */
+    @keyframes drawLine {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .draw-line {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    .draw-line.visible {
+      animation: drawLine 600ms linear forwards;
+    }
+
+    /* Fade in annotation */
+    @keyframes fadeInAnnotation {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .annotation-fade {
+      opacity: 0;
+    }
+
+    .annotation-fade.visible {
+      animation: fadeInAnnotation 300ms ease-in 200ms forwards;
+    }
+
+    /* General element fade-in on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 400ms ease, transform 400ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Dashed connector lines */
+    .connector-v {
+      position: absolute;
+      width: 1px;
+      border-left: 1px dashed #94a3b8;
+    }
+
+    .connector-h {
+      position: absolute;
+      height: 1px;
+      border-top: 1px dashed #94a3b8;
+    }
+
+    /* Heading letter-spacing */
+    h1, h2, h3 {
+      letter-spacing: -0.01em;
+    }
+
+    /* Monospace annotations */
+    .annotation {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.05em;
+    }
+
+    /* Dash bullet style for pricing */
+    .dash-bullet::before {
+      content: '-- ';
+      color: #94a3b8;
+    }
+
+    /* Wireframe diagram SVG */
+    .wireframe-line {
+      stroke: #94a3b8;
+      stroke-width: 1;
+      fill: none;
+    }
+
+    .wireframe-dash {
+      stroke: #94a3b8;
+      stroke-width: 1;
+      stroke-dasharray: 6, 4;
+      fill: none;
+    }
+
+    .wireframe-node {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 1;
+    }
+
+    .wireframe-red {
+      fill: #dc2626;
+      stroke: none;
+    }
+
+    /* Dimension line with end caps */
+    .dim-annotation {
+      position: relative;
+    }
+
+    .dim-annotation::before,
+    .dim-annotation::after {
+      content: '';
+      position: absolute;
+      background: #94a3b8;
+    }
+
+    /* Scrollbar minimal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ============================================ -->
+  <!-- HERO_ZONE -->
+  <!-- ============================================ -->
+  <section class="min-h-screen relative flex items-center" style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+
+      <!-- Dimension annotation top -->
+      <div class="annotation absolute top-[24px] left-[48px] annotation-fade">
+        <span>x: 0, y: 0</span>
+        <span class="ml-6">viewport: 100vw × 100vh</span>
+      </div>
+
+      <!-- Dimension line top -->
+      <div class="absolute top-[48px] left-[48px] right-[48px] h-px bg-slate-400 opacity-30"></div>
+      <div class="absolute top-[44px] left-[48px] w-px h-[8px] bg-slate-400 opacity-30"></div>
+      <div class="absolute top-[44px] right-[48px] w-px h-[8px] bg-slate-400 opacity-30"></div>
+      <div class="annotation absolute top-[36px] left-1/2 -translate-x-1/2 annotation-fade">1200px</div>
+
+      <div class="grid grid-cols-12 gap-[24px] items-center">
+        <!-- Left: Text content -->
+        <div class="col-span-12 lg:col-span-5">
+          <div class="annotation mb-[24px] annotation-fade">HERO_ZONE — v2.4.1</div>
+          <h1 class="text-[48px] font-semibold text-slate-800 leading-[1.1] mb-[24px] reveal">
+            Infrastructure<br>that builds itself.
+          </h1>
+          <p class="font-mono text-[13px] text-slate-500 leading-relaxed mb-[24px] reveal" style="letter-spacing: 0.05em;">
+            // Gridline automates your deployment pipeline,<br>
+            // provisions environments on demand, and keeps<br>
+            // every service in perfect alignment.
+          </p>
+          <p class="text-[16px] text-slate-600 leading-relaxed mb-[48px] reveal">
+            Stop wiring infrastructure by hand. Gridline reads your architecture, generates the deployment graph, and orchestrates everything from staging to production with zero-config precision.
+          </p>
+          <div class="flex items-center gap-[24px] reveal">
+            <a href="#pricing" class="inline-block border border-slate-800 px-[24px] py-[12px] text-[14px] font-medium text-slate-800 hover:bg-slate-800 hover:text-white transition-colors duration-200" style="border-style: dashed;" onmouseover="this.style.borderStyle='solid'" onmouseout="this.style.borderStyle='dashed'">
+              Start deploying
+            </a>
+            <a href="#features" class="inline-flex items-center gap-2 text-[14px] font-mono text-slate-500 hover:text-slate-800 transition-colors duration-200" style="letter-spacing: 0.05em;">
+              <span class="red-dot-round"></span> Read the spec
+            </a>
+          </div>
+          <div class="annotation mt-[24px] annotation-fade">margin-bottom: 48px</div>
+        </div>
+
+        <!-- Dashed connector line -->
+        <div class="hidden lg:block col-span-1 relative">
+          <div class="absolute top-1/2 left-0 right-0 border-t border-dashed border-slate-400"></div>
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div class="red-dot-round"></div>
+          </div>
+        </div>
+
+        <!-- Right: Wireframe diagram -->
+        <div class="col-span-12 lg:col-span-6 relative">
+          <div class="zone p-[24px] zone-hover reveal">
+            <span class="zone-label">PRODUCT_DIAGRAM</span>
+            <svg viewBox="0 0 480 360" class="w-full" style="max-height: 408px;">
+              <!-- Main container box -->
+              <rect x="20" y="20" width="440" height="320" class="wireframe-line"/>
+
+              <!-- Header bar -->
+              <rect x="20" y="20" width="440" height="48" class="wireframe-line"/>
+              <line x1="40" y1="44" x2="120" y2="44" class="wireframe-line draw-line"/>
+              <circle cx="430" cy="44" r="4" class="wireframe-node"/>
+              <circle cx="410" cy="44" r="4" class="wireframe-node"/>
+
+              <!-- Sidebar -->
+              <rect x="20" y="68" width="120" height="272" class="wireframe-line"/>
+              <line x1="40" y1="92" x2="120" y2="92" class="wireframe-line draw-line"/>
+              <line x1="40" y1="116" x2="100" y2="116" class="wireframe-line draw-line"/>
+              <line x1="40" y1="140" x2="110" y2="140" class="wireframe-line draw-line"/>
+              <line x1="40" y1="164" x2="90" y2="164" class="wireframe-line draw-line"/>
+              <circle cx="32" cy="92" r="3" class="wireframe-red"/>
+
+              <!-- Main content area -->
+              <rect x="160" y="80" width="280" height="120" class="wireframe-line"/>
+              <text x="172" y="98" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">DEPLOY_GRAPH</text>
+
+              <!-- Flow nodes -->
+              <rect x="180" y="110" width="60" height="30" class="wireframe-line"/>
+              <text x="192" y="129" font-family="JetBrains Mono, monospace" font-size="8" fill="#94a3b8">build</text>
+              <rect x="270" y="110" width="60" height="30" class="wireframe-line"/>
+              <text x="282" y="129" font-family="JetBrains Mono, monospace" font-size="8" fill="#94a3b8">stage</text>
+              <rect x="360" y="110" width="60" height="30" class="wireframe-line"/>
+              <text x="370" y="129" font-family="JetBrains Mono, monospace" font-size="8" fill="#94a3b8">deploy</text>
+
+              <!-- Connector arrows between nodes -->
+              <line x1="240" y1="125" x2="270" y2="125" class="wireframe-dash draw-line"/>
+              <line x1="330" y1="125" x2="360" y2="125" class="wireframe-dash draw-line"/>
+
+              <!-- Red dot at deploy node -->
+              <circle cx="420" cy="125" r="4" class="wireframe-red"/>
+
+              <!-- Metrics panel -->
+              <rect x="160" y="220" width="130" height="96" class="wireframe-line"/>
+              <text x="172" y="238" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">METRICS</text>
+              <!-- Bar chart lines -->
+              <line x1="180" y1="296" x2="180" y2="260" class="wireframe-line draw-line"/>
+              <line x1="200" y1="296" x2="200" y2="250" class="wireframe-line draw-line"/>
+              <line x1="220" y1="296" x2="220" y2="270" class="wireframe-line draw-line"/>
+              <line x1="240" y1="296" x2="240" y2="255" class="wireframe-line draw-line"/>
+              <line x1="260" y1="296" x2="260" y2="248" class="wireframe-line draw-line"/>
+
+              <!-- Log panel -->
+              <rect x="310" y="220" width="130" height="96" class="wireframe-line"/>
+              <text x="322" y="238" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">LOG_STREAM</text>
+              <line x1="322" y1="252" x2="420" y2="252" class="wireframe-line draw-line"/>
+              <line x1="322" y1="264" x2="400" y2="264" class="wireframe-line draw-line"/>
+              <line x1="322" y1="276" x2="410" y2="276" class="wireframe-line draw-line"/>
+              <line x1="322" y1="288" x2="390" y2="288" class="wireframe-line draw-line"/>
+              <line x1="322" y1="300" x2="415" y2="300" class="wireframe-line draw-line"/>
+
+              <!-- Dashed connector between panels -->
+              <line x1="290" y1="268" x2="310" y2="268" class="wireframe-dash"/>
+            </svg>
+          </div>
+          <div class="annotation mt-2 text-right annotation-fade">w: 480px × h: 360px — scale: auto</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- SEC.02 — FEATURES -->
+  <!-- ============================================ -->
+  <section id="features" style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+      <!-- Section divider -->
+      <div class="section-divider mb-[48px]">
+        <span class="section-divider-label">SEC.02 — FEATURES</span>
+      </div>
+
+      <div class="mb-[48px] reveal">
+        <h2 class="text-[32px] font-semibold text-slate-800 mb-[12px]">Engineered for precision</h2>
+        <p class="text-[16px] text-slate-500 max-w-[600px]">Every component is designed to work with zero ambiguity. No magic, no guesswork — just systems that behave exactly as documented.</p>
+      </div>
+
+      <!-- Feature grid: 3 columns -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px] relative">
+
+        <!-- F.01 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.01</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="8" width="32" height="32" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+              <line x1="8" y1="24" x2="40" y2="24" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="24" y1="8" x2="24" y2="40" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="24" cy="24" r="3" fill="#dc2626"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Auto-Discovery</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Gridline scans your repository structure, maps service dependencies, and generates a complete deployment graph in seconds.</p>
+          <div class="annotation mt-[24px] annotation-fade">latency: &lt;200ms</div>
+        </div>
+
+        <!-- F.02 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.02</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <polyline points="8,36 16,20 24,28 32,12 40,24" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <circle cx="32" cy="12" r="3" fill="#dc2626"/>
+              <line x1="8" y1="40" x2="40" y2="40" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="8" y1="8" x2="8" y2="40" stroke="#94a3b8" stroke-width="1"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Predictive Scaling</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Analyze traffic patterns and pre-provision resources before demand spikes hit. No more 3 AM pages about capacity limits.</p>
+          <div class="annotation mt-[24px] annotation-fade">accuracy: 98.7%</div>
+        </div>
+
+        <!-- F.03 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.03</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="14" width="14" height="20" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <rect x="26" y="14" width="14" height="20" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <line x1="22" y1="24" x2="26" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+              <circle cx="15" cy="24" r="3" fill="none" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="33" cy="24" r="3" fill="#dc2626"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Environment Sync</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Keep staging, QA, and production in lockstep. Drift detection alerts you the moment configurations diverge.</p>
+          <div class="annotation mt-[24px] annotation-fade">sync-interval: 30s</div>
+        </div>
+
+        <!-- F.04 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.04</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="12" y="8" width="24" height="8" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <rect x="12" y="20" width="24" height="8" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <rect x="12" y="32" width="24" height="8" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <line x1="24" y1="16" x2="24" y2="20" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+              <line x1="24" y1="28" x2="24" y2="32" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+              <circle cx="36" cy="24" r="3" fill="#dc2626"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Pipeline Builder</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Define multi-stage pipelines as code. Sequential gates, parallel branches, and conditional rollbacks — all version-controlled.</p>
+          <div class="annotation mt-[24px] annotation-fade">stages: unlimited</div>
+        </div>
+
+        <!-- F.05 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.05</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="8" width="32" height="32" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <line x1="8" y1="18" x2="40" y2="18" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="12" y1="24" x2="28" y2="24" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="12" y1="30" x2="24" y2="30" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="12" y1="36" x2="20" y2="36" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="36" cy="36" r="3" fill="#dc2626"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Audit Ledger</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Every deployment, config change, and access event recorded immutably. Query your infrastructure history like a database.</p>
+          <div class="annotation mt-[24px] annotation-fade">retention: 365d</div>
+        </div>
+
+        <!-- F.06 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">F.06</span>
+          <div class="mb-[24px]">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <polygon points="24,8 40,36 8,36" stroke="#94a3b8" stroke-width="1" fill="none"/>
+              <line x1="24" y1="20" x2="24" y2="28" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="24" cy="32" r="2" fill="#dc2626"/>
+            </svg>
+          </div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Incident Replay</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Reconstruct any outage second-by-second. Correlate logs, metrics, and deployment events on a single timeline.</p>
+          <div class="annotation mt-[24px] annotation-fade">resolution: 1ms</div>
+        </div>
+
+        <!-- Connector lines between features (visible on desktop) -->
+        <svg class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" style="z-index: -1;">
+          <line x1="33.3%" y1="50%" x2="33.3%" y2="50%" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6 4"/>
+        </svg>
+      </div>
+
+      <div class="annotation mt-[24px] annotation-fade">grid: 3col × 2row — gap: 24px</div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- SEC.03 — HOW IT WORKS -->
+  <!-- ============================================ -->
+  <section style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+      <!-- Section divider -->
+      <div class="section-divider mb-[48px]">
+        <span class="section-divider-label">SEC.03 — PROCESS</span>
+      </div>
+
+      <div class="mb-[48px] reveal">
+        <h2 class="text-[32px] font-semibold text-slate-800 mb-[12px]">Three steps to production</h2>
+        <p class="text-[16px] text-slate-500 max-w-[600px]">From commit to live in under 90 seconds. No YAML marathon. No ops ticket queue.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px] relative">
+        <!-- Step 1 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">STEP.01</span>
+          <div class="annotation mb-[12px]">connect</div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Point to your repo</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Link your Git repository. Gridline analyzes your codebase, detects frameworks, and maps every service boundary automatically.</p>
+          <div class="flex items-center gap-2 mt-[24px]">
+            <div class="red-dot-round"></div>
+            <span class="annotation">auto-detected</span>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="hidden md:flex items-center justify-center absolute left-[33.3%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10" style="width: 24px;">
+          <div class="w-full border-t border-dashed border-slate-400"></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">STEP.02</span>
+          <div class="annotation mb-[12px]">configure</div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Review the graph</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">Gridline generates a deployment graph. Verify service relationships, set environment variables, and approve resource allocations.</p>
+          <div class="flex items-center gap-2 mt-[24px]">
+            <div class="red-dot-round"></div>
+            <span class="annotation">human-in-loop</span>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="hidden md:flex items-center justify-center absolute left-[66.6%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10" style="width: 24px;">
+          <div class="w-full border-t border-dashed border-slate-400"></div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">STEP.03</span>
+          <div class="annotation mb-[12px]">deploy</div>
+          <h3 class="text-[18px] font-semibold text-slate-800 mb-[12px]">Ship to production</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed">One command. Gridline orchestrates builds, runs health checks, shifts traffic progressively, and monitors for regressions.</p>
+          <div class="flex items-center gap-2 mt-[24px]">
+            <div class="red-dot-round"></div>
+            <span class="annotation">zero-downtime</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- SEC.04 — SOCIAL_PROOF -->
+  <!-- ============================================ -->
+  <section style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+      <!-- Section divider -->
+      <div class="section-divider mb-[48px]">
+        <span class="section-divider-label">SEC.04 — SOCIAL_PROOF</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-[24px]">
+        <!-- Testimonial 1 -->
+        <div class="zone p-[24px] zone-hover reveal relative">
+          <span class="zone-label">TESTIMONIAL.01</span>
+          <!-- Dimension line left edge -->
+          <div class="absolute left-0 top-[24px] bottom-[24px] w-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] top-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] bottom-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+          <div class="annotation absolute left-[-48px] top-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap annotation-fade">168px</div>
+
+          <p class="text-[18px] italic text-slate-700 leading-relaxed mb-[24px]">"We replaced three internal tools and two full-time DevOps engineers with Gridline. Deploys went from 45 minutes to 87 seconds."</p>
+          <div class="font-mono text-[13px] text-slate-500" style="letter-spacing: 0.05em;">
+            — Sarah Chen, VP Engineering @ Lattice Systems
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="zone p-[24px] zone-hover reveal relative">
+          <span class="zone-label">TESTIMONIAL.02</span>
+          <div class="absolute left-0 top-[24px] bottom-[24px] w-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] top-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] bottom-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+
+          <p class="text-[18px] italic text-slate-700 leading-relaxed mb-[24px]">"The drift detection alone saved us from three potential production incidents in the first month. It's like having a second pair of eyes on every config change."</p>
+          <div class="font-mono text-[13px] text-slate-500" style="letter-spacing: 0.05em;">
+            — Marcus Webb, SRE Lead @ Conduit Financial
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="zone p-[24px] zone-hover reveal relative">
+          <span class="zone-label">TESTIMONIAL.03</span>
+          <div class="absolute left-0 top-[24px] bottom-[24px] w-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] top-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+          <div class="absolute left-[-8px] bottom-[24px] w-[16px] h-px bg-slate-400 opacity-40"></div>
+
+          <p class="text-[18px] italic text-slate-700 leading-relaxed mb-[24px]">"We onboarded 12 microservices in a single afternoon. The auto-discovery is genuinely magical — it mapped dependencies we'd forgotten existed."</p>
+          <div class="font-mono text-[13px] text-slate-500" style="letter-spacing: 0.05em;">
+            — Priya Narayanan, CTO @ Oxbow Analytics
+          </div>
+        </div>
+
+        <!-- Stats box -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">METRICS_SUMMARY</span>
+          <div class="grid grid-cols-2 gap-[24px]">
+            <div>
+              <div class="text-[32px] font-semibold text-slate-800">99.97%</div>
+              <div class="annotation mt-1">uptime SLA</div>
+            </div>
+            <div>
+              <div class="text-[32px] font-semibold text-slate-800">87s</div>
+              <div class="annotation mt-1">avg deploy time</div>
+            </div>
+            <div>
+              <div class="text-[32px] font-semibold text-slate-800">2,400+</div>
+              <div class="annotation mt-1">teams deployed</div>
+            </div>
+            <div>
+              <div class="text-[32px] font-semibold text-slate-800">14M</div>
+              <div class="annotation mt-1">deploys / month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- SEC.05 — PRICING -->
+  <!-- ============================================ -->
+  <section id="pricing" style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+      <!-- Section divider -->
+      <div class="section-divider mb-[48px]">
+        <span class="section-divider-label">SEC.05 — PRICING</span>
+      </div>
+
+      <div class="mb-[48px] reveal">
+        <h2 class="text-[32px] font-semibold text-slate-800 mb-[12px]">Transparent pricing</h2>
+        <p class="text-[16px] text-slate-500 max-w-[600px]">No per-seat surprises. No hidden bandwidth charges. Pick a tier, deploy immediately.</p>
+      </div>
+
+      <!-- Pricing grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px] relative">
+
+        <!-- TIER.01 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">TIER.01</span>
+          <div class="annotation mb-[12px]">starter</div>
+          <div class="text-[32px] font-semibold text-slate-800 mb-[4px]">$0</div>
+          <div class="text-[14px] text-slate-500 mb-[24px]">per month, forever</div>
+          <div class="border-t border-dashed border-slate-400 my-[24px]"></div>
+          <ul class="space-y-[12px] text-[14px] text-slate-600">
+            <li class="dash-bullet">Up to 3 services</li>
+            <li class="dash-bullet">Community support</li>
+            <li class="dash-bullet">Auto-discovery</li>
+            <li class="dash-bullet">Basic deployment graph</li>
+            <li class="dash-bullet">5 deploys per day</li>
+          </ul>
+          <div class="mt-[24px]">
+            <a href="#" class="block text-center border border-dashed border-slate-400 px-[24px] py-[12px] text-[14px] font-mono text-slate-500 hover:border-solid hover:border-slate-800 hover:text-slate-800 transition-all duration-200" style="letter-spacing: 0.05em;">
+              Get started
+            </a>
+          </div>
+        </div>
+
+        <!-- TIER.02 — Recommended -->
+        <div class="zone p-[24px] reveal" style="border: 2px solid #dc2626;">
+          <span class="zone-label" style="color: #dc2626;">TIER.02 — RECOMMENDED</span>
+          <div class="annotation mb-[12px]" style="color: #dc2626;">team</div>
+          <div class="text-[32px] font-semibold text-slate-800 mb-[4px]">$79</div>
+          <div class="text-[14px] text-slate-500 mb-[24px]">per month, billed annually</div>
+          <div class="border-t border-dashed border-slate-400 my-[24px]"></div>
+          <ul class="space-y-[12px] text-[14px] text-slate-600">
+            <li class="dash-bullet">Unlimited services</li>
+            <li class="dash-bullet">Priority support (4hr SLA)</li>
+            <li class="dash-bullet">Predictive scaling</li>
+            <li class="dash-bullet">Drift detection</li>
+            <li class="dash-bullet">Environment sync</li>
+            <li class="dash-bullet">Audit ledger (90 days)</li>
+            <li class="dash-bullet">Unlimited deploys</li>
+          </ul>
+          <div class="mt-[24px]">
+            <a href="#" class="block text-center border-2 border-red-600 px-[24px] py-[12px] text-[14px] font-mono text-red-600 hover:bg-red-600 hover:text-white transition-all duration-200" style="letter-spacing: 0.05em;">
+              Start free trial
+            </a>
+          </div>
+        </div>
+
+        <!-- TIER.03 -->
+        <div class="zone p-[24px] zone-hover reveal">
+          <span class="zone-label">TIER.03</span>
+          <div class="annotation mb-[12px]">enterprise</div>
+          <div class="text-[32px] font-semibold text-slate-800 mb-[4px]">Custom</div>
+          <div class="text-[14px] text-slate-500 mb-[24px]">tailored to your org</div>
+          <div class="border-t border-dashed border-slate-400 my-[24px]"></div>
+          <ul class="space-y-[12px] text-[14px] text-slate-600">
+            <li class="dash-bullet">Everything in Team</li>
+            <li class="dash-bullet">Dedicated support engineer</li>
+            <li class="dash-bullet">Incident replay</li>
+            <li class="dash-bullet">SSO / SAML</li>
+            <li class="dash-bullet">Custom SLA (up to 99.99%)</li>
+            <li class="dash-bullet">Audit ledger (365 days)</li>
+            <li class="dash-bullet">On-prem deployment option</li>
+          </ul>
+          <div class="mt-[24px]">
+            <a href="#" class="block text-center border border-dashed border-slate-400 px-[24px] py-[12px] text-[14px] font-mono text-slate-500 hover:border-solid hover:border-slate-800 hover:text-slate-800 transition-all duration-200" style="letter-spacing: 0.05em;">
+              Contact sales
+            </a>
+          </div>
+        </div>
+
+        <!-- Connector lines to central comparison node -->
+        <div class="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[calc(50%+60px)]">
+          <svg width="100%" height="24" class="overflow-visible" style="position: absolute; top: -36px; left: -300px; width: 600px;">
+            <line x1="100" y1="12" x2="200" y2="12" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6 4"/>
+            <line x1="400" y1="12" x2="300" y2="12" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6 4"/>
+            <circle cx="300" cy="12" r="4" fill="#dc2626"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="annotation mt-[24px] annotation-fade">all prices USD — annual billing shown</div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================ -->
+  <footer style="padding: 48px 0;">
+    <div class="w-full max-w-[1200px] mx-auto px-[48px]">
+      <!-- Section divider -->
+      <div class="section-divider mb-[48px]">
+        <span class="section-divider-label">FOOTER</span>
+      </div>
+
+      <div class="zone p-[24px]">
+        <span class="zone-label">SITE_MAP</span>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-[24px] mb-[48px]">
+          <!-- Column 1 -->
+          <div>
+            <div class="annotation mb-[12px]">product</div>
+            <ul class="space-y-[8px]">
+              <li><a href="#features" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Features</a></li>
+              <li><a href="#pricing" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Pricing</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Changelog</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Roadmap</a></li>
+            </ul>
+          </div>
+          <!-- Column 2 -->
+          <div>
+            <div class="annotation mb-[12px]">resources</div>
+            <ul class="space-y-[8px]">
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Documentation</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">API Reference</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Status Page</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Integrations</a></li>
+            </ul>
+          </div>
+          <!-- Column 3 -->
+          <div>
+            <div class="annotation mb-[12px]">company</div>
+            <ul class="space-y-[8px]">
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">About</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Blog</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Careers</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Contact</a></li>
+            </ul>
+          </div>
+          <!-- Column 4 -->
+          <div>
+            <div class="annotation mb-[12px]">legal</div>
+            <ul class="space-y-[8px]">
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Privacy Policy</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Terms of Service</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">Security</a></li>
+              <li><a href="#" class="text-[14px] text-slate-600 hover:text-slate-800 transition-colors duration-200">DPA</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-dashed border-slate-400 pt-[24px] flex flex-col md:flex-row justify-between items-start md:items-center gap-[12px]">
+          <div class="font-mono text-[11px] text-slate-500" style="letter-spacing: 0.05em;">
+            &copy; 2026 Gridline, Inc. All rights reserved.
+          </div>
+          <div class="font-mono text-[11px] text-slate-500" style="letter-spacing: 0.05em;">
+            build: v2.4.1-stable — compiled: 2026.02.18
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll reveal animation script (vanilla JS, no frameworks) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Intersection Observer for reveal animations
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -48px 0px'
+      });
+
+      // Observe all reveal elements
+      document.querySelectorAll('.reveal, .annotation-fade, .draw-line').forEach(function(el) {
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>

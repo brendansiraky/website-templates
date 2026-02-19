@@ -1,0 +1,69 @@
+{
+  "id": "neon-bazaar",
+  "name": "Neon Bazaar",
+  "one_liner": "A maximalist night-market of clashing grids and electric color where more is more and subtlety is banned.",
+  "meta": {
+    "style_tags": [
+      "Colourful",
+      "Pattern",
+      "Unusual Layout",
+      "Use of Animation",
+      "Illustrative"
+    ],
+    "mood": [
+      "Overwhelming",
+      "Eclectic",
+      "Fearless"
+    ],
+    "energy": "high",
+    "density": "dense",
+    "formality": "casual",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "Music festivals",
+      "Pop-up brands",
+      "Youth culture products"
+    ],
+    "avoid_for": [
+      "Enterprise software",
+      "Medical products"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A chaotic, sensory-overload collage inspired by 1980s rave flyers and night-market signage. Every section uses a different background pattern (dots, stripes, checks), 6+ clashing saturated colors compete for attention, and no two grid tiles share the same dimensions. The vibe is festival poster meets flea market booth wall.",
+    "css_techniques": [
+      "CSS Grid with grid-template creating irregular tile sizes (1x1 to 3x2 spans)",
+      "mix-blend-mode: screen for color layering on overlapping elements",
+      "animation with staggered animation-delay for wave entrance effects",
+      "rotate() and skew() transforms on containers (2-5deg rotation per tile)",
+      "repeating-linear-gradient and radial-gradient for dot/stripe/check background patterns at 20px tile size"
+    ],
+    "animation_approach": "Every tile staggers in on scroll with 50-100ms animation-delay offsets creating a wave effect. Hover triggers 2-3deg additional rotation via transform: rotate() with cubic-bezier(0.25, 0.46, 0.45, 0.94) easing over 300ms. Pulsing elements use @keyframes scale between 1.0 and 1.03 on a 2s loop. Entrance animations are dramatic: translateY(40px) + opacity 0 to final position over 600ms.",
+    "grid_philosophy": "Irregular masonry-style CSS Grid using grid-template-areas with named regions of intentionally different sizes. No two adjacent tiles share dimensions. Grid cells range from 1x1 to 3x2. 8px gaps keep tiles nearly touching. The chaos is structured: a 6-column grid underlies the apparent randomness, but span values vary wildly (span 1, span 2, span 3).",
+    "hero": {
+      "spatial_layout": "Full viewport height collage. A rotated text block (-3deg) sits upper-left at 5vw/10vh. A tilted image (4deg) overlaps from the right at 55vw. Geometric shapes (circles, triangles) in neon fills scatter across z-index layers. Headline split across two lines at different sizes (line 1: 80px, line 2: 48px) in different colors. CTA button at bottom-center, 64px tall, impossible to miss.",
+      "typography": "Mixed-weight display sans (e.g., Space Grotesk or Archivo Black) with line 1 at 80px bold and line 2 at 48px medium in a contrasting color. Individual words may use different colors from the 6-color palette. Letter-spacing: -0.02em on headlines. Body text: 16px in white or black depending on tile background.",
+      "image_treatment": "Heavily stylized: duotone color wash using CSS filter (saturate(200%) contrast(120%)), or illustrated collage elements. Images rotated 2-5deg in frames with 4px solid neon borders. Never clean, never white-background product shots."
+    },
+    "section_pattern": {
+      "rhythm": "Rapid-fire: some sections are 40vh (a single row of tiles), others 120vh (dense masonry grids). No two consecutive sections share the same height. Sections flow directly into each other with no clear boundaries; tiles from one zone bleed into the next.",
+      "feature_display": "Irregular masonry grid where each feature tile is a different size, color, and background pattern. One tile might be 3 columns wide with a single 80px word. Another is 1x1 with an icon and 14px label. Features are discovered by scanning the visual chaos, not reading a list.",
+      "testimonials": "Testimonial tiles scattered among feature tiles, styled as colored sticky-note cards (rotated 1-3deg, bold background, 20px quote text). Attribution in 12px uppercase monospace at the bottom of the tile.",
+      "pricing": "Pricing presented as three adjacent tiles in the masonry grid, each a different size and color. The recommended plan is the largest tile (span 2 columns). Price text at 48px bold. Features listed in a compressed 13px list. No conventional table layout."
+    },
+    "visual_texture": "Every section has a different repeating background pattern: section 1 uses repeating-radial-gradient dots (3px dots at 20px intervals), section 2 uses repeating-linear-gradient diagonal stripes (2px at 10px intervals), section 3 uses a checkerboard via conic-gradient. Patterns are rendered in a contrasting color at 15% opacity. Tile borders: 3px solid in tile-contrasting neon color. No shadows; depth comes from color contrast and overlap.",
+    "spacing_philosophy": "8px grid gaps (the tightest of all 20 designs). 16px internal tile padding. 48px between major grid zones. Tiles nearly touch, creating visual density. No breathing room between elements. Content is packed tight because the density IS the aesthetic.",
+    "color_approach": "6+ simultaneously active saturated colors with zero restraint. Hot pink, orange, yellow, purple, blue, and green all appear in the same viewport. Each tile picks from the palette for background/border/text. Clashing combinations are intentional (pink tile next to orange tile next to purple tile). Black and white used only for text. No pastels, no muted tones, no desaturation.",
+    "footer": "A dense, colorful mega-footer styled as another masonry grid zone. Navigation links spread across 4-5 small tiles, each a different background color. Logo in a larger tile. Social icons in individual tiny neon tiles. The footer is indistinguishable from the rest of the page except for content.",
+    "navigation": "No traditional nav bar. Navigation is a row of mismatched tiles pinned to the top of the viewport with position: fixed, z-index 999. Each nav link lives in its own rectangular tile (varying widths: 80px-160px) with a different saturated background color and 3px border in a clashing neon. Tiles are rotated 1-2deg each and have 4px gaps between them. Logo tile is the largest (span 2 equivalent), rotated -2deg, hot pink background. Link text: 13px uppercase Space Grotesk bold, white or black depending on tile background contrast. Hover: tile rotates an additional 2deg and background shifts to the next palette color over 200ms. Mobile: tiles collapse into a full-screen takeover grid -- a 2x3 masonry of oversized colored tiles filling 100vh, each tile a nav link, background patterns (dots/stripes) active on each tile. The nav IS the design -- it is not separate from the chaotic grid language.",
+    "responsive_behavior": "Breakpoints: 1200px (desktop), 768px (tablet), 480px (mobile). The 6-column irregular grid reduces to 4 columns at tablet and 2 columns at mobile, but tile size variance remains -- spans adjust proportionally so 3-wide tiles become 2-wide at tablet. Grid gaps stay at 8px at all breakpoints to preserve density. Hero text drops from 80px/48px to 56px/36px at tablet and 40px/28px at mobile. Background patterns (dots, stripes, checks) remain at all sizes but tile size reduces from 20px to 14px at mobile. Section heights compress proportionally but never below 50vh. Typography scaling is aggressive: 80px headings to 40px mobile keeps the loud energy. At mobile, the horizontal chaos becomes a vertical cascade -- tiles stack but maintain irregular sizing (some full-width, some half-width) so the layout never becomes a boring single-column list. Tile rotation reduces from 2-5deg to 1-3deg at mobile to prevent overflow issues. What NEVER changes: color clashing, pattern variety, and tile size irregularity.",
+    "micro_copy_tone": "Loud, confrontational, and dripping with attitude -- like neon signs shouting over each other at a night market. CTA buttons: 'GRAB IT', 'GO GO GO', 'YEAH.', 'BUY NOW THX'. Navigation links: 'STUFF', 'PRICES', 'WHO??', 'HIT US UP'. Section eyebrows: 'CHECK THIS', 'MORE THINGS', 'THE GOOD STUFF'. Empty states: 'nothing here yet' in 48px bold across a full tile. Loading: 'HOLD ON...' in flashing colors. Pricing CTA: 'TAKE MY MONEY' or 'THIS ONE' for the recommended plan. All caps is the default. Punctuation is aggressive or absent. The copy tone is terse, punchy, and maximalist -- every word feels like it was hand-painted on a market stall sign. No polite corporate language, no complete sentences, no 'please'. Words are short, verbs are imperative.",
+    "section_transitions": "No transitions. Sections do not separate -- tiles from one zone bleed directly into the next with zero visual boundaries. The masonry grid is continuous; what distinguishes 'sections' is only the shift in background pattern (dots -> stripes -> checks) which changes behind the grid at the approximate boundary. The pattern shift happens mid-tile-row, not at clean section edges, reinforcing the market-stall chaos. Tiles from adjacent zones may overlap by 4-8px using negative margins. If a clear boundary is ever needed, it is a single 3px solid line in a clashing neon color, rotated 1deg, that cuts diagonally across the grid via transform: rotate(1deg) with full viewport width. No gradients, no fades, no SVG shapes, no whitespace gaps. The page is one continuous, unbroken bazaar.",
+    "interactive_states": "Tiles: hover triggers transform: rotate() adding 2-3deg additional rotation over 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94), plus border-color shifts to the next palette color. No shadow changes (shadows don't exist in this system). Buttons: hover swaps background and text color (e.g., hot pink bg/white text becomes white bg/hot pink text) over 150ms with no easing (steps(1) for an instant color pop). Focus: 3px dashed outline in a clashing neon color with 2px outline-offset. Active/pressed: scale(0.95) instant, no transition duration. Disabled: repeating-linear-gradient diagonal stripe overlay at 30% opacity over the element, desaturated via filter: saturate(0.3). Links inside tiles: color shifts to the tile's border color on hover, no underline (underlines are too orderly). Pulsing elements (scale 1.0-1.03 on 2s loop) pause their pulse on hover and snap to scale(1.05). Cursor: crosshair on tiles, pointer on buttons. Background patterns are NOT interactive and must not change on hover.",
+    "anti_patterns": [
+      "Must NOT use more than 2 consecutive elements of the same size",
+      "Must NOT use any muted, pastel, or desaturated colors",
+      "Must NOT have visual consistency between adjacent sections -- each zone must feel distinct"
+    ]
+  }
+}

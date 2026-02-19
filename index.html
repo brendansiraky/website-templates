@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Page Gallery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    .card-hover { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+    .tag { transition: background-color 0.15s ease; }
+    .iter-link { transition: background-color 0.15s ease, color 0.15s ease; }
+    .iter-link:hover { background-color: rgba(59,130,246,0.15); color: #60a5fa; }
+  </style>
+</head>
+<body class="bg-neutral-950 text-white min-h-screen antialiased">
+  <header class="border-b border-neutral-800 px-6 sm:px-8 py-6">
+    <div class="max-w-7xl mx-auto flex items-baseline justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Landing Page Gallery</h1>
+        <p class="text-neutral-400 mt-1">20 design systems &middot; 3 iterations</p>
+      </div>
+      <div class="text-sm text-neutral-500 hidden sm:block">
+        <span id="count">20</span> templates
+      </div>
+    </div>
+  </header>
+
+  <div class="border-b border-neutral-800 px-6 sm:px-8 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap gap-2">
+        <span class="text-[10px] uppercase tracking-wider text-neutral-600 self-center mr-1">Iteration</span>
+        <button onclick="setIteration('all')" class="iter-filter active text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors" data-iter="all">All</button>
+        <button onclick="setIteration(1)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="1">v1</button>
+        <button onclick="setIteration(2)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="2">v2</button>
+        <button onclick="setIteration(3)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="3">v3</button>
+      </div>
+      <div class="w-px h-5 bg-neutral-800 hidden sm:block"></div>
+      <div class="flex flex-wrap gap-2">
+        <span class="text-[10px] uppercase tracking-wider text-neutral-600 self-center mr-1">Energy</span>
+        <button onclick="setEnergy('all')" class="energy-filter active text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors" data-energy="all">All</button>
+        <button onclick="setEnergy('high')" class="energy-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-energy="high">High</button>
+        <button onclick="setEnergy('medium')" class="energy-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-energy="medium">Medium</button>
+        <button onclick="setEnergy('low')" class="energy-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-energy="low">Low</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-6 sm:px-8 py-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="gallery"></div>
+  </main>
+
+  <footer class="border-t border-neutral-800 px-6 sm:px-8 py-6">
+    <div class="max-w-7xl mx-auto text-center text-sm text-neutral-600">
+      Built with Tailwind CSS &middot; 20 unique design systems &middot; 3 iterations
+    </div>
+  </footer>
+
+  <script>
+    const designs = [
+      { id: "command-center", name: "Command Center", desc: "A dense, data-rich cockpit that treats your product like mission-critical infrastructure.", tags: ["Corporate", "Grid Layout", "Minimal", "Monochrome"], mood: ["Efficient", "Authoritative", "Precise"], energy: "medium", bestFor: ["Analytics platforms", "DevOps monitoring", "Financial SaaS"] },
+      { id: "dev-terminal", name: "Dev Terminal", desc: "A dark-mode command line aesthetic that speaks to developers in their native visual language.", tags: ["Black & White", "Minimal", "Monochrome", "Typographic"], mood: ["Technical", "Focused", "Credible"], energy: "low", bestFor: ["CLI tools", "APIs", "Developer SDKs"] },
+      { id: "ivory-editorial", name: "Ivory Editorial", desc: "A gallery-like expanse of negative space where every element is placed with the precision of a museum curator.", tags: ["Luxury", "Minimal", "Editorial", "Black & White"], mood: ["Refined", "Quiet", "Intentional"], energy: "low", bestFor: ["Luxury fashion", "Architecture firms", "Premium spirits"] },
+      { id: "raw-concrete", name: "Raw Concrete", desc: "Deliberately uncomfortable design that strips away polish to reveal the raw skeleton of the web.", tags: ["Black & White", "Typographic", "Unusual Layout", "Retro"], mood: ["Confrontational", "Honest", "Uncompromising"], energy: "medium", bestFor: ["Indie brands", "Cultural projects", "Design tools"] },
+      { id: "glass-aurora", name: "Glass Aurora", desc: "Frosted glass panels float over slowly shifting aurora gradients like an interface designed for the northern sky.", tags: ["Colourful", "Minimal", "Animation", "Monochrome"], mood: ["Ethereal", "Premium", "Atmospheric"], energy: "medium", bestFor: ["AI/ML products", "Fintech", "Premium SaaS"] },
+      { id: "control-room", name: "Control Room", desc: "A product-forward dashboard preview that lets visitors experience the UI before they ever sign up.", tags: ["Grid Layout", "Corporate", "Monochrome", "Minimal"], mood: ["Technical", "Credible", "Transparent"], energy: "medium", bestFor: ["SaaS products", "Analytics tools", "Project management"] },
+      { id: "broken-canvas", name: "Broken Canvas", desc: "An art-directed explosion where typography breaks free from the grid and images overlap in deliberate collision.", tags: ["Big Type", "Unusual Layout", "Animation", "Typographic"], mood: ["Audacious", "Artistic", "Provocative"], energy: "high", bestFor: ["Design agencies", "Creative studios", "Fashion brands"] },
+      { id: "morning-dew", name: "Morning Dew", desc: "A breathable sanctuary of organic curves and muted pastels that lowers your cortisol just by scrolling.", tags: ["Colourful", "Minimal", "Pattern", "Greyscale"], mood: ["Calming", "Nurturing", "Organic"], energy: "low", bestFor: ["Wellness apps", "Meditation tools", "Organic skincare"] },
+      { id: "monolith", name: "Monolith", desc: "One massive typographic statement that dominates the viewport and dares visitors not to remember it.", tags: ["Big Type", "Minimal", "Typographic", "Black & White"], mood: ["Monumental", "Bold", "Reductive"], energy: "medium", bestFor: ["Brand launches", "Artist portfolios", "Premium product drops"] },
+      { id: "paper-fold", name: "Paper Fold", desc: "A tactile origami-inspired layout where sections fold and layer like sheets of fine stationery.", tags: ["Minimal", "Pattern", "Grid Layout", "Japanese"], mood: ["Tactile", "Crafted", "Contemplative"], energy: "low", bestFor: ["Stationery brands", "Architecture firms", "Artisan products"] },
+      { id: "longform-cinema", name: "Longform Cinema", desc: "A cinematic scroll experience that unfolds your product story frame by frame like a documentary.", tags: ["Editorial", "Animation", "Big Type", "Horizontal Layout"], mood: ["Immersive", "Cinematic", "Compelling"], energy: "medium", bestFor: ["Product launches", "Brand stories", "Annual reports"] },
+      { id: "story-river", name: "Story River", desc: "A sequential scroll narrative that carries visitors downstream through your product story like a visual current.", tags: ["Animation", "Editorial", "Unusual Layout", "Colourful"], mood: ["Flowing", "Guided", "Discovery-oriented"], energy: "medium", bestFor: ["Product onboarding", "How-it-works pages", "Annual reviews"] },
+      { id: "blueprint", name: "Blueprint", desc: "An engineering schematic aesthetic where dotted grid lines and technical annotations make your product feel precision-engineered.", tags: ["Grid Layout", "Monochrome", "Minimal", "Pattern"], mood: ["Precise", "Engineered", "Systematic"], energy: "low", bestFor: ["Infrastructure tools", "Design systems", "Engineering products"] },
+      { id: "trust-grid", name: "Trust Grid", desc: "A navy-and-white corporate fortress that communicates stability, compliance, and zero surprises.", tags: ["Corporate", "Grid Layout", "Minimal", "Monochrome"], mood: ["Dependable", "Professional", "Measured"], energy: "low", bestFor: ["Enterprise SaaS", "Compliance tools", "Government tech"] },
+      { id: "launchpad", name: "Launchpad", desc: "An unapologetically bold startup statement that bets everything on a single unforgettable first impression.", tags: ["Big Type", "Colourful", "Animation", "Typographic"], mood: ["Confident", "Distinctive", "Magnetic"], energy: "high", bestFor: ["VC-backed startups", "Product Hunt launches", "AI tools"] },
+      { id: "candy-bounce", name: "Candy Bounce", desc: "An irrepressibly cheerful explosion of color and motion that makes enterprise software feel like opening a birthday present.", tags: ["Colourful", "Illustrative", "Animation", "Unusual Layout"], mood: ["Joyful", "Energetic", "Approachable"], energy: "high", bestFor: ["Consumer mobile apps", "EdTech platforms", "Social products"] },
+      { id: "neon-bazaar", name: "Neon Bazaar", desc: "A maximalist night-market of clashing grids and electric color where more is more and subtlety is banned.", tags: ["Colourful", "Pattern", "Unusual Layout", "Illustrative"], mood: ["Overwhelming", "Eclectic", "Fearless"], energy: "high", bestFor: ["Music festivals", "Pop-up brands", "Youth culture"] },
+      { id: "pixel-warp", name: "Pixel Warp", desc: "A retro-future time machine that renders today's tech through the neon-soaked lens of Y2K digital culture.", tags: ["Colourful", "Retro", "Pattern", "Illustrative", "Animation"], mood: ["Nostalgic", "Electric", "Irreverent"], energy: "high", bestFor: ["Gaming products", "Music platforms", "Creative dev tools"] },
+      { id: "shelf-display", name: "Shelf Display", desc: "A conversion-obsessed product theater where every scroll reveals another reason to click Add to Cart.", tags: ["Grid Layout", "Minimal", "Monochrome", "Corporate"], mood: ["Shoppable", "Clean", "Aspirational"], energy: "medium", bestFor: ["D2C consumer products", "Physical goods", "Subscription boxes"] },
+      { id: "sun-terra", name: "Sun Terra", desc: "A warm Mediterranean-inspired palette of terracotta and olive that grounds digital products in earthy, human authenticity.", tags: ["Colourful", "Editorial", "Pattern", "Retro"], mood: ["Warm", "Authentic", "Grounded"], energy: "medium", bestFor: ["Artisan food brands", "Sustainable products", "Community platforms"] },
+    ];
+
+    let currentIteration = 'all';
+    let currentEnergy = 'all';
+
+    // Build flat list: one entry per design per iteration
+    const entries = [];
+    [1, 2, 3].forEach(iter => {
+      designs.forEach(d => {
+        entries.push({ ...d, iteration: iter });
+      });
+    });
+
+    function setIteration(val) {
+      currentIteration = val;
+      document.querySelectorAll('.iter-filter').forEach(btn => {
+        const match = btn.dataset.iter === String(val);
+        btn.classList.toggle('text-neutral-300', match);
+        btn.classList.toggle('border-neutral-500', match);
+        btn.classList.toggle('text-neutral-500', !match);
+      });
+      render();
+    }
+
+    function setEnergy(val) {
+      currentEnergy = val;
+      document.querySelectorAll('.energy-filter').forEach(btn => {
+        const match = btn.dataset.energy === String(val);
+        btn.classList.toggle('text-neutral-300', match);
+        btn.classList.toggle('border-neutral-500', match);
+        btn.classList.toggle('text-neutral-500', !match);
+      });
+      render();
+    }
+
+    const energyColors = {
+      high: { bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/20' },
+      medium: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20' },
+      low: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20' },
+    };
+
+    function render() {
+      const gallery = document.getElementById('gallery');
+      let filtered = entries;
+      if (currentIteration !== 'all') filtered = filtered.filter(e => e.iteration === currentIteration);
+      if (currentEnergy !== 'all') filtered = filtered.filter(e => e.energy === currentEnergy);
+      document.getElementById('count').textContent = filtered.length;
+
+      gallery.innerHTML = filtered.map(e => {
+        const ec = energyColors[e.energy];
+        return `
+          <a href="iteration-${e.iteration}/pages/${e.id}.html" class="card-hover group block bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden hover:border-neutral-600">
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <h2 class="text-base font-semibold text-white group-hover:text-blue-400 transition-colors">${e.name}</h2>
+                <div class="flex gap-1.5 shrink-0 ml-2">
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">v${e.iteration}</span>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${ec.bg} ${ec.text} ${ec.border} border">${e.energy}</span>
+                </div>
+              </div>
+              <p class="text-sm text-neutral-400 leading-relaxed mb-4">${e.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                ${e.tags.map(t => `<span class="tag text-[10px] font-medium px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-500 border border-neutral-700/50">${t}</span>`).join('')}
+              </div>
+              <div class="text-[11px] text-neutral-600 leading-relaxed">
+                ${e.mood.join(' \u00b7 ')}
+              </div>
+            </div>
+            <div class="border-t border-neutral-800 px-5 py-3 bg-neutral-900/50">
+              <div class="text-[11px] text-neutral-500">
+                Best for: ${e.bestFor.join(', ')}
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>

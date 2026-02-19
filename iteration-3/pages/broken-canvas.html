@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOIDHAUS — Creative Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            serif: ['"EB Garamond"', 'serif'],
+          },
+          colors: {
+            accent: '#ff2d6f',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'EB Garamond', serif;
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    :root {
+      --ease-dramatic: cubic-bezier(0.16, 1, 0.3, 1);
+      --accent: #ff2d6f;
+    }
+
+    /* Halftone dot overlay */
+    .halftone { position: relative; }
+    .halftone::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-radial-gradient(circle, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 4px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .blend-difference { mix-blend-mode: difference; }
+
+    .display-text {
+      font-family: 'Anton', sans-serif;
+      text-transform: uppercase;
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+    }
+
+    /* Nav link hover tilt */
+    .nav-tilt {
+      transition: transform 300ms var(--ease-dramatic);
+      display: inline-block;
+    }
+    .nav-tilt:hover { transform: rotate(-3deg); }
+
+    /* Skew links */
+    .skew-link {
+      display: inline-block;
+      transition: transform 300ms var(--ease-dramatic);
+      text-decoration: none;
+      color: inherit;
+    }
+    .skew-link:hover { transform: skewX(-4deg); }
+    .skew-link:active { transform: skewX(-8deg); transition: none; }
+    .skew-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    /* Body text link underline on hover */
+    .text-link {
+      text-decoration: none;
+      color: inherit;
+      transition: text-decoration-color 300ms var(--ease-dramatic);
+    }
+    .text-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--accent);
+    }
+
+    /* Image hover */
+    .img-hover {
+      transition: filter 400ms ease, transform 400ms ease;
+      filter: contrast(1.2) grayscale(0.3);
+    }
+    .img-hover:hover {
+      filter: contrast(1.2) grayscale(0);
+      transform: skew(2deg);
+    }
+
+    /* Disabled */
+    .disabled { opacity: 0.3; }
+
+    /* Character reveal animation */
+    .char-reveal .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.5s var(--ease-dramatic), transform 0.5s var(--ease-dramatic);
+    }
+    .char-reveal.revealed .char {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Word reveal */
+    .word-reveal .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity 0.6s var(--ease-dramatic), transform 0.6s var(--ease-dramatic);
+    }
+    .word-reveal.revealed .word {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Parallax layers */
+    .parallax-layer {
+      will-change: transform;
+    }
+
+    /* Rotated side text */
+    .side-text {
+      position: absolute;
+      right: 5vw;
+      top: 50%;
+      transform: rotate(90deg) translateX(-50%);
+      transform-origin: right center;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      color: #fff;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Clip path sections */
+    .clip-diagonal-down { clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); }
+    .clip-diagonal-up { clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%); }
+    .clip-wedge { clip-path: polygon(0 0, 100% 8%, 100% 100%, 0 92%); }
+
+    /* Mobile overlay menu */
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 8vw;
+    }
+    .mobile-overlay.active { display: flex; }
+    .mobile-overlay a {
+      font-family: 'Anton', sans-serif;
+      font-size: 64px;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+      line-height: 1.1;
+      display: block;
+      margin-bottom: 24px;
+    }
+    .mobile-overlay .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 5vw;
+      font-family: 'Anton', sans-serif;
+      font-size: 32px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (min-width: 1025px) {
+      .mob-only { display: none !important; }
+    }
+    @media (max-width: 1024px) {
+      .desk-only { display: none !important; }
+      .hero-headline { font-size: 100px !important; }
+      .feature-overlap { margin-left: -40px !important; }
+    }
+    @media (max-width: 640px) {
+      .hero-headline { font-size: 56px !important; }
+      .section-quote { font-size: 36px !important; }
+      .feature-overlap { margin-left: 0 !important; }
+      .pricing-name { font-size: 48px !important; }
+      .side-text { display: none; }
+      .footer-brand { font-size: 64px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav style="position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 5vw;display:flex;justify-content:space-between;align-items:center;" class="blend-difference">
+    <a href="#" class="display-text" style="font-size:24px;text-decoration:none;color:#fff;">VOIDHAUS</a>
+    <div class="desk-only" style="display:flex;gap:32px;align-items:center;">
+      <a href="#work" class="nav-tilt" style="font-family:'EB Garamond',serif;font-style:italic;font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#fff;text-decoration:none;">Work</a>
+      <a href="#studio" class="nav-tilt" style="font-family:'EB Garamond',serif;font-style:italic;font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#fff;text-decoration:none;">Studio</a>
+      <a href="#manifesto" class="nav-tilt" style="font-family:'EB Garamond',serif;font-style:italic;font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#fff;text-decoration:none;">Manifesto</a>
+      <a href="#contact" class="nav-tilt" style="font-family:'EB Garamond',serif;font-style:italic;font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#fff;text-decoration:none;">Contact</a>
+    </div>
+    <button class="mob-only" onclick="document.getElementById('mobileMenu').classList.add('active')" style="background:none;border:none;color:#fff;font-family:'Anton',sans-serif;font-size:32px;cursor:pointer;mix-blend-mode:difference;">=</button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-overlay" id="mobileMenu">
+    <button class="close-btn" onclick="document.getElementById('mobileMenu').classList.remove('active')">X</button>
+    <a href="#work" onclick="document.getElementById('mobileMenu').classList.remove('active')">Work</a>
+    <a href="#studio" onclick="document.getElementById('mobileMenu').classList.remove('active')">Studio</a>
+    <a href="#manifesto" onclick="document.getElementById('mobileMenu').classList.remove('active')">Manifesto</a>
+    <a href="#contact" onclick="document.getElementById('mobileMenu').classList.remove('active')">Contact</a>
+  </div>
+
+  <!-- HERO: 100vh, massive text, image behind, blend difference -->
+  <section style="position:relative;height:100vh;display:flex;align-items:flex-start;padding-top:30vh;overflow:hidden;background:#000;" class="halftone">
+    <!-- Background image -->
+    <div class="parallax-layer" data-speed="0.3" style="position:absolute;top:-10%;left:15%;width:60%;height:120%;z-index:0;">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a1a 0%,#333 30%,#0a0a0a 60%,#222 100%);filter:contrast(1.2) grayscale(0.3);">
+        <!-- Abstract high-contrast texture -->
+        <svg viewBox="0 0 800 1000" style="width:100%;height:100%;opacity:0.6;" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="noise">
+              <feTurbulence baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+              <feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+            </filter>
+          </defs>
+          <rect width="800" height="1000" filter="url(#noise)" opacity="0.4"/>
+          <circle cx="400" cy="500" r="200" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.15"/>
+          <line x1="100" y1="200" x2="700" y2="800" stroke="#fff" stroke-width="0.3" opacity="0.1"/>
+          <line x1="600" y1="100" x2="200" y2="900" stroke="#fff" stroke-width="0.3" opacity="0.1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <div style="position:relative;z-index:2;padding:0 5vw;width:80vw;" class="blend-difference">
+      <h1 class="display-text hero-headline word-reveal" style="font-size:180px;color:#fff;" data-animate="words">
+        <span class="word">WE</span> <span class="word">BREAK</span> <span class="word" style="font-family:'EB Garamond',serif;font-style:italic;font-weight:400;font-size:0.7em;vertical-align:baseline;">beautiful</span> <span class="word">THINGS</span>
+      </h1>
+    </div>
+
+    <!-- Side text rotated 90deg -->
+    <div class="side-text">Creative studio est. 2019 — Berlin</div>
+  </section>
+
+  <!-- SECTION 2: SELECTED PROJECTS — editorial spread -->
+  <section id="work" style="position:relative;background:#fff;color:#000;padding:160px 0 80px;clip-path:polygon(0 0, 100% 0, 100% 92%, 0 100%);">
+    <div style="padding:0 5vw;">
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:80px;font-family:'EB Garamond',serif;font-style:italic;">Selected Projects</p>
+
+      <!-- Project 1: Full bleed image with text punched through -->
+      <div style="position:relative;height:70vh;overflow:hidden;margin-bottom:120px;" class="halftone">
+        <div class="parallax-layer img-hover" data-speed="0.5" style="position:absolute;inset:-10%;background:linear-gradient(45deg,#1a1a1a,#444,#111);"></div>
+        <svg viewBox="0 0 1200 600" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="grain2">
+              <feTurbulence baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+              <feBlend in="SourceGraphic" mode="multiply"/>
+            </filter>
+          </defs>
+          <rect width="1200" height="600" fill="#222" filter="url(#grain2)" opacity="0.3"/>
+        </svg>
+        <div class="blend-difference" style="position:absolute;bottom:40px;left:5vw;z-index:2;">
+          <h2 class="display-text word-reveal" style="font-size:96px;color:#fff;" data-animate="words">
+            <span class="word">FRAGMENT</span> <span class="word">SERIES</span>
+          </h2>
+          <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:#ccc;margin-top:16px;letter-spacing:0.05em;">Brand identity / Art direction / 2024</p>
+        </div>
+      </div>
+
+      <!-- Project 2: Asymmetric 70/30 with offset -->
+      <div style="display:grid;grid-template-columns:7fr 5fr;gap:0;margin-bottom:120px;position:relative;">
+        <div class="parallax-layer" data-speed="0.6" style="height:50vh;background:linear-gradient(180deg,#e5e5e0,#c0c0b8);filter:contrast(1.2) grayscale(0.3);overflow:hidden;">
+          <svg viewBox="0 0 700 500" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice">
+            <rect width="700" height="500" fill="#d4d0c8"/>
+            <circle cx="350" cy="250" r="120" fill="none" stroke="#000" stroke-width="0.5" opacity="0.2"/>
+            <rect x="200" y="100" width="300" height="300" fill="none" stroke="#000" stroke-width="0.3" opacity="0.15"/>
+          </svg>
+        </div>
+        <div style="padding:0 5vw;display:flex;flex-direction:column;justify-content:flex-end;margin-top:-80px;z-index:2;">
+          <h3 class="display-text word-reveal" style="font-size:56px;color:#000;" data-animate="words">
+            <span class="word">VOID</span> <span class="word">CATALOG</span>
+          </h3>
+          <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:#666;margin-top:12px;">Editorial design / Print / 2023</p>
+          <a href="#" class="skew-link" style="margin-top:24px;font-family:'EB Garamond',serif;font-style:italic;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#000;">See the work →</a>
+        </div>
+      </div>
+
+      <!-- Project 3: Horizontal scroll strip teaser -->
+      <div style="margin-bottom:80px;">
+        <h3 class="display-text word-reveal" style="font-size:56px;color:#000;margin-bottom:32px;" data-animate="words">
+          <span class="word">MONO</span> <span class="word" style="color:var(--accent);">CHROME</span>
+        </h3>
+        <div style="display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;-webkit-overflow-scrolling:touch;">
+          <div style="flex:0 0 30vw;min-width:280px;height:40vh;background:#1a1a1a;scroll-snap-align:start;filter:contrast(1.2) grayscale(0.3);" class="img-hover">
+            <svg viewBox="0 0 300 400" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#2a2a2a"/><circle cx="150" cy="200" r="60" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.2"/></svg>
+          </div>
+          <div style="flex:0 0 30vw;min-width:280px;height:40vh;background:#333;scroll-snap-align:start;filter:contrast(1.2) grayscale(0.3);" class="img-hover">
+            <svg viewBox="0 0 300 400" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#3a3a3a"/><rect x="75" y="100" width="150" height="200" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.2"/></svg>
+          </div>
+          <div style="flex:0 0 30vw;min-width:280px;height:40vh;background:#222;scroll-snap-align:start;filter:contrast(1.2) grayscale(0.3);" class="img-hover">
+            <svg viewBox="0 0 300 400" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#282828"/><line x1="0" y1="0" x2="300" y2="400" stroke="#fff" stroke-width="0.3" opacity="0.15"/></svg>
+          </div>
+          <div style="flex:0 0 30vw;min-width:280px;height:40vh;background:#1c1c1c;scroll-snap-align:start;filter:contrast(1.2) grayscale(0.3);" class="img-hover">
+            <svg viewBox="0 0 300 400" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#1e1e1e"/><circle cx="150" cy="200" r="100" fill="none" stroke="#fff" stroke-width="0.3" opacity="0.1"/></svg>
+          </div>
+        </div>
+        <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:14px;color:#999;margin-top:16px;letter-spacing:0.05em;">Photography / Installation / 2024</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: MANIFESTO — oversized quote on black -->
+  <section id="manifesto" style="background:#000;padding:200px 0 160px;position:relative;">
+    <div style="padding:0 5vw;max-width:900px;margin-left:20%;">
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#555;margin-bottom:60px;font-family:'EB Garamond',serif;font-style:italic;">What We Believe</p>
+      <blockquote class="word-reveal" data-animate="words" style="margin:0;">
+        <p class="section-quote" style="font-family:'EB Garamond',serif;font-style:italic;font-size:56px;line-height:1.2;color:#fff;font-weight:400;">
+          <span class="word">Design</span> <span class="word">is</span> <span class="word">not</span> <span class="word">decoration.</span> <span class="word">It</span> <span class="word">is</span> <span class="word">the</span> <span class="word" style="color:var(--accent);">confrontation</span> <span class="word">between</span> <span class="word">intention</span> <span class="word">and</span> <span class="word">material.</span>
+        </p>
+      </blockquote>
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#555;margin-top:40px;font-variant:small-caps;">— Voidhaus Manifesto, 2019</p>
+    </div>
+  </section>
+
+  <!-- SECTION 4: STUDIO — white, offset grid -->
+  <section id="studio" style="background:#fff;color:#000;padding:120px 0;clip-path:polygon(0 8%, 100% 0, 100% 100%, 0 92%);">
+    <div style="padding:0 5vw;">
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:60px;font-family:'EB Garamond',serif;font-style:italic;">Chapter 03</p>
+      <div style="display:grid;grid-template-columns:5fr 7fr;gap:0;position:relative;">
+        <div style="padding-right:5vw;padding-top:80px;">
+          <h2 class="display-text word-reveal" style="font-size:72px;color:#000;margin-bottom:32px;" data-animate="words">
+            <span class="word">THE</span> <span class="word">STUDIO</span>
+          </h2>
+          <p style="font-family:'EB Garamond',serif;font-size:18px;line-height:1.6;color:#444;margin-bottom:24px;">
+            Twelve people in a converted warehouse in Berlin-Kreuzberg. We work across brand, editorial, and spatial design. Every project starts with a question, not a brief.
+          </p>
+          <p style="font-family:'EB Garamond',serif;font-size:18px;line-height:1.6;color:#444;margin-bottom:32px;">
+            We do not do pitches. We do not do revisions past three. We do not compromise on the work.
+          </p>
+          <a href="#" class="skew-link" style="font-family:'EB Garamond',serif;font-style:italic;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#000;">Enter →</a>
+        </div>
+        <div class="parallax-layer feature-overlap" data-speed="0.7" style="height:60vh;background:#1a1a1a;margin-left:-80px;z-index:2;filter:contrast(1.2) grayscale(0.3);overflow:hidden;">
+          <svg viewBox="0 0 700 500" style="width:100%;height:100%;" preserveAspectRatio="xMidYMid slice">
+            <rect width="700" height="500" fill="#1f1f1f"/>
+            <rect x="100" y="80" width="500" height="340" fill="none" stroke="#fff" stroke-width="0.3" opacity="0.1"/>
+            <circle cx="350" cy="250" r="80" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.15"/>
+            <line x1="100" y1="80" x2="600" y2="420" stroke="#fff" stroke-width="0.2" opacity="0.08"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PRICING — typographic magazine spread on black -->
+  <section style="background:#000;padding:160px 0 120px;position:relative;">
+    <div style="padding:0 5vw;">
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#555;margin-bottom:80px;font-family:'EB Garamond',serif;font-style:italic;">Engagement Models</p>
+
+      <div style="margin-bottom:80px;">
+        <h3 class="display-text pricing-name word-reveal" style="font-size:80px;color:#fff;margin-bottom:8px;" data-animate="words"><span class="word">PROJECT</span></h3>
+        <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:32px;color:#ccc;margin-bottom:16px;">From $25,000</p>
+        <p style="font-family:'EB Garamond',serif;font-size:16px;line-height:1.6;color:#777;max-width:600px;">
+          A defined scope with clear deliverables. Brand identity, editorial systems, campaign art direction. Timeline: 4 to 12 weeks depending on complexity. Three revision rounds included. All source files delivered.
+        </p>
+        <a href="#" class="skew-link" style="display:inline-block;margin-top:24px;font-family:'EB Garamond',serif;font-style:italic;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#fff;">Begin →</a>
+      </div>
+
+      <div style="border-top:1px solid #333;padding-top:80px;margin-bottom:80px;">
+        <h3 class="display-text pricing-name word-reveal" style="font-size:80px;color:#fff;margin-bottom:8px;" data-animate="words"><span class="word">RETAINER</span></h3>
+        <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:32px;color:#ccc;margin-bottom:16px;">$8,000 <span style="font-size:18px;color:#777;">/month</span></p>
+        <p style="font-family:'EB Garamond',serif;font-size:16px;line-height:1.6;color:#777;max-width:600px;">
+          Ongoing creative partnership. Dedicated team allocation, priority scheduling, evolving brand stewardship. Minimum six-month commitment. Monthly strategy sessions and unlimited async communication.
+        </p>
+        <a href="#" class="skew-link" style="display:inline-block;margin-top:24px;font-family:'EB Garamond',serif;font-style:italic;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#fff;">Begin →</a>
+      </div>
+
+      <div style="border-top:1px solid #333;padding-top:80px;">
+        <h3 class="display-text pricing-name word-reveal" style="font-size:80px;color:var(--accent);margin-bottom:8px;" data-animate="words"><span class="word">RESIDENCY</span></h3>
+        <p style="font-family:'EB Garamond',serif;font-style:italic;font-size:32px;color:#ccc;margin-bottom:16px;">By invitation</p>
+        <p style="font-family:'EB Garamond',serif;font-size:16px;line-height:1.6;color:#777;max-width:600px;">
+          For projects that defy categorization. We embed within your organization for 2 to 6 months. Full creative authority. No deliverables list. The work defines itself as it emerges.
+        </p>
+        <a href="#contact" class="skew-link" style="display:inline-block;margin-top:24px;font-family:'EB Garamond',serif;font-style:italic;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;color:#fff;">Inquire →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: TESTIMONIAL — off-center quote on white -->
+  <section style="background:#fff;color:#000;padding:160px 0 120px;">
+    <div style="padding:0 5vw;margin-left:20%;">
+      <blockquote class="word-reveal" data-animate="words" style="margin:0;">
+        <p class="section-quote" style="font-family:'EB Garamond',serif;font-style:italic;font-size:48px;line-height:1.2;color:#000;font-weight:400;max-width:700px;">
+          <span class="word">They</span> <span class="word">did</span> <span class="word">not</span> <span class="word">give</span> <span class="word">us</span> <span class="word">what</span> <span class="word">we</span> <span class="word">asked</span> <span class="word">for.</span> <span class="word">They</span> <span class="word">gave</span> <span class="word">us</span> <span class="word">what</span> <span class="word">we</span> <span class="word">needed.</span>
+        </p>
+      </blockquote>
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-top:40px;font-variant:small-caps;">— M. Richter, Creative Director, Haus & Co</p>
+    </div>
+  </section>
+
+  <!-- FOOTER: typographic statement -->
+  <footer id="contact" style="background:#000;padding:120px 0 40px;position:relative;">
+    <div style="padding:0 5vw;">
+      <h2 class="display-text footer-brand" style="font-size:120px;color:#fff;margin-bottom:80px;line-height:0.85;">VOID<br>HAUS</h2>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:32px;">
+        <div>
+          <p style="font-family:'Courier New',monospace;font-size:13px;color:#555;margin-bottom:8px;">hello@voidhaus.studio</p>
+          <p style="font-family:'Courier New',monospace;font-size:13px;color:#555;">+49 30 1234 5678</p>
+        </div>
+        <div style="display:flex;gap:24px;">
+          <a href="#" class="skew-link" style="font-family:'EB Garamond',serif;font-style:italic;font-size:13px;color:#555;text-transform:uppercase;letter-spacing:0.1em;">Instagram</a>
+          <a href="#" class="skew-link" style="font-family:'EB Garamond',serif;font-style:italic;font-size:13px;color:#555;text-transform:uppercase;letter-spacing:0.1em;">Behance</a>
+        </div>
+      </div>
+      <div style="margin-top:80px;border-top:1px solid #222;padding-top:24px;">
+        <p style="font-family:'Courier New',monospace;font-size:11px;color:#333;">2026 Voidhaus GmbH. All rights reserved. Berlin, DE.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // IntersectionObserver for word-by-word reveals
+    const wordRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const words = el.querySelectorAll('.word');
+          words.forEach((word, i) => {
+            word.style.transitionDelay = `${i * 80}ms`;
+          });
+          el.classList.add('revealed');
+          wordRevealObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.word-reveal').forEach(el => {
+      wordRevealObserver.observe(el);
+    });
+
+    // Simple parallax on scroll
+    const parallaxLayers = document.querySelectorAll('.parallax-layer');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          parallaxLayers.forEach(layer => {
+            const speed = parseFloat(layer.dataset.speed) || 0.5;
+            const rect = layer.parentElement.getBoundingClientRect();
+            const offset = (rect.top + scrollY - scrollY) * (1 - speed);
+            layer.style.transform = `translateY(${scrollY * (speed - 0.5) * 0.3}px)`;
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  </script>
+
+</body>
+</html>

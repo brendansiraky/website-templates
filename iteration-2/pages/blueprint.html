@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridline - Precision Infrastructure Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            'eng-red': '#dc2626',
+            'slate-grid': '#cbd5e1',
+            'slate-border': '#94a3b8',
+            'slate-text': '#64748b',
+            'slate-dark': '#1e293b',
+            'slate-light': '#f1f5f9',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dot-grid-bg {
+      background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .zone-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .annotation {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .dashed-zone {
+      border: 1px dashed #94a3b8;
+      transition: border-style 200ms linear, border-color 200ms linear;
+    }
+
+    .dashed-zone:hover {
+      border-style: solid;
+      border-color: #1e293b;
+    }
+
+    .dashed-zone:hover .zone-label {
+      color: #1e293b;
+    }
+
+    .primary-zone:hover {
+      border: 2px solid #dc2626;
+    }
+
+    .section-divider {
+      position: relative;
+      border-top: 1px dashed #94a3b8;
+      margin: 0 auto;
+      max-width: 1200px;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      width: 1px;
+      height: 12px;
+      background: #94a3b8;
+    }
+
+    .section-divider::before { left: 0; }
+    .section-divider::after { right: 0; }
+
+    .dim-line-h {
+      position: relative;
+    }
+
+    .dim-line-h::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 50%;
+      width: 12px;
+      height: 1px;
+      background: #94a3b8;
+    }
+
+    .dim-line-h::before {
+      border-top: 1px solid #94a3b8;
+    }
+
+    .btn-blueprint {
+      border: 1px dashed #94a3b8;
+      background: transparent;
+      color: #1e293b;
+      padding: 12px 24px;
+      border-radius: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-style 200ms linear, border-color 200ms linear, background-color 200ms linear;
+    }
+
+    .btn-blueprint:hover {
+      border-style: solid;
+      border-color: #1e293b;
+    }
+
+    .btn-blueprint:focus-visible {
+      outline: 2px solid #dc2626;
+      outline-offset: 2px;
+    }
+
+    .btn-blueprint:active {
+      background-color: #f1f5f9;
+    }
+
+    .btn-blueprint:disabled {
+      border-color: #cbd5e1;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border: 1px dashed #dc2626;
+      color: #dc2626;
+    }
+
+    .btn-primary:hover {
+      border-style: solid;
+      border-color: #dc2626;
+    }
+
+    .red-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #dc2626;
+      display: inline-block;
+    }
+
+    .red-dot-sm {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #dc2626;
+      display: inline-block;
+    }
+
+    /* Stroke-dashoffset line draw animation */
+    @keyframes draw-line {
+      from { stroke-dashoffset: 1000; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fade-in-annotation {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .draw-anim line, .draw-anim path, .draw-anim rect, .draw-anim circle {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    .draw-anim.visible line, .draw-anim.visible path, .draw-anim.visible rect, .draw-anim.visible circle {
+      animation: draw-line 600ms linear forwards;
+    }
+
+    .fade-anim {
+      opacity: 0;
+    }
+
+    .fade-anim.visible {
+      animation: fade-in-annotation 300ms ease-in forwards;
+      animation-delay: 200ms;
+    }
+
+    /* Link styles */
+    a.nav-link {
+      color: #64748b;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 200ms ease;
+      position: relative;
+    }
+
+    a.nav-link:hover {
+      color: #1e293b;
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 4px;
+    }
+
+    a.nav-link.active {
+      color: #dc2626;
+    }
+
+    /* Wireframe diagram */
+    .wireframe-node {
+      stroke: #94a3b8;
+      stroke-width: 1;
+      fill: none;
+    }
+
+    .wireframe-connector {
+      stroke: #94a3b8;
+      stroke-width: 1;
+      stroke-dasharray: 6 4;
+    }
+
+    .wireframe-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      fill: #64748b;
+    }
+
+    .wireframe-dot {
+      fill: #dc2626;
+    }
+
+    /* Pricing recommended */
+    .tier-recommended {
+      border: 2px solid #dc2626 !important;
+      border-style: solid !important;
+    }
+
+    /* Responsive dot grid */
+    @media (max-width: 480px) {
+      body {
+        background-size: 12px 12px;
+      }
+      .dot-grid-bg {
+        background-size: 12px 12px;
+      }
+    }
+
+    /* Mobile nav */
+    .mobile-nav-panel {
+      display: none;
+      border: 1px dashed #94a3b8;
+      background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-color: #fff;
+    }
+
+    .mobile-nav-panel.open {
+      display: block;
+    }
+
+    /* Dimension annotation pointer events */
+    .dim-annotation {
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .dim-annotation { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .connector-line { display: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- NAV_BAR -->
+  <nav class="fixed top-0 left-0 right-0 z-50 dot-grid-bg bg-white" style="height: 48px; border-bottom: 1px dashed #94a3b8;">
+    <div class="max-w-[1200px] mx-auto h-full flex items-center justify-between" style="padding: 0 48px;">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-[15px] text-slate-dark">Gridline</span>
+        <span class="annotation">v1.0</span>
+      </div>
+
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-0">
+        <a href="#specs" class="nav-link active"><span class="red-dot-sm mr-1"></span>Specs</a>
+        <span class="text-slate-border mx-3">&middot;</span>
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <span class="text-slate-border mx-3">&middot;</span>
+        <a href="#pricing" class="nav-link">Pricing</a>
+        <span class="text-slate-border mx-3">&middot;</span>
+        <a href="#docs" class="nav-link">Docs</a>
+      </div>
+
+      <!-- Mobile nav trigger -->
+      <button class="md:hidden btn-blueprint py-1 px-3 text-[11px]" onclick="document.getElementById('mobileNav').classList.toggle('open')" aria-label="Toggle navigation">
+        NAV
+      </button>
+    </div>
+
+    <!-- Mobile nav panel -->
+    <div id="mobileNav" class="mobile-nav-panel md:hidden mx-6">
+      <div class="p-6 flex flex-col gap-4">
+        <a href="#specs" class="nav-link flex items-center gap-2"><span class="annotation">N.01</span> Specs</a>
+        <a href="#architecture" class="nav-link flex items-center gap-2"><span class="annotation">N.02</span> Architecture</a>
+        <a href="#pricing" class="nav-link flex items-center gap-2"><span class="annotation">N.03</span> Pricing</a>
+        <a href="#docs" class="nav-link flex items-center gap-2"><span class="annotation">N.04</span> Docs</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO_ZONE -->
+  <section id="specs" class="min-h-screen flex items-center justify-center relative" style="padding-top: 48px;">
+    <div class="max-w-[1200px] mx-auto w-full" style="padding: 48px;">
+
+      <div class="zone-label mb-2 fade-anim">HERO_ZONE</div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <!-- Left: Headline + CTA -->
+        <div>
+          <div class="dim-annotation annotation absolute -left-4 top-1/2 hidden xl:block" style="transform: rotate(-90deg) translateX(-50%);">1200px</div>
+
+          <h1 class="text-[28px] sm:text-[36px] lg:text-[48px] font-semibold text-slate-dark leading-tight" style="letter-spacing: -0.01em;">
+            Infrastructure that deploys<br>in sub-millisecond cycles
+          </h1>
+
+          <p class="annotation mt-4 text-left">
+            // Precision-engineered deployment pipeline for teams that measure in microseconds.
+          </p>
+
+          <p class="text-[16px] text-slate-dark mt-6 max-w-[500px]">
+            Gridline provides a deterministic build system with reproducible environments, zero-config service mesh, and end-to-end observability across your entire stack.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mt-8">
+            <button class="btn-blueprint btn-primary">Deploy</button>
+            <button class="btn-blueprint">View docs</button>
+          </div>
+
+          <div class="annotation mt-4 fade-anim">48px margin &middot; grid-aligned</div>
+        </div>
+
+        <!-- Right: Wireframe Diagram -->
+        <div class="flex justify-center lg:justify-end">
+          <svg class="draw-anim" width="400" height="320" viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Main container -->
+            <rect class="wireframe-node" x="40" y="20" width="320" height="280" rx="0"/>
+            <text class="wireframe-label" x="48" y="36">SYS.OVERVIEW</text>
+
+            <!-- Top row: three boxes -->
+            <rect class="wireframe-node" x="60" y="56" width="80" height="48"/>
+            <text class="wireframe-label" x="68" y="84">BUILD</text>
+
+            <rect class="wireframe-node" x="160" y="56" width="80" height="48"/>
+            <text class="wireframe-label" x="168" y="84">TEST</text>
+
+            <rect class="wireframe-node" x="260" y="56" width="80" height="48"/>
+            <text class="wireframe-label" x="268" y="84">DEPLOY</text>
+
+            <!-- Connectors between top boxes -->
+            <line class="wireframe-connector" x1="140" y1="80" x2="160" y2="80"/>
+            <line class="wireframe-connector" x1="240" y1="80" x2="260" y2="80"/>
+
+            <!-- Red dots at connections -->
+            <circle class="wireframe-dot" cx="150" cy="80" r="4"/>
+            <circle class="wireframe-dot" cx="250" cy="80" r="4"/>
+
+            <!-- Middle: service mesh box -->
+            <rect class="wireframe-node" x="100" y="136" width="200" height="56"/>
+            <text class="wireframe-label" x="108" y="152">SERVICE_MESH</text>
+            <line class="wireframe-node" x1="120" y1="168" x2="280" y2="168" stroke-dasharray="4 4"/>
+
+            <!-- Connectors from top to middle -->
+            <line class="wireframe-connector" x1="100" y1="104" x2="100" y2="136"/>
+            <line class="wireframe-connector" x1="200" y1="104" x2="200" y2="136"/>
+            <line class="wireframe-connector" x1="300" y1="104" x2="300" y2="136"/>
+
+            <!-- Bottom row: monitoring boxes -->
+            <rect class="wireframe-node" x="60" y="224" width="120" height="48"/>
+            <text class="wireframe-label" x="68" y="252">OBSERVE</text>
+
+            <rect class="wireframe-node" x="220" y="224" width="120" height="48"/>
+            <text class="wireframe-label" x="228" y="252">METRICS</text>
+
+            <!-- Connectors from middle to bottom -->
+            <line class="wireframe-connector" x1="150" y1="192" x2="120" y2="224"/>
+            <line class="wireframe-connector" x1="250" y1="192" x2="280" y2="224"/>
+
+            <!-- Red dot at center -->
+            <circle class="wireframe-dot" cx="200" cy="192" r="4"/>
+
+            <!-- Dimension lines -->
+            <line x1="40" y1="310" x2="360" y2="310" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="40" y1="304" x2="40" y2="316" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="360" y1="304" x2="360" y2="316" stroke="#94a3b8" stroke-width="1"/>
+            <text class="wireframe-label" x="180" y="308">320px</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEC.02 - FEATURES_GRID -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 48px;">
+    <span class="zone-label absolute left-0 -top-5">SEC.02</span>
+  </div>
+
+  <section id="architecture" style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="zone-label mb-6 fade-anim">FEATURES_GRID</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- F.01 - Primary feature -->
+        <div class="dashed-zone primary-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.01</span>
+          <div class="red-dot absolute top-3 right-3"></div>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <rect x="4" y="4" width="32" height="32"/>
+              <line x1="4" y1="16" x2="36" y2="16"/>
+              <line x1="16" y1="4" x2="16" y2="36"/>
+              <circle cx="28" cy="28" r="4" fill="none"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">Sub-millisecond latency</h3>
+            <p class="text-[15px] text-slate-dark mt-2">P99 response times under 800 microseconds. Edge-optimized routing with deterministic path selection across 42 global points of presence.</p>
+          </div>
+        </div>
+
+        <!-- F.02 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.02</span>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <circle cx="20" cy="20" r="16"/>
+              <line x1="20" y1="4" x2="20" y2="36"/>
+              <line x1="4" y1="20" x2="36" y2="20"/>
+              <circle cx="20" cy="20" r="6" fill="none"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">End-to-end encryption</h3>
+            <p class="text-[15px] text-slate-dark mt-2">TLS 1.3 across all service boundaries. Automatic certificate rotation with zero-downtime key exchange. SOC 2 Type II certified.</p>
+          </div>
+        </div>
+
+        <!-- F.03 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.03</span>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <rect x="4" y="8" width="14" height="24"/>
+              <rect x="22" y="4" width="14" height="28"/>
+              <line x1="18" y1="20" x2="22" y2="20" stroke-dasharray="3 2"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">Reproducible environments</h3>
+            <p class="text-[15px] text-slate-dark mt-2">Content-addressable build artifacts. Byte-identical outputs across any host. Hermetic sandboxing with full dependency graph resolution.</p>
+          </div>
+        </div>
+
+        <!-- F.04 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.04</span>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <polyline points="4,36 14,16 24,28 36,4"/>
+              <line x1="4" y1="36" x2="36" y2="36"/>
+              <line x1="4" y1="4" x2="4" y2="36"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">Real-time observability</h3>
+            <p class="text-[15px] text-slate-dark mt-2">Distributed tracing with 100% span capture. Custom metric pipelines with 1-second granularity. Integrated log correlation across services.</p>
+          </div>
+        </div>
+
+        <!-- F.05 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.05</span>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <rect x="8" y="8" width="24" height="24"/>
+              <line x1="8" y1="20" x2="32" y2="20"/>
+              <rect x="12" y="12" width="7" height="7" fill="none"/>
+              <rect x="12" y="21" width="7" height="7" fill="none"/>
+              <rect x="21" y="12" width="7" height="7" fill="none"/>
+              <rect x="21" y="21" width="7" height="7" fill="none"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">Zero-config service mesh</h3>
+            <p class="text-[15px] text-slate-dark mt-2">Automatic sidecar injection with mTLS. Traffic splitting, circuit breaking, and retry policies defined declaratively in YAML.</p>
+          </div>
+        </div>
+
+        <!-- F.06 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">F.06</span>
+          <div class="mt-6">
+            <svg class="mb-4" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#94a3b8" stroke-width="1">
+              <circle cx="12" cy="12" r="6"/>
+              <circle cx="28" cy="12" r="6"/>
+              <circle cx="20" cy="28" r="6"/>
+              <line x1="16" y1="14" x2="24" y2="14" stroke-dasharray="3 2"/>
+              <line x1="14" y1="17" x2="18" y2="23" stroke-dasharray="3 2"/>
+              <line x1="26" y1="17" x2="22" y2="23" stroke-dasharray="3 2"/>
+            </svg>
+            <h3 class="text-[18px] font-semibold text-slate-dark">Multi-region failover</h3>
+            <p class="text-[15px] text-slate-dark mt-2">Active-active replication across 3+ regions. Automatic failover with sub-second detection. 99.999% uptime SLA backed by financial credits.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Connector lines (desktop only) -->
+      <svg class="connector-line hidden lg:block w-full mt-4" height="24" viewBox="0 0 1104 24" fill="none">
+        <line x1="184" y1="0" x2="184" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="552" y1="0" x2="552" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="920" y1="0" x2="920" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="184" y1="12" x2="920" y2="12" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <circle cx="552" cy="12" r="4" fill="#dc2626"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SEC.03 - SOCIAL_PROOF -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 48px;">
+    <span class="zone-label absolute left-0 -top-5">SEC.03</span>
+  </div>
+
+  <section style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto">
+
+      <div class="dashed-zone p-8 max-w-[800px] mx-auto relative">
+        <span class="zone-label absolute top-2 left-3">SOCIAL_PROOF</span>
+
+        <!-- Dimension line left -->
+        <div class="dim-annotation absolute left-0 top-0 bottom-0 -ml-8 hidden lg:flex flex-col justify-between items-center">
+          <div style="width:1px; height: 6px; background:#94a3b8;"></div>
+          <div style="width:1px; flex:1; border-left: 1px solid #94a3b8;"></div>
+          <span class="annotation" style="writing-mode: vertical-lr; transform: rotate(180deg);">240px</span>
+          <div style="width:1px; flex:1; border-left: 1px solid #94a3b8;"></div>
+          <div style="width:1px; height: 6px; background:#94a3b8;"></div>
+        </div>
+
+        <blockquote class="text-[18px] italic text-slate-dark mt-4 leading-relaxed">
+          "Gridline reduced our deployment pipeline from 14 minutes to 23 seconds. The reproducibility guarantees eliminated an entire class of environment-related incidents."
+        </blockquote>
+        <div class="annotation mt-4">
+          -- Sarah Chen, Principal Engineer, Vectrix Systems
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SEC.04 - METRICS -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 48px;">
+    <span class="zone-label absolute left-0 -top-5">SEC.04</span>
+  </div>
+
+  <section style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="zone-label mb-6 fade-anim">METRICS_GRID</div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="dashed-zone p-6 text-center relative">
+          <span class="zone-label absolute top-2 left-3">M.01</span>
+          <div class="mt-4 text-[32px] font-semibold text-slate-dark">0.8ms</div>
+          <div class="annotation mt-1">P99 LATENCY</div>
+        </div>
+        <div class="dashed-zone p-6 text-center relative">
+          <span class="zone-label absolute top-2 left-3">M.02</span>
+          <div class="mt-4 text-[32px] font-semibold text-slate-dark">99.999%</div>
+          <div class="annotation mt-1">UPTIME SLA</div>
+        </div>
+        <div class="dashed-zone p-6 text-center relative">
+          <span class="zone-label absolute top-2 left-3">M.03</span>
+          <div class="mt-4 text-[32px] font-semibold text-slate-dark">42</div>
+          <div class="annotation mt-1">GLOBAL POPS</div>
+        </div>
+        <div class="dashed-zone p-6 text-center relative">
+          <span class="zone-label absolute top-2 left-3">M.04</span>
+          <div class="red-dot absolute top-3 right-3"></div>
+          <div class="mt-4 text-[32px] font-semibold text-slate-dark">2,400+</div>
+          <div class="annotation mt-1">TEAMS DEPLOYED</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEC.05 - PRICING_TABLE -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 48px;">
+    <span class="zone-label absolute left-0 -top-5">SEC.05</span>
+  </div>
+
+  <section id="pricing" style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="zone-label mb-6 fade-anim">PRICING_TABLE</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- TIER.01 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">TIER.01</span>
+          <div class="mt-6">
+            <h3 class="text-[18px] font-semibold text-slate-dark">Starter</h3>
+            <div class="text-[32px] font-semibold text-slate-dark mt-2">$0<span class="text-[14px] font-normal text-slate-text">/mo</span></div>
+            <ul class="mt-4 space-y-2 text-[14px] text-slate-dark">
+              <li>-- 5 services</li>
+              <li>-- 100K requests/mo</li>
+              <li>-- Community support</li>
+              <li>-- Single region</li>
+              <li>-- 7-day log retention</li>
+            </ul>
+            <button class="btn-blueprint w-full mt-6">Get access</button>
+          </div>
+        </div>
+
+        <!-- TIER.02 - RECOMMENDED -->
+        <div class="dashed-zone tier-recommended p-6 relative">
+          <span class="zone-label absolute top-2 left-3 text-eng-red">TIER.02 (RECOMMENDED)</span>
+          <div class="red-dot absolute top-3 right-3"></div>
+          <div class="mt-6">
+            <h3 class="text-[18px] font-semibold text-slate-dark">Team</h3>
+            <div class="text-[32px] font-semibold text-slate-dark mt-2">$79<span class="text-[14px] font-normal text-slate-text">/mo per seat</span></div>
+            <ul class="mt-4 space-y-2 text-[14px] text-slate-dark">
+              <li>-- Unlimited services</li>
+              <li>-- 10M requests/mo</li>
+              <li>-- Priority support</li>
+              <li>-- Multi-region</li>
+              <li>-- 90-day log retention</li>
+              <li>-- Service mesh included</li>
+            </ul>
+            <button class="btn-blueprint btn-primary w-full mt-6">Deploy</button>
+          </div>
+        </div>
+
+        <!-- TIER.03 -->
+        <div class="dashed-zone p-6 relative">
+          <span class="zone-label absolute top-2 left-3">TIER.03</span>
+          <div class="mt-6">
+            <h3 class="text-[18px] font-semibold text-slate-dark">Enterprise</h3>
+            <div class="text-[32px] font-semibold text-slate-dark mt-2">Custom</div>
+            <ul class="mt-4 space-y-2 text-[14px] text-slate-dark">
+              <li>-- Unlimited everything</li>
+              <li>-- Dedicated infrastructure</li>
+              <li>-- 24/7 SLA support</li>
+              <li>-- Custom regions</li>
+              <li>-- Unlimited retention</li>
+              <li>-- SSO / SAML / SCIM</li>
+            </ul>
+            <button class="btn-blueprint w-full mt-6">Contact engineering</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connector node -->
+      <svg class="connector-line hidden md:block w-full mt-4" height="48" viewBox="0 0 1104 48" fill="none">
+        <line x1="184" y1="0" x2="184" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="552" y1="0" x2="552" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="920" y1="0" x2="920" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="184" y1="24" x2="920" y2="24" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+        <circle cx="552" cy="24" r="4" fill="#dc2626"/>
+        <text x="560" y="42" class="wireframe-label">COMPARISON_NODE</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SEC.06 - CTA -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 48px;">
+    <span class="zone-label absolute left-0 -top-5">SEC.06</span>
+  </div>
+
+  <section style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto text-center">
+      <div class="dashed-zone p-12 max-w-[720px] mx-auto relative">
+        <span class="zone-label absolute top-2 left-3">CTA_ZONE</span>
+        <h2 class="text-[28px] sm:text-[36px] font-semibold text-slate-dark" style="letter-spacing: -0.01em;">Start building</h2>
+        <p class="annotation mt-2">// Deploy your first service in under 60 seconds.</p>
+        <div class="flex flex-wrap justify-center gap-4 mt-8">
+          <button class="btn-blueprint btn-primary">Deploy</button>
+          <button class="btn-blueprint">View docs</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="section-divider" style="margin-top: 48px; margin-bottom: 0;">
+    <span class="zone-label absolute left-0 -top-5">SEC.07</span>
+  </div>
+
+  <footer style="padding: 48px;">
+    <div class="max-w-[1200px] mx-auto">
+      <div class="dashed-zone p-8 relative">
+        <span class="zone-label absolute top-2 left-3">FOOTER</span>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-4">
+          <div>
+            <div class="annotation mb-3">PRODUCT</div>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Specs</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Architecture</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Pricing</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Changelog</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="annotation mb-3">RESOURCES</div>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Docs</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">API reference</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Status</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Tutorials</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="annotation mb-3">COMPANY</div>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">About</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Engineering blog</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Careers</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="annotation mb-3">LEGAL</div>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Terms</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Privacy</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">Security</a></li>
+              <li><a href="#" class="text-slate-dark hover:text-slate-text transition-colors duration-200">DPA</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-4" style="border-top: 1px dashed #94a3b8;">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <span class="annotation">&copy; 2026 Gridline Inc. All rights reserved.</span>
+            <span class="annotation">BUILD.2026.02.18 // REVISION.47a3c</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // IntersectionObserver for draw animations and fade-ins
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.draw-anim, .fade-anim').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Close mobile nav when clicking a link
+    document.querySelectorAll('#mobileNav a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.remove('open');
+      });
+    });
+  </script>
+
+</body>
+</html>

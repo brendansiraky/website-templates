@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velox - Ship faster than you think</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            'dark-base': '#09090b',
+            'dark-surface': '#18181b',
+            'dark-border': '#27272a',
+            'light-bg': '#fafafa',
+            'purple-accent': '#8b5cf6',
+            'blue-accent': '#3b82f6',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #09090b;
+      color: #fff;
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Shimmer animation for hero headline */
+    .gradient-shimmer {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6, #8b5cf6);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s ease infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Animated gradient border CTA */
+    .gradient-border-btn {
+      position: relative;
+      background: transparent;
+      color: #fff;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 1;
+      transition: background 200ms ease-out, transform 100ms ease-out;
+    }
+
+    .gradient-border-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6, #8b5cf6);
+      background-size: 200% 200%;
+      animation: gradient-shift 4s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      z-index: -1;
+    }
+
+    .gradient-border-btn:hover {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    }
+
+    .gradient-border-btn:focus-visible {
+      outline: 2px solid #8b5cf6;
+      outline-offset: 4px;
+    }
+
+    .gradient-border-btn:active {
+      transform: scale(0.98);
+    }
+
+    .gradient-border-btn:disabled {
+      opacity: 0.3;
+    }
+
+    .gradient-border-btn:disabled::before {
+      animation-play-state: paused;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Gradient filled button */
+    .gradient-fill-btn {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 200ms ease-out, transform 100ms ease-out;
+    }
+
+    .gradient-fill-btn:hover {
+      opacity: 0.9;
+    }
+
+    .gradient-fill-btn:focus-visible {
+      outline: 2px solid #8b5cf6;
+      outline-offset: 4px;
+    }
+
+    .gradient-fill-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Nav CTA small */
+    .nav-cta {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 16px;
+      border-radius: 8px;
+      position: relative;
+      color: #fff;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .nav-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      padding: 1px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      z-index: -1;
+    }
+
+    /* Scroll reveal */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .scroll-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scroll-reveal-delay-1 { transition-delay: 100ms; }
+    .scroll-reveal-delay-2 { transition-delay: 200ms; }
+    .scroll-reveal-delay-3 { transition-delay: 300ms; }
+
+    /* Screenshot scale */
+    .screenshot-scale {
+      transform: scale(0.95);
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screenshot-scale.visible {
+      transform: scale(1);
+    }
+
+    /* Scroll snap */
+    html {
+      scroll-snap-type: y proximity;
+    }
+
+    section {
+      scroll-snap-align: start;
+    }
+
+    /* Nav background transition */
+    .nav-solid {
+      background-color: #09090b;
+      border-bottom: 1px solid #27272a;
+    }
+
+    /* Logo grayscale */
+    .logo-bar-item {
+      filter: grayscale(1) opacity(0.5);
+      transition: filter 300ms ease;
+    }
+
+    .logo-bar-item:hover {
+      filter: grayscale(0) opacity(1);
+    }
+
+    /* Links */
+    a {
+      transition: color 200ms ease;
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mobile-overlay.open {
+      display: flex;
+    }
+
+    .mobile-overlay a {
+      font-size: 32px;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 300ms ease-out, transform 300ms ease-out;
+    }
+
+    .mobile-overlay.open a {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-overlay.open a:nth-child(1) { transition-delay: 80ms; }
+    .mobile-overlay.open a:nth-child(2) { transition-delay: 160ms; }
+    .mobile-overlay.open a:nth-child(3) { transition-delay: 240ms; }
+    .mobile-overlay.open a:nth-child(4) { transition-delay: 320ms; }
+    .mobile-overlay.open a:nth-child(5) { transition-delay: 400ms; }
+
+    /* Subtle glow */
+    .glow-purple {
+      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+    }
+
+    .glow-top {
+      background: radial-gradient(600px circle at 50% 0%, rgba(139, 92, 246, 0.03) 0%, transparent 70%);
+    }
+
+    /* Input */
+    input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="height: 64px;">
+    <div class="h-full flex items-center justify-between" style="margin: 0 5vw;">
+      <!-- Logo -->
+      <span class="text-[18px] font-bold text-white">Velox</span>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center" style="gap: 32px;">
+        <a href="#product" class="text-[14px] font-normal text-white/50 hover:text-white no-underline">Product</a>
+        <a href="#pricing" class="text-[14px] font-normal text-white/50 hover:text-white no-underline">Pricing</a>
+        <a href="#docs" class="text-[14px] font-normal text-white/50 hover:text-white no-underline">Docs</a>
+        <a href="#blog" class="text-[14px] font-normal text-white/50 hover:text-white no-underline">Blog</a>
+        <button class="nav-cta">Get started</button>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button class="md:hidden bg-transparent border-none cursor-pointer p-2" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+        <div class="flex flex-col" style="gap: 6px;">
+          <span class="block w-[20px] h-[2px] bg-white"></span>
+          <span class="block w-[20px] h-[2px] bg-white"></span>
+        </div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile overlay -->
+  <div id="mobileOverlay" class="mobile-overlay">
+    <button class="absolute top-6 right-6 bg-transparent border-none text-white text-2xl cursor-pointer" onclick="toggleMobileMenu()" aria-label="Close menu">&times;</button>
+    <a href="#product" onclick="toggleMobileMenu()">Product</a>
+    <a href="#pricing" onclick="toggleMobileMenu()">Pricing</a>
+    <a href="#docs" onclick="toggleMobileMenu()">Docs</a>
+    <a href="#blog" onclick="toggleMobileMenu()">Blog</a>
+    <a href="#" onclick="toggleMobileMenu()" class="gradient-text">Get started</a>
+  </div>
+
+  <!-- Hero: 100vh dark -->
+  <section class="min-h-screen flex flex-col justify-center items-center relative bg-dark-base" style="padding: 0 5vw;">
+    <div class="glow-purple absolute inset-0 pointer-events-none"></div>
+    <div class="text-center relative z-10" style="max-width: 900px;">
+      <h1 class="gradient-shimmer font-extrabold leading-[1.05]" style="font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -0.03em;">
+        Ship your product before the hype fades
+      </h1>
+      <p class="text-white/50 text-[18px] font-normal mt-6">
+        The deployment platform that gets out of your way.
+      </p>
+      <div class="mt-10">
+        <button class="gradient-border-btn">Get started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Light - Features grid -->
+  <section id="product" class="bg-light-bg relative" style="padding: 96px 0;">
+    <div class="glow-top absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 scroll-reveal">
+        <h2 class="text-[32px] md:text-[40px] font-bold text-dark-base" style="letter-spacing: -0.02em;">Built for speed</h2>
+        <p class="text-[16px] text-dark-base/60 mt-4 max-w-[560px] mx-auto">Everything you need to go from idea to production in minutes, not months.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="scroll-reveal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Instant deploys</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Push to main and your changes are live in under 3 seconds. No build queues, no waiting, no ceremonies.</p>
+        </div>
+        <div class="scroll-reveal scroll-reveal-delay-1">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Zero-config previews</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Every pull request gets its own preview URL. Share with your team, get feedback, iterate faster.</p>
+        </div>
+        <div class="scroll-reveal scroll-reveal-delay-2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Edge-first runtime</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Your code runs at the edge by default. 50ms response times from anywhere in the world. No cold starts.</p>
+        </div>
+        <div class="scroll-reveal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Framework agnostic</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Next.js, Remix, Astro, SvelteKit, or plain HTML. We detect your framework and configure everything automatically.</p>
+        </div>
+        <div class="scroll-reveal scroll-reveal-delay-1">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Managed databases</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Postgres, Redis, and object storage provisioned alongside your app. Automatic backups and point-in-time recovery.</p>
+        </div>
+        <div class="scroll-reveal scroll-reveal-delay-2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <h3 class="text-[20px] font-semibold text-dark-base mt-4">Real-time analytics</h3>
+          <p class="text-[15px] text-dark-base/60 leading-[1.6] mt-2">Web vitals, error tracking, and usage metrics built in. No third-party scripts. Privacy-first by design.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Dark - Large screenshot -->
+  <section class="bg-dark-base relative" style="padding: 96px 0;">
+    <div class="glow-purple absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 scroll-reveal">
+        <h2 class="text-[32px] md:text-[40px] font-bold text-white" style="letter-spacing: -0.02em;">See it in action</h2>
+        <p class="text-white/50 text-[16px] mt-4">From git push to production in seconds.</p>
+      </div>
+
+      <!-- Product screenshot mockup -->
+      <div class="screenshot-scale mx-auto" style="max-width: 88%;">
+        <div class="rounded-xl overflow-hidden" style="border: 1px solid #e5e7eb; box-shadow: 0 20px 60px rgba(0,0,0,0.1); background: #fafafa;">
+          <!-- Browser chrome -->
+          <div class="flex items-center gap-2 px-4 py-3" style="background: #f3f4f6; border-bottom: 1px solid #e5e7eb;">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full" style="background: #ef4444;"></div>
+              <div class="w-3 h-3 rounded-full" style="background: #f59e0b;"></div>
+              <div class="w-3 h-3 rounded-full" style="background: #22c55e;"></div>
+            </div>
+            <div class="flex-1 mx-8">
+              <div class="bg-white rounded px-3 py-1 text-[12px] text-gray-400 text-center" style="border: 1px solid #e5e7eb;">app.velox.dev/dashboard</div>
+            </div>
+          </div>
+          <!-- Dashboard content -->
+          <div class="p-6 md:p-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-lg p-4" style="background: #fff; border: 1px solid #e5e7eb;">
+                <div class="text-[12px] text-gray-400 uppercase tracking-wider">Deployments</div>
+                <div class="text-[28px] font-bold text-dark-base mt-1">2,847</div>
+                <div class="text-[13px] text-green-600 mt-1">+12% from last week</div>
+              </div>
+              <div class="rounded-lg p-4" style="background: #fff; border: 1px solid #e5e7eb;">
+                <div class="text-[12px] text-gray-400 uppercase tracking-wider">Avg Build Time</div>
+                <div class="text-[28px] font-bold text-dark-base mt-1">2.4s</div>
+                <div class="text-[13px] text-green-600 mt-1">-18% from last week</div>
+              </div>
+              <div class="rounded-lg p-4" style="background: #fff; border: 1px solid #e5e7eb;">
+                <div class="text-[12px] text-gray-400 uppercase tracking-wider">Uptime</div>
+                <div class="text-[28px] font-bold text-dark-base mt-1">99.99%</div>
+                <div class="text-[13px] text-gray-400 mt-1">Last 30 days</div>
+              </div>
+            </div>
+            <div class="mt-6 rounded-lg p-4" style="background: #fff; border: 1px solid #e5e7eb;">
+              <div class="text-[12px] text-gray-400 uppercase tracking-wider mb-3">Recent Deploys</div>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                    <span class="text-dark-base font-medium">main</span>
+                    <span class="text-gray-400">feat: add analytics dashboard</span>
+                  </div>
+                  <span class="text-gray-400">2s ago</span>
+                </div>
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                    <span class="text-dark-base font-medium">main</span>
+                    <span class="text-gray-400">fix: resolve edge caching issue</span>
+                  </div>
+                  <span class="text-gray-400">14m ago</span>
+                </div>
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                    <span class="text-dark-base font-medium">main</span>
+                    <span class="text-gray-400">chore: update dependencies</span>
+                  </div>
+                  <span class="text-gray-400">1h ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Light - Social proof (metrics + logos) -->
+  <section class="bg-light-bg" style="padding: 96px 0;">
+    <div class="max-w-[1100px] mx-auto px-6">
+      <div class="text-center mb-16 scroll-reveal">
+        <h2 class="text-[32px] md:text-[40px] font-bold text-dark-base" style="letter-spacing: -0.02em;">Trusted by teams</h2>
+      </div>
+
+      <!-- Metrics -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 scroll-reveal">
+        <div class="text-center">
+          <div class="text-[48px] font-bold gradient-text">50K+</div>
+          <p class="text-[14px] uppercase tracking-[0.08em] text-dark-base/50 mt-1">Active Users</p>
+        </div>
+        <div class="text-center">
+          <div class="text-[48px] font-bold gradient-text">2.4s</div>
+          <p class="text-[14px] uppercase tracking-[0.08em] text-dark-base/50 mt-1">Avg Deploy Time</p>
+        </div>
+        <div class="text-center">
+          <div class="text-[48px] font-bold gradient-text">99.99%</div>
+          <p class="text-[14px] uppercase tracking-[0.08em] text-dark-base/50 mt-1">Uptime</p>
+        </div>
+        <div class="text-center">
+          <div class="text-[48px] font-bold gradient-text">12M+</div>
+          <p class="text-[14px] uppercase tracking-[0.08em] text-dark-base/50 mt-1">Deployments</p>
+        </div>
+      </div>
+
+      <!-- Logo bar -->
+      <div class="flex flex-wrap justify-center items-center gap-10 mt-16 scroll-reveal">
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Stripe</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Notion</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Linear</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Figma</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Raycast</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Loom</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Resend</span>
+        <span class="logo-bar-item text-[15px] font-semibold text-dark-base">Cal.com</span>
+      </div>
+
+      <!-- Single quote -->
+      <div class="text-center mt-16 scroll-reveal max-w-[640px] mx-auto">
+        <p class="text-[18px] text-dark-base/80 italic">"Velox is what we wished Vercel was. Faster, simpler, and it just works."</p>
+        <p class="text-[14px] text-dark-base/50 mt-3">Alex Rivera, CTO at Campsite</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Dark - Pricing -->
+  <section id="pricing" class="bg-dark-base relative" style="padding: 96px 0;">
+    <div class="glow-purple absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-[1100px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 scroll-reveal">
+        <h2 class="text-[32px] md:text-[40px] font-bold text-white" style="letter-spacing: -0.02em;">Simple pricing</h2>
+        <p class="text-white/50 text-[16px] mt-4">No surprises. No hidden fees. Start free and scale.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Hobby -->
+        <div class="scroll-reveal rounded-2xl p-8" style="background: #18181b; border: 1px solid #27272a;">
+          <p class="text-[14px] uppercase tracking-wider text-white/50">Hobby</p>
+          <div class="mt-4">
+            <span class="text-[48px] font-bold text-white">$0</span>
+            <span class="text-[14px] text-white/50">/month</span>
+          </div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              1 project
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              100K edge requests/mo
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Automatic HTTPS
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Community support
+            </li>
+          </ul>
+          <button class="gradient-border-btn w-full mt-8 text-[14px]" style="padding: 12px 24px;">Start free</button>
+        </div>
+
+        <!-- Pro (highlighted) -->
+        <div class="scroll-reveal scroll-reveal-delay-1 rounded-2xl p-8 relative" style="background: #18181b;">
+          <!-- Gradient border via pseudo-element approach -->
+          <div class="absolute inset-0 rounded-2xl" style="padding: 1.5px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;"></div>
+          <p class="text-[14px] uppercase tracking-wider text-white/50">Pro</p>
+          <div class="mt-4">
+            <span class="text-[48px] font-bold text-white">$20</span>
+            <span class="text-[14px] text-white/50">/month per member</span>
+          </div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Unlimited projects
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              10M edge requests/mo
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Preview deployments
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Analytics included
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Priority support
+            </li>
+          </ul>
+          <button class="gradient-fill-btn w-full mt-8">Get started</button>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="scroll-reveal scroll-reveal-delay-2 rounded-2xl p-8" style="background: #18181b; border: 1px solid #27272a;">
+          <p class="text-[14px] uppercase tracking-wider text-white/50">Enterprise</p>
+          <div class="mt-4">
+            <span class="text-[48px] font-bold text-white">Custom</span>
+          </div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Everything in Pro
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              SSO / SAML
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              SLA guarantee
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Dedicated support engineer
+            </li>
+            <li class="flex items-center gap-2 text-[15px] text-white/70">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5"><polyline points="3 8 6.5 11.5 13 5"/></svg>
+              Custom integrations
+            </li>
+          </ul>
+          <button class="gradient-border-btn w-full mt-8 text-[14px]" style="padding: 12px 24px;">Talk to us</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Dark - Final CTA -->
+  <section class="bg-dark-base relative" style="padding: 120px 0;">
+    <div class="glow-purple absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-[1100px] mx-auto px-6 text-center relative z-10 scroll-reveal">
+      <h2 class="gradient-shimmer font-extrabold leading-[1.05]" style="font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.03em;">
+        Your next deploy is 30 seconds away
+      </h2>
+      <p class="text-white/50 text-[18px] mt-6">Start building for free. No credit card required.</p>
+      <div class="mt-10">
+        <button class="gradient-border-btn">Launch</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-dark-base" style="padding: 64px 0; border-top: 1px solid #27272a;">
+    <div class="max-w-[1100px] mx-auto px-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <span class="text-[16px] font-semibold text-white">Velox</span>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-semibold text-white/80">Product</h4>
+          <ul class="mt-4 space-y-2">
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Features</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Pricing</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Changelog</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Docs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-semibold text-white/80">Company</h4>
+          <ul class="mt-4 space-y-2">
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">About</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Blog</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Careers</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-semibold text-white/80">Legal</h4>
+          <ul class="mt-4 space-y-2">
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Privacy</a></li>
+            <li><a href="#" class="text-[14px] text-white/50 hover:text-purple-accent no-underline">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-12 pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" style="border-top: 1px solid #27272a;">
+        <span class="text-[13px] text-white/30">&copy; 2026 Velox, Inc.</span>
+        <div class="flex gap-4">
+          <a href="#" class="text-[13px] text-white/30 hover:text-white/60 no-underline">Privacy</a>
+          <a href="#" class="text-[13px] text-white/30 hover:text-white/60 no-underline">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-based nav background
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 80) {
+        nav.classList.add('nav-solid');
+      } else {
+        nav.classList.remove('nav-solid');
+      }
+    }, { passive: true });
+
+    // Scroll reveal observer
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.scroll-reveal, .screenshot-scale').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      document.getElementById('mobileOverlay').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

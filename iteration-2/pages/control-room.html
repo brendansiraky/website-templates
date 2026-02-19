@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridline — Operations Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            panel: '#ffffff',
+            surface: '#f9fafb',
+            border: '#e5e7eb',
+            sidebar: '#111827',
+            primary: '#6366f1',
+            'primary-hover': '#4f46e5',
+            'primary-active': '#4338ca',
+            'text-primary': '#111827',
+            'text-secondary': '#6b7280',
+            'text-muted': '#9ca3af',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f9fafb;
+      color: #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Counting animation */
+    @keyframes countUp {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    /* Pulse for status dots */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    .status-dot {
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* SVG chart draw */
+    @keyframes drawLine {
+      from { stroke-dashoffset: 300; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .chart-line {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLine 1.5s ease-out forwards;
+    }
+
+    /* Skeleton shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+
+    /* Panel hover */
+    .dash-panel {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dash-panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: #6366f1;
+      color: #fff;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-primary:active { background: #4338ca; transform: translateY(1px); }
+    .btn-primary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .btn-primary:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+
+    /* Link hover */
+    .nav-link { transition: color 0.15s ease; }
+    .nav-link:hover { color: #6366f1; }
+
+    /* Toggle switch */
+    .toggle-track {
+      width: 40px;
+      height: 20px;
+      border-radius: 10px;
+      background: #d1d5db;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-track.active { background: #6366f1; }
+    .toggle-track:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+    .toggle-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: left 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .toggle-track.active .toggle-knob { left: 22px; }
+
+    /* Mobile sidebar */
+    .mobile-sidebar {
+      width: 240px;
+      background: #111827;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 60;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+
+    .mobile-sidebar.open { transform: translateX(0); }
+
+    .mobile-sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 55;
+      display: none;
+    }
+
+    .mobile-sidebar-overlay.visible { display: block; }
+
+    /* Dashboard mockup internal text */
+    .mockup-label { font-size: 13px; color: #6b7280; }
+    .mockup-value { font-size: 24px; font-weight: 600; color: #111827; }
+    .mockup-small { font-size: 11px; color: #9ca3af; }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+
+  <!-- Navigation (Dashboard Header Bar) -->
+  <nav class="fixed top-0 left-0 right-0 z-50 h-12 flex items-center px-4 md:px-6" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid #e5e7eb;">
+    <a href="#" class="text-[15px] font-semibold text-text-primary">Gridline</a>
+    <div class="hidden md:flex items-center ml-auto gap-7">
+      <a href="#features" class="nav-link text-sm font-medium text-text-secondary">Product</a>
+      <a href="#features" class="nav-link text-sm font-medium text-text-secondary">Features</a>
+      <a href="#pricing" class="nav-link text-sm font-medium text-text-secondary">Pricing</a>
+      <a href="#" class="nav-link text-sm font-medium text-text-secondary">Docs</a>
+      <a href="#" class="btn-primary text-[13px] font-semibold px-3.5 py-1.5">Open Dashboard</a>
+    </div>
+    <!-- Mobile menu button (grid icon) -->
+    <button id="mobileMenuBtn" class="md:hidden ml-auto text-text-secondary" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <circle cx="5" cy="5" r="2.5"/>
+        <circle cx="15" cy="5" r="2.5"/>
+        <circle cx="5" cy="15" r="2.5"/>
+        <circle cx="15" cy="15" r="2.5"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Sidebar -->
+  <div id="mobileSidebarOverlay" class="mobile-sidebar-overlay"></div>
+  <aside id="mobileSidebar" class="mobile-sidebar">
+    <div class="p-4 border-b border-gray-800">
+      <span class="text-sm font-semibold text-white">Gridline</span>
+    </div>
+    <div class="py-2">
+      <a href="#" class="block px-4 py-3 text-sm text-text-muted hover:text-white transition-colors mobile-sidebar-link">Product</a>
+      <a href="#features" class="block px-4 py-3 text-sm text-text-muted hover:text-white transition-colors mobile-sidebar-link">Features</a>
+      <a href="#pricing" class="block px-4 py-3 text-sm text-text-muted hover:text-white transition-colors mobile-sidebar-link">Pricing</a>
+      <a href="#" class="block px-4 py-3 text-sm text-text-muted hover:text-white transition-colors mobile-sidebar-link">Docs</a>
+    </div>
+    <div class="px-4 mt-2">
+      <a href="#" class="btn-primary block text-center text-[13px] font-semibold px-3.5 py-2">Open Dashboard</a>
+    </div>
+  </aside>
+
+  <!-- Hero: Dashboard Mockup -->
+  <section class="pt-20 pb-8 md:pt-[120px] md:pb-12 px-4">
+    <div class="text-center mb-8">
+      <h1 class="text-[22px] md:text-[30px] font-semibold text-text-primary mb-3">Your operations, one glance away</h1>
+      <p class="text-[15px] text-text-secondary max-w-md mx-auto">A single pane of glass for every metric, incident, and integration your team depends on.</p>
+      <div class="mt-5 flex justify-center gap-3">
+        <a href="#" class="btn-primary text-[13px] font-semibold px-5 py-2">Start free trial</a>
+        <a href="#" class="text-[13px] font-medium text-primary border border-border rounded-md px-5 py-2 hover:bg-gray-50 transition-colors">View live demo</a>
+      </div>
+    </div>
+
+    <!-- Dashboard Mockup -->
+    <div class="max-w-[1024px] mx-auto w-[90%] md:w-[80%] bg-panel border border-border rounded-lg overflow-hidden shadow-sm" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div class="flex">
+        <!-- Sidebar (hidden on mobile) -->
+        <div class="hidden md:flex flex-col bg-sidebar text-white" style="width: 220px; min-height: 480px;">
+          <div class="px-4 py-4 border-b border-gray-800">
+            <span class="text-[13px] font-semibold">Gridline</span>
+          </div>
+          <nav class="flex-1 py-3">
+            <a href="#" class="flex items-center px-4 py-2.5 text-[13px] text-white bg-white/10 rounded-md mx-2">
+              <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+              Overview
+            </a>
+            <a href="#" class="flex items-center px-4 py-2.5 text-[13px] text-gray-400 hover:text-white mx-2">
+              <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+              Analytics
+            </a>
+            <a href="#" class="flex items-center px-4 py-2.5 text-[13px] text-gray-400 hover:text-white mx-2">
+              <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              Incidents
+            </a>
+            <a href="#" class="flex items-center px-4 py-2.5 text-[13px] text-gray-400 hover:text-white mx-2">
+              <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+              Integrations
+            </a>
+            <a href="#" class="flex items-center px-4 py-2.5 text-[13px] text-gray-400 hover:text-white mx-2">
+              <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              Settings
+            </a>
+          </nav>
+        </div>
+
+        <!-- Main dashboard content -->
+        <div class="flex-1 p-3 md:p-4">
+          <!-- Dashboard header bar -->
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-border">
+            <div class="flex items-center gap-3">
+              <span class="text-[13px] font-medium text-text-secondary">Overview</span>
+              <span class="text-[11px] text-text-muted">/</span>
+              <span class="text-[13px] text-text-muted">Last 30 days</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-green-400 status-dot"></span>
+              <span class="text-[11px] text-text-muted">All systems operational</span>
+            </div>
+          </div>
+
+          <!-- Metric Cards Row -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            <div class="border border-border rounded-md p-3 bg-panel dash-panel">
+              <p class="mockup-label">Total Events</p>
+              <p class="mockup-value counter" data-target="2847592">0</p>
+              <p class="mockup-small mt-1"><span class="text-green-500">+12.4%</span> vs last month</p>
+            </div>
+            <div class="border border-border rounded-md p-3 bg-panel dash-panel">
+              <p class="mockup-label">Active Users</p>
+              <p class="mockup-value counter" data-target="1284">0</p>
+              <p class="mockup-small mt-1"><span class="text-green-500">+3.1%</span> vs last month</p>
+            </div>
+            <div class="border border-border rounded-md p-3 bg-panel dash-panel">
+              <p class="mockup-label">Uptime</p>
+              <p class="mockup-value">99.98%</p>
+              <p class="mockup-small mt-1"><span class="inline-block w-1.5 h-1.5 rounded-full bg-green-400 status-dot mr-1"></span>Healthy</p>
+            </div>
+            <div class="border border-border rounded-md p-3 bg-panel dash-panel">
+              <p class="mockup-label">Incidents</p>
+              <p class="mockup-value counter" data-target="0">0</p>
+              <p class="mockup-small mt-1">0 open, 0 resolved</p>
+            </div>
+          </div>
+
+          <!-- Main Chart -->
+          <div class="border border-border rounded-md p-4 bg-panel mb-4 dash-panel">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[13px] font-medium text-text-primary">Event Volume</span>
+              <div class="flex items-center gap-4 text-[11px] text-text-muted">
+                <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-blue-400"></span>Events</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-green-400"></span>Processed</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 500 120" class="w-full h-auto">
+              <line x1="0" y1="30" x2="500" y2="30" stroke="#f3f4f6" stroke-width="0.5"/>
+              <line x1="0" y1="60" x2="500" y2="60" stroke="#f3f4f6" stroke-width="0.5"/>
+              <line x1="0" y1="90" x2="500" y2="90" stroke="#f3f4f6" stroke-width="0.5"/>
+              <text x="0" y="28" class="mockup-small" fill="#9ca3af" font-size="8">100k</text>
+              <text x="0" y="58" class="mockup-small" fill="#9ca3af" font-size="8">50k</text>
+              <text x="0" y="88" class="mockup-small" fill="#9ca3af" font-size="8">0</text>
+              <polyline class="chart-line" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                points="20,80 60,65 100,70 140,50 180,55 220,40 260,45 300,30 340,35 380,25 420,20 460,28 500,15"/>
+              <polyline class="chart-line" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation-delay: 0.3s;"
+                points="20,85 60,72 100,76 140,58 180,62 220,48 260,52 300,38 340,42 380,33 420,28 460,35 500,22"/>
+            </svg>
+            <div class="flex justify-between mt-2 text-[11px] text-text-muted px-4">
+              <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+            </div>
+          </div>
+
+          <!-- Activity feed (small) -->
+          <div class="border border-border rounded-md p-3 bg-panel dash-panel">
+            <p class="text-[13px] font-medium text-text-primary mb-2">Recent Activity</p>
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 text-[12px]">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-green-400 status-dot"></span>
+                <span class="text-text-secondary">Deploy <span class="font-medium text-text-primary">v2.14.0</span> completed</span>
+                <span class="text-text-muted ml-auto">2m ago</span>
+              </div>
+              <div class="flex items-center gap-2 text-[12px]">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 status-dot" style="animation-delay: 0.5s;"></span>
+                <span class="text-text-secondary">Alert rule <span class="font-medium text-text-primary">High Latency</span> updated</span>
+                <span class="text-text-muted ml-auto">15m ago</span>
+              </div>
+              <div class="flex items-center gap-2 text-[12px]">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 status-dot" style="animation-delay: 1s;"></span>
+                <span class="text-text-secondary">Integration <span class="font-medium text-text-primary">Datadog</span> synced</span>
+                <span class="text-text-muted ml-auto">1h ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separator -->
+  <hr class="border-border max-w-[1280px] mx-auto">
+
+  <!-- Feature Zoom Panels -->
+  <section id="features" class="max-w-[1280px] mx-auto px-4 md:px-6 py-12">
+    <div class="flex items-center gap-4 mb-8">
+      <span class="text-[13px] font-medium text-text-secondary">Features</span>
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+
+    <!-- Feature 1: Analytics (image left, text right) -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 mb-12">
+      <div class="md:col-span-3 border border-border rounded-lg p-4 bg-panel">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-border">
+          <span class="text-[13px] font-medium text-text-primary">Analytics</span>
+          <div class="flex gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+          </div>
+        </div>
+        <svg viewBox="0 0 400 100" class="w-full h-auto">
+          <rect x="20" y="80" width="30" height="20" rx="2" fill="#60a5fa" opacity="0.7"/>
+          <rect x="60" y="60" width="30" height="40" rx="2" fill="#60a5fa" opacity="0.7"/>
+          <rect x="100" y="45" width="30" height="55" rx="2" fill="#60a5fa" opacity="0.8"/>
+          <rect x="140" y="30" width="30" height="70" rx="2" fill="#6366f1"/>
+          <rect x="180" y="50" width="30" height="50" rx="2" fill="#60a5fa" opacity="0.7"/>
+          <rect x="220" y="35" width="30" height="65" rx="2" fill="#60a5fa" opacity="0.8"/>
+          <rect x="260" y="20" width="30" height="80" rx="2" fill="#6366f1"/>
+          <rect x="300" y="40" width="30" height="60" rx="2" fill="#60a5fa" opacity="0.7"/>
+          <rect x="340" y="15" width="30" height="85" rx="2" fill="#6366f1"/>
+        </svg>
+      </div>
+      <div class="md:col-span-2 flex flex-col justify-center">
+        <h3 class="text-xl font-semibold text-text-primary mb-3">Real-time analytics, zero delay</h3>
+        <p class="text-[15px] leading-relaxed text-text-secondary mb-4">Every event is processed, indexed, and queryable the moment it arrives. Build custom views on live data without waiting for batch jobs.</p>
+        <ul class="space-y-2 text-[14px] text-text-secondary">
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Sub-second query response</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Custom aggregation pipelines</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Shareable dashboard links</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Feature 2: Incident Management (text left, image right) -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 mb-12">
+      <div class="md:col-span-2 flex flex-col justify-center order-2 md:order-1">
+        <h3 class="text-xl font-semibold text-text-primary mb-3">Incident management, automated</h3>
+        <p class="text-[15px] leading-relaxed text-text-secondary mb-4">Route alerts to the right team, track MTTD and MTTR, and automate runbooks. Every incident gets a timeline, an owner, and a resolution.</p>
+        <ul class="space-y-2 text-[14px] text-text-secondary">
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>PagerDuty and Slack routing</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Post-mortem generation</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>SLA tracking</li>
+        </ul>
+      </div>
+      <div class="md:col-span-3 border border-border rounded-lg p-4 bg-panel order-1 md:order-2">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-border">
+          <span class="text-[13px] font-medium text-text-primary">Incidents</span>
+          <span class="text-[11px] text-text-muted">0 open</span>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-3 p-2 rounded border border-border text-[12px]">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-text-primary font-medium">INC-4201</span>
+            <span class="text-text-secondary">API latency spike — resolved</span>
+            <span class="ml-auto text-text-muted">2h ago</span>
+          </div>
+          <div class="flex items-center gap-3 p-2 rounded border border-border text-[12px]">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-text-primary font-medium">INC-4200</span>
+            <span class="text-text-secondary">Database failover triggered — resolved</span>
+            <span class="ml-auto text-text-muted">1d ago</span>
+          </div>
+          <div class="flex items-center gap-3 p-2 rounded border border-border text-[12px]">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-text-primary font-medium">INC-4199</span>
+            <span class="text-text-secondary">Certificate renewal failed — resolved</span>
+            <span class="ml-auto text-text-muted">3d ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 3: Integrations (image left, text right) -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 mb-12">
+      <div class="md:col-span-3 border border-border rounded-lg p-4 bg-panel">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-border">
+          <span class="text-[13px] font-medium text-text-primary">Integrations</span>
+          <span class="text-[11px] text-text-muted">24 connected</span>
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">AWS</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">Datadog</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">PagerDuty</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">Slack</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">GitHub</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">Jira</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">Grafana</span></div>
+          <div class="border border-border rounded p-3 text-center dash-panel"><span class="text-[11px] text-text-secondary">+17</span></div>
+        </div>
+      </div>
+      <div class="md:col-span-2 flex flex-col justify-center">
+        <h3 class="text-xl font-semibold text-text-primary mb-3">Every tool, one pipeline</h3>
+        <p class="text-[15px] leading-relaxed text-text-secondary mb-4">Connect your monitoring, CI/CD, cloud providers, and communication tools. Data flows in automatically with pre-built connectors.</p>
+        <ul class="space-y-2 text-[14px] text-text-secondary">
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>200+ pre-built connectors</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Webhook and REST API support</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Custom transformation rules</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Feature 4: Security (text left, image right) -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8">
+      <div class="md:col-span-2 flex flex-col justify-center order-2 md:order-1">
+        <h3 class="text-xl font-semibold text-text-primary mb-3">Security you can verify</h3>
+        <p class="text-[15px] leading-relaxed text-text-secondary mb-4">SOC 2 Type II, GDPR-compliant data handling, and audit logs for every action. Your data stays yours.</p>
+        <ul class="space-y-2 text-[14px] text-text-secondary">
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>End-to-end encryption</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>SSO with SAML 2.0</li>
+          <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>Role-based access control</li>
+        </ul>
+      </div>
+      <div class="md:col-span-3 border border-border rounded-lg p-4 bg-panel order-1 md:order-2">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-border">
+          <span class="text-[13px] font-medium text-text-primary">Security</span>
+          <span class="text-[11px] text-green-600 font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-400 status-dot"></span>Compliant</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="border border-border rounded p-3 dash-panel">
+            <p class="text-[11px] text-text-muted mb-1">SOC 2 Type II</p>
+            <p class="text-[14px] font-semibold text-text-primary flex items-center gap-1"><svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Certified</p>
+          </div>
+          <div class="border border-border rounded p-3 dash-panel">
+            <p class="text-[11px] text-text-muted mb-1">GDPR</p>
+            <p class="text-[14px] font-semibold text-text-primary flex items-center gap-1"><svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Compliant</p>
+          </div>
+          <div class="border border-border rounded p-3 dash-panel">
+            <p class="text-[11px] text-text-muted mb-1">Encryption</p>
+            <p class="text-[14px] font-semibold text-text-primary">AES-256</p>
+          </div>
+          <div class="border border-border rounded p-3 dash-panel">
+            <p class="text-[11px] text-text-muted mb-1">Audit Logs</p>
+            <p class="text-[14px] font-semibold text-text-primary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-400 status-dot"></span>Active</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separator -->
+  <hr class="border-border max-w-[1280px] mx-auto">
+
+  <!-- Testimonials as Dashboard Metric Cards -->
+  <section class="max-w-[1280px] mx-auto px-4 md:px-6 py-12">
+    <div class="flex items-center gap-4 mb-8">
+      <span class="text-[13px] font-medium text-text-secondary">Trusted by</span>
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="border border-border rounded-lg p-3 bg-panel dash-panel">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[11px] font-semibold text-text-primary bg-surface px-2 py-0.5 rounded border border-border">Meridian Health</span>
+        </div>
+        <p class="text-[14px] text-text-secondary leading-relaxed mb-2">"Gridline cut our incident response time by 60%. The dashboard gives every engineer the context they need."</p>
+        <p class="text-[13px] text-text-muted">Sarah Chen, VP Engineering</p>
+      </div>
+      <div class="border border-border rounded-lg p-3 bg-panel dash-panel">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[11px] font-semibold text-text-primary bg-surface px-2 py-0.5 rounded border border-border">Lattice Finance</span>
+        </div>
+        <p class="text-[14px] text-text-secondary leading-relaxed mb-2">"We migrated from three monitoring tools to Gridline in a weekend. The integrations just work."</p>
+        <p class="text-[13px] text-text-muted">Marcus Reeves, CTO</p>
+      </div>
+      <div class="border border-border rounded-lg p-3 bg-panel dash-panel">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[11px] font-semibold text-text-primary bg-surface px-2 py-0.5 rounded border border-border">Vertex Labs</span>
+        </div>
+        <p class="text-[14px] text-text-secondary leading-relaxed mb-2">"The product feels like it was built by people who actually run infrastructure. Nothing is overdesigned."</p>
+        <p class="text-[13px] text-text-muted">Anika Patel, SRE Lead</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separator -->
+  <hr class="border-border max-w-[1280px] mx-auto">
+
+  <!-- Pricing Section (Settings Panel Style) -->
+  <section id="pricing" class="max-w-[1280px] mx-auto px-4 md:px-6 py-12">
+    <div class="flex items-center gap-4 mb-6">
+      <span class="text-[13px] font-medium text-text-secondary">Pricing</span>
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+
+    <!-- Monthly/Annual toggle -->
+    <div class="flex items-center justify-center gap-3 mb-8">
+      <span id="monthlyLabel" class="text-[13px] font-medium text-text-primary">Monthly</span>
+      <button id="billingToggle" class="toggle-track" role="switch" aria-checked="false" aria-label="Toggle annual billing">
+        <span class="toggle-knob"></span>
+      </button>
+      <span id="annualLabel" class="text-[13px] font-medium text-text-muted">Annual <span class="text-[11px] text-green-600">Save 20%</span></span>
+    </div>
+
+    <div class="border border-border rounded-lg bg-panel overflow-hidden">
+      <!-- Header row -->
+      <div class="hidden md:grid md:grid-cols-3 border-b border-border">
+        <div class="p-4 border-r border-border">
+          <p class="text-[16px] font-semibold text-text-primary">Free</p>
+          <p class="text-[11px] text-text-muted">For individuals and small teams</p>
+        </div>
+        <div class="p-4 border-r border-border" style="border-top: 2px solid #6366f1; background: #f5f3ff;">
+          <p class="text-[16px] font-semibold text-text-primary">Pro</p>
+          <p class="text-[11px] text-text-muted">For growing engineering teams</p>
+        </div>
+        <div class="p-4">
+          <p class="text-[16px] font-semibold text-text-primary">Enterprise</p>
+          <p class="text-[11px] text-text-muted">For organizations at scale</p>
+        </div>
+      </div>
+
+      <!-- Pricing row -->
+      <div class="grid grid-cols-1 md:grid-cols-3">
+        <!-- Free -->
+        <div class="p-4 border-b md:border-b-0 md:border-r border-border">
+          <div class="md:hidden mb-2">
+            <p class="text-[16px] font-semibold text-text-primary">Free</p>
+            <p class="text-[11px] text-text-muted">For individuals and small teams</p>
+          </div>
+          <p class="text-[28px] font-semibold text-text-primary mb-1">$0<span class="text-[14px] text-text-muted font-normal">/mo</span></p>
+          <ul class="space-y-2 mt-4 text-[14px]">
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">5 dashboards</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">10k events/day</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">7-day retention</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="#d1d5db" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-muted">SSO</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="#d1d5db" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-muted">Priority support</span></li>
+          </ul>
+          <a href="#" class="btn-primary block text-center mt-6 py-2 text-[13px] font-semibold" style="background: #f3f4f6; color: #111827;">Get started</a>
+        </div>
+        <!-- Pro -->
+        <div class="p-4 border-b md:border-b-0 md:border-r border-border" style="background: #f5f3ff;">
+          <div class="md:hidden mb-2" style="border-top: 2px solid #6366f1; padding-top: 8px;">
+            <p class="text-[16px] font-semibold text-text-primary">Pro</p>
+            <p class="text-[11px] text-text-muted">For growing engineering teams</p>
+          </div>
+          <p class="text-[28px] font-semibold text-text-primary mb-1 price-display">$29<span class="text-[14px] text-text-muted font-normal">/mo</span></p>
+          <ul class="space-y-2 mt-4 text-[14px]">
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Unlimited dashboards</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Unlimited events</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">90-day retention</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">SSO</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Priority support</span></li>
+          </ul>
+          <a href="#" class="btn-primary block text-center mt-6 py-2 text-[13px] font-semibold">Upgrade</a>
+        </div>
+        <!-- Enterprise -->
+        <div class="p-4">
+          <div class="md:hidden mb-2">
+            <p class="text-[16px] font-semibold text-text-primary">Enterprise</p>
+            <p class="text-[11px] text-text-muted">For organizations at scale</p>
+          </div>
+          <p class="text-[28px] font-semibold text-text-primary mb-1">Custom</p>
+          <ul class="space-y-2 mt-4 text-[14px]">
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Everything in Pro</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Unlimited retention</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">SAML SSO</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Dedicated CSM</span></li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span class="text-text-secondary">Custom SLA</span></li>
+          </ul>
+          <a href="#" class="btn-primary block text-center mt-6 py-2 text-[13px] font-semibold" style="background: #f3f4f6; color: #111827;">Talk to sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separator -->
+  <hr class="border-border max-w-[1280px] mx-auto">
+
+  <!-- Final CTA -->
+  <section class="max-w-[1280px] mx-auto px-4 md:px-6 py-16 text-center relative overflow-hidden">
+    <div class="relative z-10">
+      <h2 class="text-xl md:text-2xl font-semibold text-text-primary mb-3">Your operations deserve better visibility</h2>
+      <p class="text-[15px] text-text-secondary mb-6 max-w-md mx-auto">Start free. See everything. Upgrade when you are ready.</p>
+      <a href="#" class="btn-primary inline-block text-[13px] font-semibold px-6 py-2.5">Open Dashboard</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-sidebar border-t border-gray-800" style="height: 48px;">
+    <div class="max-w-[1280px] mx-auto h-full flex items-center justify-between px-4 md:px-6">
+      <span class="text-[14px] font-semibold text-white">Gridline</span>
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#" class="text-[14px] text-text-muted hover:text-white transition-colors">Product</a>
+        <a href="#" class="text-[14px] text-text-muted hover:text-white transition-colors">Docs</a>
+        <a href="#" class="text-[14px] text-text-muted hover:text-white transition-colors">Status</a>
+      </div>
+      <span class="text-[12px] text-text-muted">&copy; 2026 Gridline</span>
+    </div>
+  </footer>
+
+  <script>
+    // Counter animation
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        if (target === 0) return;
+        const duration = 2000;
+        const start = Date.now();
+        const step = () => {
+          const elapsed = Date.now() - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.floor(eased * target);
+          counter.textContent = current.toLocaleString();
+          if (progress < 1) requestAnimationFrame(step);
+          else counter.textContent = target.toLocaleString();
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    // Run counters on page load
+    animateCounters();
+
+    // Billing toggle
+    const toggle = document.getElementById('billingToggle');
+    const monthlyLabel = document.getElementById('monthlyLabel');
+    const annualLabel = document.getElementById('annualLabel');
+
+    toggle.addEventListener('click', () => {
+      const isAnnual = toggle.classList.toggle('active');
+      toggle.setAttribute('aria-checked', isAnnual);
+      monthlyLabel.classList.toggle('text-text-primary', !isAnnual);
+      monthlyLabel.classList.toggle('text-text-muted', isAnnual);
+      annualLabel.classList.toggle('text-text-primary', isAnnual);
+      annualLabel.classList.toggle('text-text-muted', !isAnnual);
+
+      const priceDisplay = document.querySelector('.price-display');
+      if (isAnnual) {
+        priceDisplay.innerHTML = '$23<span class="text-[14px] text-text-muted font-normal">/mo</span>';
+      } else {
+        priceDisplay.innerHTML = '$29<span class="text-[14px] text-text-muted font-normal">/mo</span>';
+      }
+    });
+
+    // Mobile sidebar
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileSidebar = document.getElementById('mobileSidebar');
+    const mobileSidebarOverlay = document.getElementById('mobileSidebarOverlay');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileSidebar.classList.add('open');
+      mobileSidebarOverlay.classList.add('visible');
+    });
+
+    mobileSidebarOverlay.addEventListener('click', () => {
+      mobileSidebar.classList.remove('open');
+      mobileSidebarOverlay.classList.remove('visible');
+    });
+
+    document.querySelectorAll('.mobile-sidebar-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileSidebar.classList.remove('open');
+        mobileSidebarOverlay.classList.remove('visible');
+      });
+    });
+  </script>
+</body>
+</html>

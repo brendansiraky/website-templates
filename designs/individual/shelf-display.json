@@ -1,0 +1,68 @@
+{
+  "id": "shelf-display",
+  "name": "Shelf Display",
+  "one_liner": "A conversion-obsessed product theater where every scroll reveals another reason to click Add to Cart.",
+  "meta": {
+    "style_tags": [
+      "Grid Layout",
+      "Minimal",
+      "Monochrome",
+      "Corporate"
+    ],
+    "mood": [
+      "Shoppable",
+      "Clean",
+      "Aspirational"
+    ],
+    "energy": "medium",
+    "density": "dense",
+    "formality": "moderate",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "D2C consumer products",
+      "Physical goods",
+      "Subscription boxes"
+    ],
+    "avoid_for": [
+      "B2B services",
+      "Developer tools"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Apple Store meets Aesop. A product-first showcase built on crisp white surfaces, uniform 1:1 product grids, and horizontal scroll carousels. The UI disappears so products become the entire visual palette. Typography is functional and stays out of the way -- product photography does all the heavy lifting. A persistent sticky CTA bar ensures conversion intent is never more than a glance away.",
+    "css_techniques": [
+      "scroll-snap-type: x mandatory for horizontal product carousels",
+      "aspect-ratio: 1/1 for uniform square product cards",
+      "object-fit: cover for consistent product image framing",
+      "position: sticky for persistent CTA bar at bottom of viewport",
+      "CSS Grid auto-fill with minmax(280px, 1fr) for responsive product grids"
+    ],
+    "animation_approach": "Restrained and functional. Product cards scale to 1.03 on hover with transition: transform 0.3s ease. Horizontal carousels scroll with scroll-behavior: smooth and snap to items. Product images crossfade on hover to show alternate angle (opacity transition, 0.4s). No scroll-triggered entrance animations -- products should be visible immediately. Sticky CTA bar slides up with transform: translateY on first scroll.",
+    "grid_philosophy": "Strict uniform grid. Products sit in a responsive grid using auto-fill, minmax(280px, 1fr) so cards are always the same size. Every product card is a perfect square (aspect-ratio: 1/1) with the image filling 70% of the card height and text below. Horizontal carousels use scroll-snap-type: x mandatory with each item being exactly viewport-width / 3.5 wide. Alignment is meticulous: every product card in a row aligns at the image boundary and text baseline.",
+    "hero": {
+      "spatial_layout": "Product image dominates: a single hero product shot fills 65-70% of the viewport height, centered. Above the image: brand name in 14px uppercase tracked text. Below the image: one-line value prop (24px) and a prominent Shop Now CTA button (48px height, full black fill). Total hero height: 90vh. Negative space on sides (10vw padding) frames the product.",
+      "typography": "Functional sans-serif only (e.g., Helvetica Neue, SF Pro, or Inter). Hero headline: 24-32px, font-weight 500, not oversized -- the product image is the headline. Brand name: 14px, uppercase, letter-spacing 0.12em, font-weight 600. Product descriptions: 15px, font-weight 400, line-height 1.5. Price: 20px, font-weight 600. The typography hierarchy serves the product, never competes with it.",
+      "image_treatment": "Crisp product photography on pure white or very light (#f5f5f0) backgrounds. Images are studio-lit with soft shadows. No filters, no overlays, no duotone. Products are shown at a slight angle (15-20 degrees) for dimensionality. Hero image is full-resolution, no compression artifacts. Object-fit: contain ensures the full product is visible."
+    },
+    "section_pattern": {
+      "rhythm": "Predictable commercial rhythm. Hero product (90vh) -> horizontal scroll carousel of 4-8 products (60vh) -> full-width lifestyle image break (70vh) -> product grid 2x3 or 3x3 (auto height) -> testimonials with product photos (50vh) -> sticky CTA footer. Each section flows into the next with 80px padding. One lifestyle image break prevents monotony.",
+      "feature_display": "Product grids in rows of 2, 3, or 4 depending on viewport. Each card: square image (aspect-ratio: 1/1), 12px gap below image, product name (16px, font-weight 500), one-line description (14px, color #737373), price (18px, font-weight 600). Horizontal carousels show 3.5 items (half-item visible as scroll hint). No feature descriptions longer than 2 lines.",
+      "testimonials": "Horizontal layout: customer photo (circle, 64px) with a small product image (40px, square) next to it, quote in 16px text (max 2 lines), customer name in 13px caps. Displayed in a 3-column grid or horizontal scroll. Clean white card backgrounds with 1px #e5e5e5 border. No large decorative quotation marks.",
+      "pricing": "NOT displayed as traditional pricing tiers. Instead, product comparison: side-by-side product cards (2-3 items) with size/variant options below each. If subscription pricing exists, it appears as a toggle (one-time / subscribe) directly on product cards. Price is prominent: 24px, bold, left-aligned within the card."
+    },
+    "visual_texture": "Deliberately absent. Surfaces are flat white or off-white (#f5f5f0). No grain, no noise, no gradients on backgrounds. The only shadows are very subtle product shadows (box-shadow: 0 2px 8px rgba(0,0,0,0.06)). Borders are 1px #e5e5e5 when needed. The product photography IS the texture -- everything else recedes. Cards have no visible border-radius or max 4px.",
+    "spacing_philosophy": "Tight but breathable. Product grid gap: 16px. Card internal padding: 16px bottom (image has 0 padding, bleeds to card edges). Section padding: 80px top/bottom. Max container width: 1200px. Horizontal carousel gap: 16px between items. The density is commercial (more products visible = more chances to buy) but never cramped.",
+    "color_approach": "Product-neutral. Base is white (#ffffff) and off-white (#f5f5f0). Text is near-black (#171717) and mid-gray (#737373). CTAs are solid black fill with white text. There is NO brand accent color -- the products themselves provide all color. Hover states add a subtle warm shift (background: #fafaf8). This neutrality ensures every product looks its best regardless of its own color palette.",
+    "footer": "Functional e-commerce footer. Four columns: Shop (product categories), About (brand story links), Support (FAQ, shipping, returns), Newsletter signup (email input + submit). Background: #171717 with #a3a3a3 text. Bottom bar: payment icons, copyright, legal links in 12px. Dense but organized. Height approximately 300px.",
+    "navigation": "Sticky top nav, 56px height, background: #ffffff with 1px solid #e5e5e5 bottom border. No border-radius, no shadow -- completely flat and invisible. Logo left: text wordmark in 16px Inter or Helvetica Neue, font-weight 600, letter-spacing 0.04em, #171717. Links right: 14px font-weight 500, #737373, 28px gap between items. Hover on links: color shifts to #171717 over 150ms ease. One persistent 'Shop Now' CTA button right-most: 36px height, background #171717, color #ffffff, font-weight 600, 14px, border-radius 4px (max for this system). No icons in the nav. Mobile: minimal hamburger icon (three 1.5px lines, #171717, 20px wide). Mobile menu: full-width white dropdown, links at 48px row height in 16px font-weight 500, bottom-bordered with 1px #e5e5e5. Cart icon (outline style) sits to the right of the CTA. The nav is invisible infrastructure -- it must never compete with product imagery for attention.",
+    "responsive_behavior": "Breakpoints: 1200px (desktop), 768px (tablet), 480px (mobile). Product grid shifts from auto-fill minmax(280px, 1fr) to 2 columns at tablet and single column at mobile, but product cards always maintain aspect-ratio: 1/1. Horizontal carousels show 3.5 items at desktop, 2.5 at tablet, 1.3 at mobile -- the partial item is always visible as a scroll hint. Hero product image scales to fit viewport width minus 32px padding at mobile, maintaining object-fit: contain. Hero headline stays 24-32px (doesn't need to scale -- it's deliberately understated). Full-width lifestyle image breaks become 70vh at desktop, 50vh at tablet, 40vh at mobile with object-fit: cover maintaining the crop. Section padding reduces from 80px to 48px at tablet and 32px at mobile. Grid gap stays 16px at all sizes. Product card text: name stays 16px, description stays 14px, price stays 18px -- nothing scales because the typography is already functional-sized. Sticky CTA bar stays fixed at bottom across all breakpoints. What NEVER changes: white/neutral backgrounds, square product aspect ratios, 1px borders, flat surfaces, and the persistent sticky CTA.",
+    "micro_copy_tone": "Minimal, functional, and conversion-focused -- every word earns its space on the page. CTA buttons: 'Shop Now', 'Add to Cart', 'Buy', 'Subscribe & Save'. Navigation links: 'Shop', 'About', 'Journal', 'Support'. Section eyebrows: none -- product sections need no introduction. Product descriptions max 10 words: 'Handcrafted. Minimal. Built to last.' or 'Our best-selling everyday essential.' Pricing copy: '$48' (just the number, no 'Starting at' or 'Only'). Subscription toggle: 'One-time' | 'Subscribe'. Empty cart: 'Your cart is empty.' Loading: a simple skeleton shimmer, no text. The voice is premium retail -- confident, sparse, never salesy. No exclamation marks, no 'amazing' or 'incredible', no emoji. The products speak for themselves and the copy simply labels things.",
+    "section_transitions": "No visible transitions between sections. Sections are separated by exactly 80px of white space and nothing else -- no borders, no rules, no color changes, no gradients. The white negative space IS the separator. Between the product grid and a lifestyle image break: zero separator, the image spans full-width and the change in visual content provides the transition. Between the lifestyle image and the next product section: 80px white space resumes. The only exception is the sticky CTA bar at the bottom, which has a 1px solid #e5e5e5 top border and subtle box-shadow: 0 -2px 8px rgba(0,0,0,0.04). The austerity of the transitions keeps all attention on the products. No decorative elements exist between sections.",
+    "interactive_states": "Product cards: hover triggers transform: scale(1.03) over 300ms ease, no shadow changes (shadows are nearly absent in this system). Product image on hover: crossfades to alternate product angle via opacity transition on a stacked second image, 400ms ease. Buttons: 'Shop Now' CTA hover shifts from #171717 to #404040 background over 150ms ease. Focus: 2px solid #171717 outline with 2px outline-offset -- simple and high-contrast. Active/pressed: background darkens to #000000, transform: scale(0.98), 100ms. Disabled: background #e5e5e5, color #a3a3a3, cursor not-allowed. Links: hover shifts from #737373 to #171717, no underline change. Form inputs (newsletter, search): focus adds 2px solid #171717 border replacing the default 1px #e5e5e5 border, no glow, no shadow. Cart icon: hover fills from outline to solid over 200ms. Lifestyle images, product photography, and decorative elements are NOT interactive. All timing is ease or ease-out -- no spring physics, no bounce, nothing playful. The interactions are as restrained as the visual design.",
+    "anti_patterns": [
+      "Must NOT use colored backgrounds behind product images -- always white or neutral",
+      "Must NOT include text blocks longer than 2 lines per product description",
+      "Must NOT use decorative elements (illustrations, shapes, patterns) that compete with product photography"
+    ]
+  }
+}

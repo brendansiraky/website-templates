@@ -1,0 +1,69 @@
+{
+  "id": "paper-fold",
+  "name": "Paper Fold",
+  "one_liner": "A tactile origami-inspired layout where sections fold and layer like sheets of fine stationery.",
+  "meta": {
+    "style_tags": [
+      "Minimal",
+      "Pattern",
+      "Greyscale",
+      "Grid Layout",
+      "Japanese"
+    ],
+    "mood": [
+      "Tactile",
+      "Crafted",
+      "Contemplative"
+    ],
+    "energy": "low",
+    "density": "moderate",
+    "formality": "high",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "Stationery brands",
+      "Architecture firms",
+      "Artisan products"
+    ],
+    "avoid_for": [
+      "Gaming products",
+      "Fast-paced tech startups"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A Japandi-influenced material design where every surface feels like high-quality paper stock. Sections stack like physical pages with visible shadow edges creating literal depth. Subtle noise texture overlays simulate paper grain. Angled clip-path edges on sections suggest folded corners. The palette is exclusively warm neutrals: cream, warm gray, kraft brown. The effect is opening a beautifully designed hardcover book.",
+    "css_techniques": [
+      "box-shadow with 4-5 layered values for paper-stack depth illusion",
+      "transform: perspective(800px) rotateX(1-2deg) for subtle fold illusion on hover",
+      "clip-path: polygon() for angled section top-edges simulating folded paper",
+      "background-image: url(noise.svg) at 5-8% opacity for paper texture overlay",
+      "CSS @keyframes for gentle unfold animations (rotateX from 3deg to 0deg) on scroll entry"
+    ],
+    "animation_approach": "Gentle and material-realistic. Sections unfold into view with a subtle rotateX(3deg) to rotateX(0deg) animation over 800ms with ease-out easing, simulating a page being laid flat. Hover on cards triggers a perspective(800px) rotateX(2deg) lift with a 400ms transition, as if picking up the edge of a page. No bouncing, no scaling, no opacity fades -- all motion references physical paper movement.",
+    "grid_philosophy": "Single-column centered layout at max-width 720px, mimicking a book page. Sections are stacked vertically with overlapping shadow edges (negative margin-top: -4px) so each page appears to sit on top of the previous one. Occasional inset cards (max-width 560px, centered) styled as folded notes within the page. No multi-column grids -- the restraint of a single column is the point.",
+    "hero": {
+      "spatial_layout": "A 'first page' occupying 85vh. Content centered vertically and horizontally within a cream-colored surface with visible paper-stack shadows on left and right edges (box-shadow layers creating 4-5 stacked page illusion beneath). Headline at vertical center, thin 1px horizontal rule below, then a brief 2-line paragraph. Shadow edges extend 3-4px on each side suggesting pages underneath.",
+      "typography": "Refined sans-serif (e.g., DM Sans or Instrument Sans) at 36-48px for headline -- deliberately smaller than most heroes to feel bookish and considered. Body text at 17px with letter-spacing +0.02em and line-height 1.7. No uppercase, no bold extremes. Weight range: 400-500 only. The typography whispers rather than shouts.",
+      "image_treatment": "Minimal to none in the hero. If present, images are small (40% width), desaturated, printed on what appears to be paper (noise texture overlay applied via mix-blend-mode: multiply). Images have soft 2px warm-gray borders. Never full-bleed, never glossy."
+    },
+    "section_pattern": {
+      "rhythm": "Sections stack like pages in a notebook. Each section is a distinct paper sheet with an angled top edge (clip-path cutting 2-4deg angle) and 4-5 layer box-shadow beneath. Heights vary between 60vh and 90vh. The stacking creates a visible paper pile that grows as you scroll.",
+      "feature_display": "Features presented as paragraphs within the page, separated by thin 1px warm-gray horizontal rules. Each feature has a small kraft-brown label (12px uppercase, tracked 0.1em) above a 20px description paragraph. No cards, no icons, no grids -- just elegant typeset text on paper.",
+      "testimonials": "A single testimonial per page, styled as a handwritten-feeling inset card (560px max-width, centered, rotated -0.5deg, deeper shadow suggesting a loose note). Quote in 22px italic serif. Attribution in 13px small-caps sans-serif below a thin rule.",
+      "pricing": "Presented as a single page with three tiers laid out vertically (not side-by-side). Each tier separated by a horizontal rule. Tier name in 14px uppercase tracked sans, price in 28px, feature list in 15px with bullet points. The recommended tier has a kraft-brown left border (3px solid). Clean, readable, like a printed price list."
+    },
+    "visual_texture": "Paper noise texture (SVG or PNG at 5-8% opacity via background-image with mix-blend-mode: multiply) applied to every surface. Box-shadows use warm-tinted colors: rgba(180, 170, 155, 0.15) in 4-5 stacked layers offset by 1px each to create a convincing paper-stack edge. Borders are rare; when used, they are 1px solid in warm gray #d4cfc8. No gradients, no glass, no transparency.",
+    "spacing_philosophy": "80px padding top and bottom within each page section. 48px between content elements within a page. 0px between page sections (they overlap via shadow, creating a continuous stack). Side margins: 10vw (narrowing the content area to feel like a book page). Line-height 1.7 for body. Letter-spacing +0.02em throughout. Everything measured, nothing rushed.",
+    "color_approach": "Exclusively warm monochromatic material palette. Paper whites (not blue-white), warm grays, and a single kraft brown accent for small details (rules, labels, selected borders). All colors reference physical paper and cardboard materials. No bright colors, no cool tones. The warmth comes from yellow/brown undertones in every shade.",
+    "footer": "A final 'back cover' page: darker warm gray (#e8e4df) paper surface with centered logo, single line of navigation links in 13px, and a thin kraft-brown rule above. Minimal, like the colophon of a well-designed book. Shadow edges visible on top only, suggesting the stack of pages above.",
+    "navigation": "Static position at the top of the first paper page, not fixed or sticky -- it scrolls away naturally like a header printed on the first sheet. Centered layout: logo (text-only, 15px DM Sans or Instrument Sans, weight 500, letter-spacing 0.08em) centered above a thin 1px warm-gray (#d4cfc8) horizontal rule, with 3-4 nav links below in 13px, weight 400, letter-spacing 0.06em, separated by 32px horizontal spacing. Background is the same cream paper surface as the hero with the noise texture overlay. Hover on links: a subtle 1px kraft-brown underline fades in over 400ms ease-out, text-underline-offset: 6px. No color change on hover, just the quiet appearance of the rule. On mobile: links collapse into a small centered dropdown triggered by a minimal '+ Menu' text button in 12px uppercase -- the dropdown is a paper-textured box with the same layered box-shadow as the page cards, appearing as a folded note. The nav feels like a table of contents in a well-typeset book.",
+    "responsive_behavior": "Single breakpoint at 640px. Above 640px: single-column layout at max-width 720px, 10vw side margins, full paper-stack shadow edges visible on both sides. Below 640px: max-width becomes 100vw with 24px side padding, paper-stack shadows reduced to 2 layers (from 4-5) to save visual space, but the warm-gray shadow tint remains. Hero headline drops from 36-48px to 28-32px. Body text stays at 17px -- readability on the narrow column is already optimized by the bookish single-column layout. Section padding reduces from 80px to 48px top/bottom. The inset testimonial cards (560px max-width) become full-width within the page but retain their slight -0.5deg rotation and deeper shadow. Pricing tiers remain vertical (they already are), so no reflow needed. What NEVER changes: the paper noise texture overlay, the warm monochromatic palette, the 1px warm-gray rules, the clip-path angled top edges on sections, and the layered box-shadow page-stack illusion. The book metaphor holds at every size -- it simply becomes a smaller book.",
+    "micro_copy_tone": "Quiet, considered, literate. CTA examples: 'Learn more', 'View details', 'Continue reading', 'Begin'. Navigation links: 'About', 'Work', 'Process', 'Contact' -- formal but not corporate, like chapter titles. Section labels in 12px uppercase kraft-brown: 'Our Approach', 'Selected Work', 'Kind Words' -- noun phrases, never imperative verbs. Empty states: 'Nothing here yet' in 15px italic serif, centered. Pricing CTAs: 'Choose this plan' in 14px, understated. The voice is a well-edited book jacket -- every word has been weighed. No slang, no urgency, no exclamation marks, no emoji. It assumes the reader arrived with intention and rewards their patience with clarity.",
+    "section_transitions": "Sections overlap by -4px via negative margin-top, with each new section's paper surface sitting on top of the previous one via incrementing z-index. The top edge of each section uses clip-path: polygon(0 8px, 3% 0, 100% 4px, 100% 100%, 0 100%) creating a subtle 4-8px angled fold line that suggests the paper was creased before being laid down. The layered box-shadow (4-5 layers of rgba(180, 170, 155, 0.15) offset 1px each) on each section reinforces the physical stacking. No hard borders between sections, no color shifts, no SVG shapes. The transition IS the shadow edge where one page meets the next. On scroll, the unfold animation (rotateX(3deg) to 0deg over 800ms) on entering sections creates the feeling of each page being turned and laid flat.",
+    "interactive_states": "Buttons: on hover, a 1px kraft-brown (#b8a990) bottom border fades in over 400ms ease-out (not a full background change). Focus-visible: 2px solid warm-gray (#d4cfc8) outline with 4px outline-offset, matching the paper border language. Active/pressed: background shifts to a slightly darker cream (#ede8e1) over 100ms. Disabled: text at 40% opacity, no other change. Cards (inset notes): on hover, perspective(800px) rotateX(2deg) creates a page-lift effect over 400ms ease-out, box-shadow deepens by one additional layer. Links in body text: hover reveals a 1px kraft-brown underline via text-decoration with text-underline-offset: 5px, transitioning over 300ms. Form inputs: focus adds a 1px kraft-brown border replacing the default warm-gray, no glow, no ring expansion. The horizontal rules between features and the page shadows are NOT interactive and must never respond to hover. All motion is gentle -- no transform exceeds 2deg, no transition is faster than 300ms.",
+    "anti_patterns": [
+      "Must NOT use solid color blocks or gradient backgrounds -- all surfaces must feel like paper",
+      "Must NOT use any saturated or digital-feeling colors (no blue, no green, no purple)",
+      "Must NOT break the paper metaphor with glass effects, glow, neon, or transparency"
+    ]
+  }
+}

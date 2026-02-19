@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meridian — The Platform Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'serif'],
+            body: ['"Inter"', 'sans-serif'],
+            mono: ['"DM Mono"', 'monospace'],
+          },
+          colors: {
+            dark: '#0c0c0c',
+            light: '#f5f5f5',
+            muted: '#a3a3a3',
+            amber: '#c2956a',
+            cream: '#faf8f2',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0c0c0c;
+      color: #f5f5f5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .nav-fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 32px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .nav-fixed > * {
+      pointer-events: auto;
+    }
+
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #a3a3a3;
+      text-decoration: none;
+      transition: color 300ms ease;
+    }
+
+    .nav-logo:hover {
+      color: #f5f5f5;
+    }
+
+    .chapter-indicator {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: #a3a3a3;
+      letter-spacing: 0.1em;
+    }
+
+    /* Chapter containers */
+    .chapter {
+      position: relative;
+      width: 100%;
+    }
+
+    .chapter-sticky {
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Text container */
+    .text-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 5vw;
+    }
+
+    /* Chapter number */
+    .chapter-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #c2956a;
+    }
+
+    /* Display heading */
+    .display-heading {
+      font-family: 'DM Serif Display', serif;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    /* Amber accent line */
+    .amber-line {
+      width: 48px;
+      height: 2px;
+      background: #c2956a;
+    }
+
+    /* Hero words */
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 400ms ease, transform 400ms ease;
+    }
+
+    .hero-word.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cinematic image */
+    .cinema-image {
+      width: 100vw;
+      aspect-ratio: 21/9;
+      background: linear-gradient(135deg, #1a1a1a, #0c0c0c, #1a1a1a);
+      filter: saturate(0.85) brightness(0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cinema-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #0c0c0c 0%, transparent 30%, transparent 70%, #0c0c0c 100%);
+    }
+
+    /* Scroll-triggered fade */
+    .scroll-fade {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 800ms ease, transform 800ms ease;
+    }
+
+    .scroll-fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Quote */
+    .quote-text {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 28px;
+      line-height: 1.5;
+      position: relative;
+      padding-left: 24px;
+      border-left: 2px solid #c2956a;
+    }
+
+    /* Stat value */
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 64px;
+      font-weight: 500;
+      color: #c2956a;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #a3a3a3;
+      margin-top: 12px;
+    }
+
+    /* Scroll chevron */
+    @keyframes bobChevron {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50% { transform: translateY(8px); opacity: 0.8; }
+    }
+
+    .scroll-chevron {
+      animation: bobChevron 2s ease-in-out infinite;
+    }
+
+    /* Button */
+    .cta-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border: 1px solid #a3a3a3;
+      color: #f5f5f5;
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 300ms ease, color 300ms ease, background 300ms ease;
+    }
+
+    .cta-btn:hover {
+      border-color: #c2956a;
+      color: #c2956a;
+    }
+
+    .cta-btn:active {
+      background: rgba(194, 149, 106, 0.1);
+    }
+
+    .cta-btn:focus-visible {
+      outline: 1px solid #c2956a;
+      outline-offset: 4px;
+    }
+
+    /* Footer */
+    .footer-bar {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: #a3a3a3;
+      padding: 32px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-bar a {
+      color: #a3a3a3;
+      text-decoration: none;
+      transition: color 300ms ease;
+    }
+
+    .footer-bar a:hover {
+      color: #f5f5f5;
+    }
+
+    /* Black breath frame */
+    .breath-frame {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0c0c0c;
+    }
+
+    /* Cream section */
+    .cream-section .chapter-sticky {
+      background: #faf8f2;
+      color: #0c0c0c;
+    }
+
+    .cream-section .quote-text {
+      color: #0c0c0c;
+    }
+
+    /* Pricing row */
+    .pricing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(163, 163, 163, 0.15);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 600ms ease, transform 600ms ease;
+    }
+
+    .pricing-row.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .display-heading { font-size: 56px !important; }
+      .cinema-image { aspect-ratio: 16/9; }
+      .stat-value { font-size: 48px; }
+      .quote-text { font-size: 24px; }
+    }
+
+    @media (max-width: 640px) {
+      .display-heading { font-size: 38px !important; }
+      .cinema-image { aspect-ratio: 4/3; }
+      .stat-value { font-size: 40px; }
+      .quote-text { font-size: 20px; }
+      .hero-word { transition-duration: 300ms; }
+      .nav-fixed { padding: 20px 5vw; }
+      .text-container { max-width: 90vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav-fixed">
+    <a href="#" class="nav-logo">Meridian</a>
+    <div class="chapter-indicator" id="chapterIndicator">01 / 06</div>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 1: HERO - Word by word reveal -->
+  <!-- ============================================ -->
+  <div class="chapter" style="height: 250vh;" id="chapter1">
+    <div class="chapter-sticky" style="background: #0c0c0c;">
+      <div class="text-container" style="text-align: center;">
+        <p class="chapter-number" style="margin-bottom: 32px;">Chapter 01</p>
+        <h1 class="display-heading" id="heroHeadline" style="font-size: 80px; margin-bottom: 40px;">
+          <span class="hero-word">The</span>
+          <span class="hero-word">infrastructure</span>
+          <span class="hero-word">your</span>
+          <span class="hero-word">ambition</span>
+          <span class="hero-word">deserves</span>
+        </h1>
+        <p id="heroSub" style="font-size: 18px; color: #a3a3a3; line-height: 1.6; max-width: 480px; margin: 0 auto; opacity: 0; transition: opacity 800ms ease;">
+          Meridian was built for teams who think in decades, not quarters. This is how it works.
+        </p>
+      </div>
+
+      <!-- Cinema image fades in -->
+      <div id="heroImage" style="margin-top: 60px; width: 80vw; max-width: 1000px; opacity: 0; transition: opacity 1000ms ease;">
+        <div class="cinema-image" style="border-radius: 4px;">
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1;">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none" style="opacity: 0.15;">
+              <circle cx="40" cy="40" r="38" stroke="#f5f5f5" stroke-width="1"/>
+              <polygon points="33,24 58,40 33,56" fill="#f5f5f5" opacity="0.3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-chevron" style="position: absolute; bottom: 40px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="1.5">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- BLACK BREATH FRAME -->
+  <!-- ============================================ -->
+  <div class="breath-frame">
+    <span class="chapter-number">Chapter 02</span>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 2: THE PROBLEM - Stats -->
+  <!-- ============================================ -->
+  <div class="chapter" style="height: 300vh;" id="chapter2">
+    <div class="chapter-sticky" style="background: #0c0c0c;">
+      <div class="text-container" style="text-align: center;">
+        <div class="amber-line" style="margin: 0 auto 40px;"></div>
+        <h2 class="display-heading scroll-fade" style="font-size: 56px; margin-bottom: 24px;">The problem is scale</h2>
+        <p class="scroll-fade" style="font-size: 18px; color: #a3a3a3; line-height: 1.6; max-width: 520px; margin: 0 auto 80px;" data-delay="200">
+          Every year, engineering teams spend more time maintaining systems than building products. The numbers tell the story.
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 80px; flex-wrap: wrap;">
+          <div class="scroll-fade" data-delay="400">
+            <div class="stat-value" data-count="67">0</div>
+            <div class="stat-label">Hours lost per engineer/month</div>
+          </div>
+          <div class="scroll-fade" data-delay="600">
+            <div class="stat-value" data-count="3.2">0</div>
+            <div class="stat-label">Average deploy time (minutes)</div>
+          </div>
+          <div class="scroll-fade" data-delay="800">
+            <div class="stat-value">$2.4M</div>
+            <div class="stat-label">Annual cost of downtime</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- BLACK BREATH FRAME -->
+  <!-- ============================================ -->
+  <div class="breath-frame">
+    <span class="chapter-number">Chapter 03</span>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 3: THE APPROACH - Cinematic image + text -->
+  <!-- ============================================ -->
+  <div class="chapter" style="height: 300vh;" id="chapter3">
+    <div class="chapter-sticky" style="background: #0c0c0c;">
+      <div style="width: 100%;">
+        <div class="cinema-image scroll-fade" style="margin-bottom: 60px;">
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1;">
+            <div style="text-align: center;">
+              <div style="font-family: 'DM Mono', monospace; font-size: 12px; color: #a3a3a3; letter-spacing: 0.2em; text-transform: uppercase;">Meridian Architecture</div>
+              <div style="width: 200px; height: 1px; background: linear-gradient(90deg, transparent, #c2956a, transparent); margin: 16px auto;"></div>
+              <div style="font-family: 'DM Serif Display', serif; font-size: 28px; color: #f5f5f5; opacity: 0.3;">Edge-first. Always.</div>
+            </div>
+          </div>
+        </div>
+        <div class="text-container">
+          <h2 class="display-heading scroll-fade" style="font-size: 48px; margin-bottom: 24px;">Built from the edge in</h2>
+          <p class="scroll-fade" style="font-size: 18px; color: #a3a3a3; line-height: 1.8; max-width: 560px;" data-delay="200">
+            While others retrofit legacy systems, Meridian was designed edge-first. Every request is served from the node closest to your user. No cold starts. No regional failover. Just proximity.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- BLACK BREATH FRAME -->
+  <!-- ============================================ -->
+  <div class="breath-frame">
+    <span class="chapter-number">Chapter 04</span>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 4: THE EVIDENCE - Testimonial cascade (cream) -->
+  <!-- ============================================ -->
+  <div class="chapter cream-section" style="height: 350vh;" id="chapter4">
+    <div class="chapter-sticky" style="background: #faf8f2; color: #0c0c0c;">
+      <div class="text-container">
+        <div class="amber-line" style="margin-bottom: 40px;"></div>
+        <p class="chapter-number" style="margin-bottom: 48px;">The Evidence</p>
+
+        <div style="display: flex; flex-direction: column; gap: 56px;">
+          <div class="scroll-fade">
+            <div class="quote-text" style="color: #0c0c0c; margin-bottom: 16px;">
+              Meridian reduced our deploy pipeline from twelve minutes to four seconds. That is not a typo.
+            </div>
+            <div style="font-family: 'DM Mono', monospace; font-size: 14px; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.1em; padding-left: 24px;">
+              Sara Lin, VP Engineering at Conduit
+            </div>
+          </div>
+
+          <div class="scroll-fade" data-delay="300">
+            <div class="quote-text" style="color: #0c0c0c; margin-bottom: 16px;">
+              We migrated 140 microservices in a weekend. On Monday, nobody noticed anything had changed. That was the point.
+            </div>
+            <div style="font-family: 'DM Mono', monospace; font-size: 14px; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.1em; padding-left: 24px;">
+              James Okoro, CTO at Lattice
+            </div>
+          </div>
+
+          <div class="scroll-fade" data-delay="600">
+            <div class="quote-text" style="color: #0c0c0c; margin-bottom: 16px;">
+              Infrastructure should be invisible. Meridian is the first platform that truly understands this.
+            </div>
+            <div style="font-family: 'DM Mono', monospace; font-size: 14px; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.1em; padding-left: 24px;">
+              Dr. Aisha Patel, Principal Architect
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- BLACK BREATH FRAME -->
+  <!-- ============================================ -->
+  <div class="breath-frame">
+    <span class="chapter-number">Chapter 05</span>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 5: THE IMPACT - Key metrics  -->
+  <!-- ============================================ -->
+  <div class="chapter" style="height: 300vh;" id="chapter5">
+    <div class="chapter-sticky" style="background: #0c0c0c;">
+      <div class="text-container" style="text-align: center;">
+        <p class="chapter-number scroll-fade" style="margin-bottom: 40px;">The Impact</p>
+        <h2 class="display-heading scroll-fade" style="font-size: 56px; margin-bottom: 24px;" data-delay="200">The numbers speak</h2>
+        <p class="scroll-fade" style="font-size: 18px; color: #a3a3a3; line-height: 1.6; max-width: 480px; margin: 0 auto 80px;" data-delay="400">
+          Across 4,200 teams in 140 countries, the results are consistent.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px 80px; max-width: 600px; margin: 0 auto;">
+          <div class="scroll-fade" data-delay="500">
+            <div class="stat-value">4.2s</div>
+            <div class="stat-label">Average deploy time</div>
+          </div>
+          <div class="scroll-fade" data-delay="600">
+            <div class="stat-value">99.97%</div>
+            <div class="stat-label">Uptime SLA</div>
+          </div>
+          <div class="scroll-fade" data-delay="700">
+            <div class="stat-value">140</div>
+            <div class="stat-label">Countries served</div>
+          </div>
+          <div class="scroll-fade" data-delay="800">
+            <div class="stat-value">12ms</div>
+            <div class="stat-label">P50 latency</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- BLACK BREATH FRAME -->
+  <!-- ============================================ -->
+  <div class="breath-frame">
+    <span class="chapter-number">Chapter 06</span>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- CHAPTER 6: PRICING + CTA -->
+  <!-- ============================================ -->
+  <div class="chapter" style="height: 300vh;" id="chapter6">
+    <div class="chapter-sticky" style="background: #0c0c0c;">
+      <div class="text-container">
+        <div class="amber-line scroll-fade" style="margin-bottom: 40px;"></div>
+        <p class="chapter-number scroll-fade" style="margin-bottom: 24px;" data-delay="100">The Path Forward</p>
+        <h2 class="display-heading scroll-fade" style="font-size: 48px; margin-bottom: 60px;" data-delay="200">Choose your scale</h2>
+
+        <div>
+          <div class="pricing-row" data-delay="300">
+            <div>
+              <div style="font-size: 18px; font-weight: 500; margin-bottom: 4px;">Standard</div>
+              <div style="font-size: 14px; color: #a3a3a3;">For small teams getting started</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 28px; font-weight: 700;">$29<span style="font-size: 14px; font-weight: 400; color: #a3a3a3;">/mo</span></div>
+            </div>
+          </div>
+
+          <div class="pricing-row" data-delay="500" style="border-color: rgba(194, 149, 106, 0.3);">
+            <div>
+              <div style="font-size: 18px; font-weight: 500; margin-bottom: 4px; color: #c2956a;">Professional</div>
+              <div style="font-size: 14px; color: #a3a3a3;">For growing teams at scale</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 28px; font-weight: 700; color: #c2956a;">$99<span style="font-size: 14px; font-weight: 400; color: #a3a3a3;">/mo</span></div>
+            </div>
+          </div>
+
+          <div class="pricing-row" data-delay="700">
+            <div>
+              <div style="font-size: 18px; font-weight: 500; margin-bottom: 4px;">Enterprise</div>
+              <div style="font-size: 14px; color: #a3a3a3;">Custom infrastructure, dedicated support</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 28px; font-weight: 700;">Custom</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-fade" style="margin-top: 80px; text-align: center;" data-delay="900">
+          <a href="#" class="cta-btn">Begin</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-bar" style="border-top: 1px solid rgba(163, 163, 163, 0.1);">
+    <span>&copy; 2026 Meridian</span>
+    <a href="#">Privacy</a>
+  </footer>
+
+  <script>
+    // Chapter tracking via IntersectionObserver
+    const chapters = document.querySelectorAll('.chapter');
+    const indicator = document.getElementById('chapterIndicator');
+    const totalChapters = chapters.length;
+    let currentChapter = 1;
+
+    const chapterObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = Array.from(chapters).indexOf(entry.target) + 1;
+          currentChapter = idx;
+          indicator.textContent = String(idx).padStart(2, '0') + ' / ' + String(totalChapters).padStart(2, '0');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    chapters.forEach(ch => chapterObs.observe(ch));
+
+    // Hero word-by-word reveal tied to scroll
+    const heroWords = document.querySelectorAll('.hero-word');
+    const heroSub = document.getElementById('heroSub');
+    const heroImage = document.getElementById('heroImage');
+    const chapter1El = document.getElementById('chapter1');
+
+    function updateHero() {
+      const rect = chapter1El.getBoundingClientRect();
+      const scrolled = -rect.top;
+      const totalScroll = chapter1El.offsetHeight - window.innerHeight;
+      const progress = Math.max(0, Math.min(1, scrolled / totalScroll));
+
+      // Words appear in first 40% of scroll
+      const wordProgress = Math.min(1, progress / 0.35);
+      heroWords.forEach((word, i) => {
+        const threshold = i / heroWords.length;
+        if (wordProgress > threshold) {
+          word.classList.add('visible');
+        }
+      });
+
+      // Subtitle appears at 40%
+      if (progress > 0.35) {
+        heroSub.style.opacity = '1';
+      }
+
+      // Image fades in at 50%
+      if (progress > 0.45) {
+        heroImage.style.opacity = '1';
+      }
+    }
+
+    // Scroll-triggered fade elements
+    const scrollFadeEls = document.querySelectorAll('.scroll-fade');
+    const fadeObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), parseInt(delay));
+          fadeObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+    scrollFadeEls.forEach(el => fadeObs.observe(el));
+
+    // Pricing rows
+    const pricingRows = document.querySelectorAll('.pricing-row');
+    const pricingObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), parseInt(delay));
+          pricingObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    pricingRows.forEach(el => pricingObs.observe(el));
+
+    // Count-up for stats
+    const statEls = document.querySelectorAll('[data-count]');
+    const statObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = parseFloat(entry.target.dataset.count);
+          const isDecimal = target % 1 !== 0;
+          let current = 0;
+          const duration = 2000;
+          const startTime = performance.now();
+
+          function tick(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            current = target * eased;
+
+            if (isDecimal) {
+              entry.target.textContent = current.toFixed(1);
+            } else {
+              entry.target.textContent = Math.floor(current);
+            }
+
+            if (progress < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              entry.target.textContent = isDecimal ? target.toFixed(1) : target;
+            }
+          }
+          requestAnimationFrame(tick);
+          statObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    statEls.forEach(el => statObs.observe(el));
+
+    // Scroll listener for hero
+    window.addEventListener('scroll', updateHero, { passive: true });
+    updateHero();
+  </script>
+</body>
+</html>

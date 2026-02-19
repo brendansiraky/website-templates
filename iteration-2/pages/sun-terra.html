@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sun Terra — Rooted in Nature</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            'terra': '#c2410c',
+            'terra-dark': '#9a3412',
+            'terra-deep': '#7c2d12',
+            'olive': '#4d7c0f',
+            'olive-dark': '#3a5a0b',
+            'cream': '#fefce8',
+            'warm-white': '#fffbeb',
+            'brown': '#431407',
+            'brown-light': '#78350f',
+            'golden': '#d97706',
+            'warm-gray': '#d6d3d1',
+            'warm-gray-text': '#a8a29e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+
+    /* Subtle paper texture overlay */
+    .paper-texture {
+      position: relative;
+    }
+    .paper-texture::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+    .paper-texture > * { position: relative; z-index: 1; }
+
+    /* Fade-in on scroll */
+    .fade-in {
+      opacity: 0;
+      transition: opacity 600ms ease-out;
+    }
+    .fade-in.visible {
+      opacity: 1;
+    }
+
+    /* Button styles */
+    .btn-terra {
+      transition: background-color 300ms ease, box-shadow 300ms ease, transform 150ms ease;
+      box-shadow: 0 2px 8px rgba(194, 65, 12, 0.1);
+    }
+    .btn-terra:hover {
+      background-color: #9a3412;
+      box-shadow: 0 4px 16px rgba(194, 65, 12, 0.15);
+    }
+    .btn-terra:focus {
+      outline: 2px solid #c2410c;
+      outline-offset: 3px;
+    }
+    .btn-terra:active {
+      background-color: #7c2d12;
+      transform: translateY(1px);
+      box-shadow: 0 1px 4px rgba(194, 65, 12, 0.1);
+    }
+    .btn-terra:disabled {
+      background-color: #d6d3d1;
+      color: #a8a29e;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Card hover */
+    .card-terra {
+      transition: box-shadow 300ms ease-out;
+      box-shadow: 0 4px 16px rgba(67, 20, 7, 0.06);
+    }
+    .card-terra:hover {
+      box-shadow: 0 8px 24px rgba(67, 20, 7, 0.12);
+    }
+
+    /* Link hover */
+    .link-terra {
+      text-decoration-color: transparent;
+      text-underline-offset: 4px;
+      transition: color 250ms ease, text-decoration-color 250ms ease;
+    }
+    .link-terra:hover {
+      color: #c2410c;
+      text-decoration: underline;
+      text-decoration-color: #c2410c;
+      text-decoration-thickness: 2px;
+    }
+
+    /* Image warm filter */
+    .warm-image {
+      filter: saturate(105%) sepia(5%);
+      transition: filter 400ms ease;
+    }
+    .warm-image:hover {
+      filter: saturate(110%) sepia(5%);
+    }
+
+    /* Form inputs */
+    .input-terra {
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+    .input-terra:focus {
+      border: 2px solid #c2410c;
+      background-color: #fffbeb;
+      outline: none;
+    }
+
+    /* Mobile nav */
+    .mobile-nav {
+      display: none;
+      box-shadow: 0 8px 24px rgba(194, 65, 12, 0.08);
+    }
+    .mobile-nav.active {
+      display: block;
+    }
+
+    /* Nav scroll shadow */
+    .nav-scrolled {
+      box-shadow: 0 2px 12px rgba(67, 20, 7, 0.06);
+      background-color: #fefce8 !important;
+    }
+  </style>
+</head>
+<body class="bg-cream text-brown font-sans">
+
+  <!-- NAVIGATION -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 bg-cream h-[60px] flex items-center justify-between px-6 md:px-10 border-b" style="border-color: rgba(77,124,15,0.2);">
+    <a href="#" class="font-serif text-xl font-semibold text-brown">Sun Terra</a>
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#story" class="link-terra text-sm font-medium text-brown-light">Our Story</a>
+      <a href="#collection" class="link-terra text-sm font-medium text-brown-light">The Collection</a>
+      <a href="#community" class="link-terra text-sm font-medium text-brown-light">Community</a>
+      <a href="#journal" class="link-terra text-sm font-medium text-brown-light">Journal</a>
+      <a href="#pricing" class="btn-terra inline-block bg-terra text-cream text-sm font-semibold px-5 py-2 rounded-full">Start your journey</a>
+    </div>
+    <button class="md:hidden" onclick="document.getElementById('mobileNav').classList.toggle('active')" aria-label="Menu">
+      <div class="flex flex-col gap-[5px]">
+        <span class="block w-5 h-[2px] bg-brown rounded-full"></span>
+        <span class="block w-5 h-[2px] bg-brown rounded-full"></span>
+        <span class="block w-5 h-[2px] bg-brown rounded-full"></span>
+      </div>
+    </button>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div id="mobileNav" class="mobile-nav fixed top-[60px] left-0 right-0 z-40 bg-cream">
+    <a href="#story" onclick="document.getElementById('mobileNav').classList.remove('active')" class="block px-6 py-3 font-serif text-base text-brown border-b" style="border-color: rgba(77,124,15,0.1);">Our Story</a>
+    <a href="#collection" onclick="document.getElementById('mobileNav').classList.remove('active')" class="block px-6 py-3 font-serif text-base text-brown border-b" style="border-color: rgba(77,124,15,0.1);">The Collection</a>
+    <a href="#community" onclick="document.getElementById('mobileNav').classList.remove('active')" class="block px-6 py-3 font-serif text-base text-brown border-b" style="border-color: rgba(77,124,15,0.1);">Community</a>
+    <a href="#journal" onclick="document.getElementById('mobileNav').classList.remove('active')" class="block px-6 py-3 font-serif text-base text-brown">Journal</a>
+  </div>
+
+  <!-- HERO: Split layout -->
+  <section class="pt-[60px] min-h-screen flex flex-col md:flex-row">
+    <!-- Left panel -->
+    <div class="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-12 lg:px-16 py-12 md:py-0 order-2 md:order-1" style="background-color: rgba(194,65,12,0.08);">
+      <div class="max-w-md mx-auto md:mx-0">
+        <h1 class="font-serif text-[clamp(28px,5vw,56px)] font-semibold text-cream leading-[1.15]" style="color: #431407;">
+          Rooted in nature, crafted with care
+        </h1>
+        <p class="font-serif text-lg text-brown-light leading-[1.75] mt-6">
+          We believe that the best things grow slowly. Our collection is born from the earth, shaped by skilled hands, and made to bring warmth to your everyday life.
+        </p>
+        <a href="#collection" class="btn-terra inline-block bg-terra text-cream font-semibold px-8 py-3 rounded-full mt-8 text-base">
+          Explore the collection
+        </a>
+      </div>
+    </div>
+    <!-- Right panel: lifestyle photo area -->
+    <div class="w-full md:w-1/2 h-[50vh] md:h-auto order-1 md:order-2 overflow-hidden">
+      <div class="warm-image w-full h-full bg-gradient-to-br from-[#d4a574] via-[#c9956a] to-[#b87a4f]" style="object-fit: cover;">
+        <div class="w-full h-full flex items-end p-8">
+          <span class="font-serif text-sm text-cream/70 italic">Golden hour in the olive grove</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Terracotta rule below hero -->
+  <div class="flex justify-center py-12">
+    <div class="w-10 h-[2px] rounded-full" style="background-color: rgba(194,65,12,0.25);"></div>
+  </div>
+
+  <!-- SECTION: What we believe -->
+  <section id="story" class="bg-warm-white py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-3xl mx-auto text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-6">What we believe</p>
+      <h2 class="font-serif text-[clamp(24px,4vw,40px)] font-semibold text-brown leading-[1.2] mb-6 fade-in">
+        Good things take time
+      </h2>
+      <p class="font-serif text-lg text-brown-light leading-[1.75] fade-in">
+        In a world of fast everything, we chose slow. Every product in our collection is made by artisans who care deeply about their craft. We source materials from family farms in the Mediterranean, work with small-batch producers, and never rush a thing. The result is something you can feel the moment you hold it.
+      </p>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- FEATURES: The collection -->
+  <section id="collection" class="bg-cream py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-[1120px] mx-auto">
+      <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-8 text-center">The collection</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Feature card 1 -->
+        <div class="card-terra bg-cream rounded-2xl p-8 fade-in" style="border-top: 4px solid #c2410c;">
+          <div class="text-terra text-3xl mb-4">&#9673;</div>
+          <h3 class="font-sans text-xl font-bold text-brown mb-3">Olive Oil Collection</h3>
+          <p class="font-serif text-base text-brown-light leading-[1.75]">Cold-pressed from century-old trees in southern Spain. Each bottle captures the terroir of a single harvest.</p>
+        </div>
+        <!-- Feature card 2 -->
+        <div class="card-terra bg-cream rounded-2xl p-8 fade-in" style="border-top: 4px solid #c2410c;">
+          <div class="text-terra text-3xl mb-4">&#9753;</div>
+          <h3 class="font-sans text-xl font-bold text-brown mb-3">Ceramic Tableware</h3>
+          <p class="font-serif text-base text-brown-light leading-[1.75]">Hand-thrown by artisans in a family workshop in Portugal. Each piece carries the gentle imperfections of human touch.</p>
+        </div>
+        <!-- Feature card 3 -->
+        <div class="card-terra bg-cream rounded-2xl p-8 fade-in" style="border-top: 4px solid #c2410c;">
+          <div class="text-terra text-3xl mb-4">&#10047;</div>
+          <h3 class="font-sans text-xl font-bold text-brown mb-3">Linen Textiles</h3>
+          <p class="font-serif text-base text-brown-light leading-[1.75]">Woven from European flax, stonewashed for softness. Our linens get better with every wash, developing character over time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- IMAGE + TEXT: alternating -->
+  <section class="bg-warm-white py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-[1120px] mx-auto space-y-16 md:space-y-24">
+      <!-- Row 1: Image left, text right -->
+      <div class="flex flex-col md:flex-row gap-8 md:gap-12 items-center fade-in">
+        <div class="w-full md:w-[55%] overflow-hidden rounded-2xl">
+          <div class="warm-image aspect-[4/3] bg-gradient-to-br from-[#c49a6c] via-[#b8895e] to-[#a67850] rounded-2xl" style="box-shadow: 0 8px 24px rgba(194,65,12,0.08);"></div>
+        </div>
+        <div class="w-full md:w-[45%]">
+          <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-4">Our process</p>
+          <h3 class="font-serif text-2xl md:text-3xl font-semibold text-brown leading-[1.2] mb-4">From grove to table</h3>
+          <p class="font-serif text-lg text-brown-light leading-[1.75]">
+            We visit every farm, meet every maker, and taste every harvest. Our supply chain is not a chain at all. It is a circle of relationships built on trust, shared meals, and many years of friendship.
+          </p>
+        </div>
+      </div>
+      <!-- Row 2: Text left, image right -->
+      <div class="flex flex-col md:flex-row-reverse gap-8 md:gap-12 items-center fade-in">
+        <div class="w-full md:w-[55%] overflow-hidden rounded-2xl">
+          <div class="warm-image aspect-[4/3] bg-gradient-to-bl from-[#8b9a5e] via-[#7a8a4f] to-[#6a7a40] rounded-2xl" style="box-shadow: 0 8px 24px rgba(194,65,12,0.08);"></div>
+        </div>
+        <div class="w-full md:w-[45%]">
+          <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-4">Sustainability</p>
+          <h3 class="font-serif text-2xl md:text-3xl font-semibold text-brown leading-[1.2] mb-4">Growing something that lasts</h3>
+          <p class="font-serif text-lg text-brown-light leading-[1.75]">
+            Every decision we make considers the next generation. We use recyclable packaging, carbon-neutral shipping, and reinvest a portion of every sale into regenerative agriculture programs across the Mediterranean.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <section id="community" class="py-16 md:py-24 px-6 md:px-10" style="background-color: rgba(77,124,15,0.07);">
+    <div class="max-w-[640px] mx-auto text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-10">From our community</p>
+      <blockquote class="fade-in">
+        <p class="font-serif text-[clamp(20px,3vw,28px)] italic text-brown leading-[1.5]">
+          "The olive oil changed the way I cook. Every dish feels warmer, more alive. It is like bringing the Mediterranean sun into my kitchen."
+        </p>
+        <div class="flex justify-center mt-8">
+          <div class="w-10 h-[2px] bg-terra rounded-full"></div>
+        </div>
+        <cite class="not-italic block mt-4">
+          <span class="text-sm font-medium uppercase tracking-[0.08em] text-brown-light">Maria, olive grower since 2018</span>
+        </cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- MORE TESTIMONIALS (second) -->
+  <section class="bg-cream py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-[640px] mx-auto text-center">
+      <blockquote class="fade-in">
+        <p class="font-serif text-[clamp(20px,3vw,28px)] italic text-brown leading-[1.5]">
+          "I set the table with their ceramics every evening. They turn an ordinary dinner into something that feels intentional and beautiful."
+        </p>
+        <div class="flex justify-center mt-8">
+          <div class="w-10 h-[2px] bg-terra rounded-full"></div>
+        </div>
+        <cite class="not-italic block mt-4">
+          <span class="text-sm font-medium uppercase tracking-[0.08em] text-brown-light">Lucia, home cook and teacher</span>
+        </cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- PRICING -->
+  <section id="pricing" class="bg-warm-white py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-[1120px] mx-auto">
+      <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-4 text-center">Choose your path</p>
+      <h2 class="font-serif text-[clamp(24px,4vw,40px)] font-semibold text-brown leading-[1.2] mb-12 text-center fade-in">
+        Find the collection that fits
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Tier 1: Explorer -->
+        <div class="card-terra bg-warm-white rounded-2xl p-8 fade-in">
+          <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-4">Explorer</p>
+          <p class="font-serif text-4xl font-bold text-terra mb-2">$29</p>
+          <p class="text-sm text-brown-light mb-6">per month</p>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> One curated item per month</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Free shipping</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Maker stories and recipes</li>
+          </ul>
+          <a href="#" class="btn-terra block text-center bg-terra text-cream font-semibold py-3 rounded-full">Begin here</a>
+        </div>
+        <!-- Tier 2: Gatherer (recommended) -->
+        <div class="rounded-2xl p-8 fade-in" style="background-color: #c2410c; box-shadow: 0 8px 32px rgba(194,65,12,0.15);">
+          <p class="text-sm font-medium uppercase tracking-[0.08em] text-cream/80 mb-4">Gatherer</p>
+          <p class="font-serif text-4xl font-bold text-cream mb-2">$59</p>
+          <p class="text-sm text-cream/70 mb-6">per month</p>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2 font-serif text-[15px] text-cream/90"><span class="text-cream mt-0.5">&#10003;</span> Three curated items per month</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-cream/90"><span class="text-cream mt-0.5">&#10003;</span> Free priority shipping</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-cream/90"><span class="text-cream mt-0.5">&#10003;</span> Seasonal recipe collection</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-cream/90"><span class="text-cream mt-0.5">&#10003;</span> Early access to new arrivals</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-cream/90"><span class="text-cream mt-0.5">&#10003;</span> Community cooking events</li>
+          </ul>
+          <a href="#" class="block text-center bg-cream text-terra font-semibold py-3 rounded-full transition-all duration-300 hover:bg-warm-white" style="box-shadow: 0 2px 8px rgba(67,20,7,0.1);">Choose this path</a>
+        </div>
+        <!-- Tier 3: Steward -->
+        <div class="card-terra bg-warm-white rounded-2xl p-8 fade-in">
+          <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-4">Steward</p>
+          <p class="font-serif text-4xl font-bold text-terra mb-2">$99</p>
+          <p class="text-sm text-brown-light mb-6">per month</p>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Everything in Gatherer</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Artisan workshop visits</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Annual harvest box</li>
+            <li class="flex items-start gap-2 font-serif text-[15px] text-brown-light"><span class="text-olive mt-0.5">&#10003;</span> Personal curation service</li>
+          </ul>
+          <a href="#" class="btn-terra block text-center bg-terra text-cream font-semibold py-3 rounded-full">Begin here</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Olive rule -->
+  <div class="flex justify-center" style="padding: 48px 0;">
+    <div class="h-px" style="width: 60%; background-color: rgba(77,124,15,0.3);"></div>
+  </div>
+
+  <!-- JOURNAL / CTA -->
+  <section id="journal" class="bg-cream py-16 md:py-24 px-6 md:px-10 paper-texture">
+    <div class="max-w-3xl mx-auto text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.08em] text-olive mb-6">From the journal</p>
+      <h2 class="font-serif text-[clamp(24px,4vw,40px)] font-semibold text-brown leading-[1.2] mb-6 fade-in">
+        Stories worth telling
+      </h2>
+      <p class="font-serif text-lg text-brown-light leading-[1.75] mb-8 fade-in">
+        Read about the makers, the harvests, and the traditions that shape everything we do. Our journal is a window into the world behind your table.
+      </p>
+      <a href="#" class="btn-terra inline-block bg-terra text-cream font-semibold px-8 py-3 rounded-full text-base">
+        Get to know us
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-12 md:py-16 px-6 md:px-10" style="background-color: #3a5a0b;">
+    <!-- Cream rule above footer -->
+    <div class="max-w-[1120px] mx-auto">
+      <div class="h-px bg-cream/20 mb-12"></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <!-- Brand column -->
+        <div class="col-span-2 md:col-span-1">
+          <a href="#" class="font-serif text-xl font-semibold text-cream">Sun Terra</a>
+          <p class="font-serif text-sm text-cream/70 mt-3 leading-relaxed">Rooted in nature, crafted with care. Bringing the warmth of the Mediterranean to your table.</p>
+        </div>
+        <!-- Links -->
+        <div>
+          <h4 class="text-sm font-medium text-cream uppercase tracking-[0.08em] mb-4">Explore</h4>
+          <div class="space-y-2">
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">The Collection</a>
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">Our Story</a>
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">Journal</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-medium text-cream uppercase tracking-[0.08em] mb-4">Support</h4>
+          <div class="space-y-2">
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">Shipping</a>
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">Returns</a>
+            <a href="#" class="block text-sm text-cream/70 hover:text-cream transition-colors">Contact</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-medium text-cream uppercase tracking-[0.08em] mb-4">Connect</h4>
+          <div class="flex gap-4 mb-4">
+            <a href="#" class="text-cream/70 hover:text-cream transition-colors text-xl">&#9679;</a>
+            <a href="#" class="text-cream/70 hover:text-cream transition-colors text-xl">&#9679;</a>
+            <a href="#" class="text-cream/70 hover:text-cream transition-colors text-xl">&#9679;</a>
+          </div>
+        </div>
+      </div>
+      <!-- Bottom bar -->
+      <div class="mt-12 pt-6 border-t border-cream/10">
+        <p class="text-[13px] text-cream/40">&copy; 2026 Sun Terra. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Fade-in on scroll
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+    // Nav scroll behavior
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > window.innerHeight * 0.8) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

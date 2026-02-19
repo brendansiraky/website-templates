@@ -1,0 +1,69 @@
+{
+  "id": "sun-terra",
+  "name": "Sun Terra",
+  "one_liner": "A warm Mediterranean-inspired palette of terracotta and olive that grounds digital products in earthy, human authenticity.",
+  "meta": {
+    "style_tags": [
+      "Colourful",
+      "Editorial",
+      "Pattern",
+      "Greyscale",
+      "Retro & Vintage"
+    ],
+    "mood": [
+      "Warm",
+      "Authentic",
+      "Grounded"
+    ],
+    "energy": "medium",
+    "density": "moderate",
+    "formality": "moderate",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "Artisan food brands",
+      "Sustainable products",
+      "Community platforms"
+    ],
+    "avoid_for": [
+      "High-tech products",
+      "Cybersecurity tools"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A Mediterranean afternoon captured in a web layout. Warm terracotta, olive green, and cream dominate every surface. Photography features people and nature in golden-hour lighting. Serif body text creates a literary, Kinfolk-magazine feeling. Rounded containers with warm-tinted shadows and 1970s earth-tone palette give everything a handmade, artisan quality. This is the antithesis of cold tech -- it is warm, human, and grounded.",
+    "css_techniques": [
+      "border-radius: 16px on all containers for soft, approachable edges",
+      "background-color with warm earth tones (terracotta, olive, cream) alternating per section",
+      "box-shadow with warm brown rgba tints: rgba(194, 65, 12, 0.08) for terracotta-tinted shadows",
+      "font-family pairing: rounded sans (e.g., DM Sans) for headings + organic serif (e.g., Lora or Source Serif) for body",
+      "subtle background-image with handmade paper texture patterns at low opacity for artisan feel"
+    ],
+    "animation_approach": "Gentle and unhurried. Elements fade in with opacity 0 to 1 over 600ms with ease-out on scroll entry. No translateY or scale transforms -- just quiet opacity transitions. Hover on cards: box-shadow deepens (warm brown shadow grows from 8px to 16px blur) over 300ms. Image hover: slight warm filter shift via filter: saturate(110%) over 400ms. Nothing aggressive, nothing bouncy. The animation pace matches an afternoon walk.",
+    "grid_philosophy": "Comfortable 2-column layouts for image-text pairs, alternating sides (image left/text right, then reversed). Feature cards in a 3-column grid with 32px gaps. Max content width: 768px for single-column text sections (comfortable serif reading width). Overall container: 1120px. Gentle asymmetry: image columns are slightly wider (55%) than text columns (45%) to let photography breathe.",
+    "hero": {
+      "spatial_layout": "Split layout at 100vh. Left 50%: terracotta (#c2410c at 15% opacity) background panel with headline in cream-colored serif, body text below, and a terracotta-filled pill CTA at bottom. Right 50%: full-height warm-toned lifestyle photograph filling the space edge-to-edge. Below the hero fold: a thin olive-colored horizontal rule spanning 60% width, centered.",
+      "typography": "Warm serif (e.g., Lora, Source Serif 4, or Crimson Pro) at 44-56px for hero headline in cream #fefce8, weight 600, line-height 1.15. Body text in the same serif at 18px, weight 400, line-height 1.75, warm brown #431407. Headings throughout use rounded sans-serif (DM Sans) at 14px uppercase with letter-spacing 0.08em for section labels. The serif body text is the signature element -- no other design uses serif for body copy.",
+      "image_treatment": "Warm-toned lifestyle photography: golden hour lighting, natural settings, people and hands and food and nature. Images have slightly warm color grade (CSS filter: saturate(105%) sepia(5%)). Never sterile, never studio-lit, never corporate. Images in rounded containers (16px border-radius) or full-bleed in split layouts. Warm-tinted box-shadows beneath image containers."
+    },
+    "section_pattern": {
+      "rhythm": "Alternating cream (#fefce8) and warm white (#fffbeb) section backgrounds, creating a gentle warm/warmer rhythm. Sections are 80-100vh with 96px padding. The pace is unhurried and steady, like turning pages of a lifestyle magazine. Every other section includes a large photograph.",
+      "feature_display": "3-column card grid with 32px gaps. Each card: 16px border-radius, cream background, terracotta-colored top accent band (4px height), 32px internal padding. Icon above heading (warm-toned, not outlined-style). Heading in 20px sans-serif bold. Description in 16px serif. Cards have warm box-shadow: 0 4px 16px rgba(67, 20, 7, 0.06).",
+      "testimonials": "Full-width olive (#4d7c0f at 12% opacity) background section. Large serif italic quote at 28px in warm brown #431407, max-width 640px centered. Attribution: 14px sans-serif uppercase tracked, below a short terracotta rule (40px wide, 2px). No avatar photos -- the warm typography carries the human feeling.",
+      "pricing": "Three cards side by side on cream background. Each card: rounded (16px radius), warm white body, tier name in 14px uppercase sans-serif olive. Price in 36px serif bold terracotta. Feature list in 15px serif with olive checkmarks. Recommended card has a terracotta background with cream text (inverted). CTA: pill button (border-radius 999px) in terracotta fill with cream text."
+    },
+    "visual_texture": "Warm box-shadows with brown/terracotta tint: rgba(194, 65, 12, 0.06-0.1). Subtle handmade paper texture (low-opacity background-image) on cream sections for tactile quality. Thin horizontal rules in olive (#4d7c0f at 30% opacity) between major sections. No hard borders, no outlines. All depth comes from warm-tinted shadows and background color shifts. The warmth of every shadow and surface reinforces the Mediterranean material palette.",
+    "spacing_philosophy": "32px grid gaps. 96px vertical section padding. 32px internal card padding. Border-radius: 16px on all cards and containers, 999px on CTA buttons (full pill). Body line-height: 1.75 for comfortable serif reading. Max body text width: 768px. The spacing is generous but not extravagant -- comfortable and inviting, like a well-set table.",
+    "color_approach": "Exclusively warm earth-tone multicolor. Terracotta (#c2410c) for accents, CTAs, and emphasis. Olive (#4d7c0f) for secondary accents, checkmarks, and rules. Cream (#fefce8) and warm white (#fffbeb) for backgrounds. Warm brown (#431407) for primary text, lighter warm brown (#78350f) for secondary text. Golden (#d97706) for highlights. Absolutely no cool tones: no blue, no gray, no purple, no teal. Every color has visible yellow-red warmth.",
+    "footer": "Dark olive (#3a5a0b) background with cream (#fefce8) text. 4-column layout: brand column with logo and tagline in serif, then 3 link columns in 14px sans-serif. Thin cream rule above footer. Social icons in cream, 20px. Bottom bar: 13px legal text in olive-200. Warm and substantial, grounding the page like earth beneath a building.",
+    "navigation": "Sticky top nav with background: #fefce8 cream and a thin 1px bottom border in olive (#4d7c0f at 20% opacity). 60px height, no border-radius on the bar itself (it spans full width). Logo left: brand name in 20px Lora serif, font-weight 600, warm brown #431407. Links right: 14px DM Sans, font-weight 500, #78350f warm brown, 28px gap between items. Hover on links: color shifts to terracotta #c2410c with a subtle underline (2px solid, terracotta, offset 4px below via text-underline-offset) over 250ms ease. One CTA link styled as a pill button: 14px DM Sans font-weight 600, background #c2410c terracotta, color #fefce8 cream, border-radius 999px, padding 8px 20px. Mobile: hamburger icon as three 2px rounded bars in warm brown #431407. Mobile menu: full-width cream dropdown with warm box-shadow: 0 8px 24px rgba(194, 65, 12, 0.08), links stacked at 48px row height in 16px serif. On scroll past hero, nav gains box-shadow: 0 2px 12px rgba(67, 20, 7, 0.06) and background becomes solid #fefce8 (loses any transparency). The nav feels like a warm wooden shelf -- simple, functional, handcrafted.",
+    "responsive_behavior": "Breakpoints: 1120px (desktop), 768px (tablet), 480px (mobile). Hero split layout (50%/50%) stacks at 768px: photograph moves above the text panel, becoming 50vh with object-fit: cover, text panel below with centered alignment and 48px padding. Headline drops from 44-56px to 36px at tablet and 28px at mobile, always in serif. Body text stays 18px at all breakpoints for comfortable serif reading. 3-column feature cards become 2 columns at tablet and single column at mobile, maintaining 32px gaps and 16px border-radius. Section padding drops from 96px to 64px at tablet and 48px at mobile. Max body text width stays 768px (already mobile-friendly). Pricing cards stack at 768px with 24px gap. Full-bleed lifestyle images maintain their warm filter treatment at all sizes. The olive horizontal rules between sections reduce from 60% width to 80% width at mobile (proportionally more visible on smaller screens). What NEVER changes: warm earth-tone palette, serif body text, 16px border-radius, warm-tinted shadows, generous line-height 1.75. The page should feel equally warm and unhurried on a phone as on a desktop -- never cramped or rushed.",
+    "micro_copy_tone": "Warm, genuine, and quietly confident -- like a handwritten note from a maker who loves their craft. CTA buttons: 'Start your journey', 'Explore the collection', 'Join the table', 'Get to know us'. Navigation links: 'Our Story', 'The Collection', 'Community', 'Journal'. Section eyebrows: 'What we believe', 'From our community', 'Choose your path'. Empty states: 'There is nothing here yet, but something good is growing.' Loading: a gentle opacity pulse on placeholder blocks, no text. Pricing CTA: 'Begin here' or 'Choose this path'. Testimonial attribution: 'Maria, olive grower since 2018' -- always personal and specific. Error messages: 'Something went wrong. Let us try that again.' The voice is literary and personal, never corporate. Contractions are welcome. Sentences are complete and graceful. No ALL CAPS, no exclamation marks, no urgency language. The copy reads like the editorial text in a beautiful magazine -- measured, thoughtful, and human.",
+    "section_transitions": "Sections are separated by a thin horizontal rule: 1px solid olive (#4d7c0f at 30% opacity), centered, spanning 60% of the viewport width, with 48px of negative space above and below. The background shifts gently between cream (#fefce8) and warm white (#fffbeb) at each section boundary, creating a soft warm/warmer alternation. The color change is immediate (no gradient), but the subtlety of the shift (both colors are close in value) makes it feel gentle. Between the hero and the first content section, the olive rule is replaced by a thin terracotta rule (#c2410c at 25% opacity, 40px wide) centered below the hero. No SVG shapes, no waves, no overlaps. The transitions are quiet, like turning pages in a linen-bound book. The handmade paper background texture (where present) continues across section boundaries, providing a tactile continuity beneath the color shifts.",
+    "interactive_states": "Buttons: hover deepens terracotta from #c2410c to #9a3412 over 300ms ease, box-shadow grows from 0 2px 8px rgba(194, 65, 12, 0.1) to 0 4px 16px rgba(194, 65, 12, 0.15). Focus: 2px solid #c2410c outline with 3px outline-offset, warm and visible. Active/pressed: background darkens to #7c2d12, transform: translateY(1px), shadow reduces, 150ms. Disabled: background #d6d3d1 (warm gray), color #a8a29e, no shadow, cursor not-allowed. Cards: hover deepens warm box-shadow from rgba(67, 20, 7, 0.06) to rgba(67, 20, 7, 0.12) over 300ms ease-out, no transform (cards do not lift). Links: hover shifts from warm brown #78350f to terracotta #c2410c with a 2px underline appearing via text-decoration-color transitioning from transparent to #c2410c over 250ms. Image containers: hover applies filter: saturate(110%) over 400ms for a subtle warmth increase. Form inputs: focus adds 2px solid #c2410c border with background warming to #fffbeb, 200ms. The olive horizontal rules, background textures, and decorative elements are NOT interactive. All timing uses ease or ease-out -- nothing abrupt, nothing bouncy. Interactions feel as gentle and unhurried as the overall aesthetic.",
+    "anti_patterns": [
+      "Must NOT use cool colors anywhere (no blue, no gray, no purple, no teal -- all colors must have warm undertones)",
+      "Must NOT use stock corporate photography (only warm, golden-hour, human, authentic imagery)",
+      "Must NOT use sharp corners or clinical spacing that feels sterile or technical"
+    ]
+  }
+}

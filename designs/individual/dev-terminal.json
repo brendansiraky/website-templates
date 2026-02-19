@@ -1,0 +1,68 @@
+{
+  "id": "dev-terminal",
+  "name": "Dev Terminal",
+  "one_liner": "A dark-mode command line aesthetic that speaks to developers in their native visual language.",
+  "meta": {
+    "style_tags": [
+      "black-and-white",
+      "minimal",
+      "monochrome",
+      "typographic"
+    ],
+    "mood": [
+      "technical",
+      "focused",
+      "credible"
+    ],
+    "energy": "low",
+    "density": "dense",
+    "formality": "moderate",
+    "tech_aesthetic": "high",
+    "best_for": [
+      "CLI tools",
+      "APIs",
+      "developer SDKs"
+    ],
+    "avoid_for": [
+      "non-technical consumers",
+      "luxury goods"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Terminal/CLI aesthetic: near-black backgrounds (#0a0a0a), monospace typography as a primary face, terminal-window chrome (three dots + title bar) used as UI framing. Content alternates between prose and code/terminal blocks. Inline code snippets appear directly within marketing copy. The page feels like reading well-formatted documentation in a dark-mode IDE.",
+    "css_techniques": [
+      "font-family: 'JetBrains Mono', monospace for code elements and headings",
+      "CSS custom properties for theme tokens enabling dark/light swap",
+      "border: 1px solid #2a2a2a with muted green/amber accents",
+      "animation for blinking cursor caret effect (0.8s step-end infinite)",
+      "clip-path: polygon() for angled section dividers between dark shades"
+    ],
+    "animation_approach": "Hero features a typing animation (characters appear one at a time, 40ms per character) with a blinking block cursor (\u2588) at the end. Cursor blinks using animation: blink 0.8s step-end infinite. No scroll-triggered animations, no parallax, no entrance effects. Everything else is static. Hover states: 0.15s color transitions on links and buttons.",
+    "grid_philosophy": "Monospace-aligned grid: everything aligns to a character-width unit. Primary container max-width: 1200px centered. Content sections use a 60/40 split \u2014 prose paragraph left (max-width 520px), code/terminal block right (max-width 640px). Code blocks fill their container width. Line-height 1.4 for tight, terminal-like density.",
+    "hero": {
+      "spatial_layout": "Full-width dark background (#0a0a0a). Small headline (20px, monospace) above a full-width terminal window component spanning 70% viewport width centered. Terminal window: title bar with three colored dots (red/yellow/green circles, 12px), dark surface #141414. Inside: animated typing sequence showing a real CLI command and its output. Total hero: 80vh. CTA sits below the terminal as a small text link.",
+      "typography": "JetBrains Mono for terminal content and section headings. Body prose in Inter or system sans-serif at 16px, #e2e8f0, line-height 1.6. Hero headline: 20px monospace, #94a3b8, uppercase with letter-spacing: 0.1em. Terminal text: 15px monospace, #00ff41 for commands, #e2e8f0 for output. Code comments: #64748b italic.",
+      "image_treatment": "No images. Code snippets and terminal output ARE the visuals. Terminal blocks framed in 1px #2a2a2a borders with #141414 surface. Syntax-highlighted code with a minimal dark theme (green strings, amber keywords, blue functions, gray comments). No screenshots, no photos."
+    },
+    "section_pattern": {
+      "rhythm": "Alternating background shades: #0a0a0a and #111111. Section padding: 64px vertical. Sections alternate between prose+code-block pairs and full-width code examples. An angled clip-path divider (2-3 degrees) separates every other section for subtle visual interest.",
+      "feature_display": "Features presented as a CLI --help output or config file block. Each feature: monospace label left (#00ff41), description right (#e2e8f0) in a definition-list layout. Alternatively, a YAML/TOML config block where each key is a feature and each value is the benefit. 3-4 features per section.",
+      "testimonials": "Single quote in a terminal-style block: a > prefix (like a blockquote in markdown) in #00ff41, quote text in #e2e8f0 italic, attribution below in #64748b with a # comment-style prefix. No avatars, no cards.",
+      "pricing": "Rendered as a CLI table with ASCII box-drawing borders (\u250c\u2500\u252c\u2500\u2510 style) or as a JSON/YAML config comparison. Plan names as monospace headers. Prices: large monospace numbers in #00ff41. Feature lists: checkbox [x] style. Recommended plan: amber #f59e0b border."
+    },
+    "visual_texture": "Depth from darkness: surfaces range from #0a0a0a to #1a1a1a with 1px #2a2a2a borders. No shadows, no gradients, no grain. Terminal window chrome (dots + title bar) provides the only decorative framing. The monospace grid itself creates visual texture through aligned characters. Occasional dashed borders (border-style: dashed) for secondary containers.",
+    "spacing_philosophy": "20px line-height for code blocks. 32px between prose-and-code pairs. 64px vertical section padding. Horizontal: max 1200px container with 48px side padding. Terminal blocks: 24px internal padding. Everything aligns to a monospace character grid where possible. Tight but readable.",
+    "color_approach": "Near-black monochrome with two functional accents. Base: #0a0a0a background, #141414 surfaces, #2a2a2a borders. Text: #e2e8f0 primary, #94a3b8 secondary, #64748b muted. Terminal green #00ff41 for commands, highlights, and primary CTAs. Warm amber #f59e0b for warnings, important callouts, and secondary accents. No gradients, no color transitions.",
+    "footer": "Minimal single-section footer on #0a0a0a. Links in #94a3b8 monospace, 13px, separated by pipe characters (|). Copyright in #64748b. Styled like a terminal status bar. Single row, max 60px height. No columns, no mega-footer.",
+    "navigation": "Fixed top bar on #0a0a0a, 48px height, 1px solid #2a2a2a bottom border. Logo: text-only in JetBrains Mono 14px font-weight 600 #e2e8f0, prefixed with a > chevron in #00ff41 (e.g., '> acme-cli'). Nav links right-aligned in monospace 13px #94a3b8, separated by 24px gaps. Hover: color transitions to #00ff41 over 0.15s. No underlines, no backgrounds — just color change. Active link: #00ff41 permanently. One CTA far-right: text link styled as '$ install' in monospace 13px #00ff41, 1px #00ff41 border, 2px border-radius, 6px 12px padding. Mobile: no hamburger — a three-dot ellipsis icon (···) in #94a3b8 triggers a dropdown menu on #141414 with 1px #2a2a2a border, links stacked at 40px row height in monospace. The nav feels like a terminal tab bar, not a marketing header.",
+    "responsive_behavior": "Two breakpoints: 1024px and 640px. At 1024px: the 60/40 prose-code split stacks vertically — prose block on top (full-width, max 640px), terminal/code block below (full-width). Terminal blocks remain full container width at all sizes — they never shrink to a narrow column. At 640px: container padding reduces from 48px to 24px. Hero terminal window scales from 70% viewport width to 90%. Typing animation speed stays constant. Typography: headline stays 20px (already small), body stays 16px, terminal text drops from 15px to 14px at 640px. Section padding: 64px to 48px at 640px. The clip-path angled dividers flatten from 3 degrees to 1.5 degrees at 640px to prevent awkward mobile cropping. What stays constant: #0a0a0a/#111111 alternating backgrounds, monospace terminal blocks as primary visual, green/amber accent colors, 1px #2a2a2a borders. The terminal aesthetic is resolution-independent — code looks like code at any width.",
+    "micro_copy_tone": "Dry, technical, speaks in CLI shorthand. CTA buttons: '$ install', 'Read the docs', 'View source', 'Try it →'. Navigation links: 'Docs', 'API', 'Changelog', 'GitHub'. Section eyebrows: '# features', '# pricing', '# quickstart' — styled as monospace comments in #64748b with the # prefix. Empty states: '// no results', 'null', '404'. Pricing CTAs: 'npm install' (free), 'Contact us' (enterprise). Loading states: a blinking cursor (█) or 'Loading...' in monospace #64748b. Voice is minimal, lowercase-preferring, developer-native — no marketing superlatives, no exclamation marks. Reads like a well-written README. The copy assumes technical fluency and respects the reader's intelligence.",
+    "section_transitions": "Angled clip-path dividers separate every other section. Implementation: the bottom section uses clip-path: polygon(0 30px, 100% 0, 100% 100%, 0 100%) creating a 2-3 degree angle where the #0a0a0a and #111111 backgrounds meet. This produces a subtle diagonal cut that breaks the monotony of stacked dark rectangles without introducing any non-terminal visual language. Sections without clip-path dividers use no separator at all — the background shade change from #0a0a0a to #111111 is the only demarcation. No borders between sections, no SVG shapes, no gradients. No scroll-snap. The alternating dark-shade pattern with occasional angled cuts mirrors the rhythm of a long terminal session — blocks of output separated by command prompts.",
+    "interactive_states": "Buttons (CTA): hover changes border and text from #00ff41 to #f59e0b (amber) over 0.15s, no background fill — stays transparent. Focus-visible: 1px dashed #00ff41 outline with 2px offset. Active/pressed: text color #ffffff momentarily. Disabled: border and text #2a2a2a, cursor not-allowed. Terminal window blocks: not interactive, no hover states. Links: hover color transitions from #94a3b8 to #00ff41 over 0.15s, no underline. Code inline snippets: hover adds a 1px #2a2a2a bottom border (like a cursor underline) over 0.15s. Focus-visible on all focusable elements: 1px dashed #00ff41 outline — dashed to match the terminal dashed-border language. Form inputs (if any): #141414 background, 1px #2a2a2a border, focus changes border to #00ff41 over 0.15s, placeholder text in #64748b monospace. No transforms, no shadows, no scale changes anywhere — interaction feedback is color-only, like terminal syntax highlighting.",
+    "anti_patterns": [
+      "Must NOT use any gradients or color transitions anywhere on the page",
+      "Must NOT include stock photography, lifestyle imagery, or illustrations",
+      "Must NOT use rounded buttons \u2014 all buttons are square or 2px border-radius max"
+    ]
+  }
+}

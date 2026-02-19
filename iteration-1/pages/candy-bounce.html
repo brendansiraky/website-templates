@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Popply — Make Work Feel Like Play</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            nunito: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            candy: {
+              yellow: '#ffd43b',
+              purple: '#a78bfa',
+              green: '#34d399',
+              pink: '#fb7185',
+            }
+          },
+          borderRadius: {
+            'candy': '24px',
+            'pill': '999px',
+          },
+          boxShadow: {
+            'neo': '4px 4px 0 #000',
+            'neo-lg': '6px 6px 0 #000',
+          },
+          maxWidth: {
+            'container': '1120px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Nunito', sans-serif; }
+
+    /* Spring bounce entrance animation */
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) rotate(-2deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-4px) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    @keyframes bounceInRight {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) rotate(2deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-4px) rotate(-1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    /* Wiggle animation for 'most popular' badge */
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-5deg); }
+      25% { transform: rotate(-3deg); }
+      50% { transform: rotate(-5deg); }
+      75% { transform: rotate(-7deg); }
+    }
+
+    /* Float animation for hero illustration */
+    @keyframes float {
+      0%, 100% { transform: rotate(3deg) translateY(0px); }
+      50% { transform: rotate(3deg) translateY(-12px); }
+    }
+
+    /* Pulse dot animation */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .animate-on-scroll.visible {
+      animation: bounceIn 600ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .animate-on-scroll-right.visible {
+      animation: bounceInRight 600ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .stagger-1 { animation-delay: 0ms !important; }
+    .stagger-2 { animation-delay: 100ms !important; }
+    .stagger-3 { animation-delay: 200ms !important; }
+    .stagger-4 { animation-delay: 300ms !important; }
+    .stagger-5 { animation-delay: 400ms !important; }
+
+    .btn-bounce {
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
+    }
+    .btn-bounce:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 6px 6px 0 #000;
+    }
+
+    .card-hover {
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
+    }
+    .card-hover:hover {
+      transform: scale(1.02) translateY(-4px) rotate(0deg) !important;
+      box-shadow: 6px 6px 0 #000;
+    }
+
+    .wiggle {
+      animation: wiggle 2s ease-in-out infinite;
+    }
+
+    .float-anim {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Polka dot background pattern at 5% opacity */
+    .polka-bg {
+      background-image: radial-gradient(circle, #000 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.05;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Wavy line background */
+    .wavy-bg {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='30' viewBox='0 0 60 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 15 Q15 0 30 15 Q45 30 60 15' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 60px 30px;
+      opacity: 0.04;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Pill highlight in headlines */
+    .pill-highlight {
+      background-color: #a78bfa;
+      padding: 2px 12px;
+      border-radius: 999px;
+      color: #fff;
+      display: inline-block;
+    }
+
+    .pill-highlight-green {
+      background-color: #34d399;
+      padding: 2px 12px;
+      border-radius: 999px;
+      color: #000;
+      display: inline-block;
+    }
+
+    .pill-highlight-pink {
+      background-color: #fb7185;
+      padding: 2px 12px;
+      border-radius: 999px;
+      color: #fff;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="bg-white font-nunito text-black overflow-x-hidden">
+
+  <!-- ============================================ -->
+  <!-- HERO SECTION — Yellow #ffd43b background     -->
+  <!-- ============================================ -->
+  <section class="relative min-h-[90vh] flex flex-col items-center justify-center px-6" style="background-color: #ffd43b;">
+    <div class="polka-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between max-w-container mx-auto w-full px-6 py-6">
+      <div class="text-2xl font-extrabold tracking-tight">Popply</div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-bold">
+        <a href="#features" class="hover:underline">Features</a>
+        <a href="#testimonials" class="hover:underline">Testimonials</a>
+        <a href="#pricing" class="hover:underline">Pricing</a>
+      </div>
+      <a href="#pricing" class="btn-bounce inline-block bg-black text-white font-bold text-sm px-6 py-3 rounded-pill border-2 border-black shadow-neo">
+        Get Started
+      </a>
+    </nav>
+
+    <div class="relative z-10 max-w-container mx-auto w-full text-center pt-16">
+      <!-- Headline -->
+      <h1 class="text-5xl md:text-6xl lg:text-[64px] font-extrabold leading-[1.15] mb-6 animate-on-scroll stagger-1">
+        Team tasks that feel like<br><span class="pill-highlight">magic</span>, not meetings
+      </h1>
+      <p class="text-lg font-medium leading-relaxed max-w-xl mx-auto mb-10 animate-on-scroll stagger-2">
+        Popply turns chaotic team workflows into a colorful, breezy experience.
+        Assign, track, and celebrate wins — no spreadsheets required.
+      </p>
+
+      <!-- CTA Button -->
+      <div class="animate-on-scroll stagger-3 mb-12">
+        <a href="#pricing" class="btn-bounce inline-block bg-white text-black font-bold text-base px-10 py-4 rounded-pill border-2 border-black shadow-neo-lg">
+          Start Free for 14 Days
+        </a>
+      </div>
+
+      <!-- 3D Hero Illustration / App Mockup -->
+      <div class="animate-on-scroll stagger-4 flex justify-center mb-8">
+        <div class="float-anim relative w-[340px] md:w-[460px] h-[260px] md:h-[340px] bg-white rounded-candy border-2 border-black shadow-neo-lg" style="transform: rotate(3deg);">
+          <!-- Fake app mockup content -->
+          <div class="p-5 md:p-6 h-full flex flex-col">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-3 h-3 rounded-full bg-candy-pink"></div>
+              <div class="w-3 h-3 rounded-full bg-candy-yellow"></div>
+              <div class="w-3 h-3 rounded-full bg-candy-green"></div>
+              <div class="ml-auto bg-candy-purple text-white text-xs font-bold px-3 py-1 rounded-pill">Team Board</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 md:gap-3 flex-1">
+              <div class="space-y-2">
+                <div class="text-[10px] md:text-xs font-bold mb-1 opacity-60">TO DO</div>
+                <div class="bg-candy-yellow/30 rounded-xl p-2 h-10 md:h-12 border border-black/10"></div>
+                <div class="bg-candy-pink/30 rounded-xl p-2 h-8 md:h-10 border border-black/10"></div>
+                <div class="bg-candy-purple/30 rounded-xl p-2 h-10 md:h-12 border border-black/10"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-[10px] md:text-xs font-bold mb-1 opacity-60">DOING</div>
+                <div class="bg-candy-green/30 rounded-xl p-2 h-12 md:h-14 border border-black/10"></div>
+                <div class="bg-candy-yellow/30 rounded-xl p-2 h-8 md:h-10 border border-black/10"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-[10px] md:text-xs font-bold mb-1 opacity-60">DONE</div>
+                <div class="bg-candy-green/30 rounded-xl p-2 h-8 md:h-10 border border-black/10 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-candy-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="bg-candy-purple/20 rounded-xl p-2 h-10 md:h-12 border border-black/10 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-candy-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="bg-candy-pink/20 rounded-xl p-2 h-6 md:h-8 border border-black/10"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social proof avatar stack -->
+      <div class="animate-on-scroll stagger-5 flex items-center justify-center gap-1 mt-2">
+        <div class="flex -space-x-4">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-full border-[3px] border-white shadow-sm flex items-center justify-center text-base font-bold" style="background-color: #a78bfa; color: #fff;">KL</div>
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-full border-[3px] border-white shadow-sm flex items-center justify-center text-base font-bold" style="background-color: #34d399; color: #000;">MR</div>
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-full border-[3px] border-white shadow-sm flex items-center justify-center text-base font-bold" style="background-color: #fb7185; color: #fff;">AJ</div>
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-full border-[3px] border-white shadow-sm flex items-center justify-center text-base font-bold" style="background-color: #ffd43b; color: #000;">TP</div>
+        </div>
+        <p class="ml-3 text-sm font-bold">12,400+ happy teams</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FEATURES — Purple 20% opacity background     -->
+  <!-- ============================================ -->
+  <section id="features" class="relative py-24 px-6" style="background-color: rgba(167, 139, 250, 0.2);">
+    <div class="wavy-bg"></div>
+    <div class="relative z-10 max-w-container mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.15] mb-4 animate-on-scroll stagger-1">
+          Everything you need to <span class="pill-highlight">ship faster</span>
+        </h2>
+        <p class="text-lg font-medium max-w-lg mx-auto animate-on-scroll stagger-2">
+          From brainstorm to launch, Popply keeps everyone in sync without the soul-crushing tools.
+        </p>
+      </div>
+
+      <!-- Staggered 2-column card layout -->
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+
+        <!-- Card 1 — offset up -->
+        <div class="animate-on-scroll stagger-1 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover" style="transform: rotate(-1deg);">
+          <div class="text-5xl mb-4">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="16" fill="#ffd43b"/>
+              <path d="M14 24l7 7 13-13" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Smart Task Boards</h3>
+          <p class="text-base font-medium leading-relaxed opacity-80">
+            Drag, drop, done. Our kanban boards auto-prioritize based on deadlines and team workload so nothing slips through the cracks.
+          </p>
+        </div>
+
+        <!-- Card 2 — offset down by 40px -->
+        <div class="animate-on-scroll animate-on-scroll-right stagger-2 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover md:mt-10" style="transform: rotate(1deg);">
+          <div class="text-5xl mb-4">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="16" fill="#a78bfa"/>
+              <circle cx="24" cy="20" r="7" stroke="#fff" stroke-width="3"/>
+              <path d="M14 38c0-5.5 4.5-10 10-10s10 4.5 10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Team Celebrations</h3>
+          <p class="text-base font-medium leading-relaxed opacity-80">
+            Hit a milestone? Popply blasts confetti and sends kudos automatically. Because wins deserve to be seen.
+          </p>
+        </div>
+
+        <!-- Card 3 — offset up -->
+        <div class="animate-on-scroll stagger-3 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover" style="transform: rotate(0.5deg);">
+          <div class="text-5xl mb-4">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="16" fill="#34d399"/>
+              <path d="M16 32V22m8 10V16m8 16V26" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2">Real-Time Dashboards</h3>
+          <p class="text-base font-medium leading-relaxed opacity-80">
+            Gorgeous charts that update live. See who's crushing it, what's blocked, and where to focus next — all in one glance.
+          </p>
+        </div>
+
+        <!-- Card 4 — offset down -->
+        <div class="animate-on-scroll animate-on-scroll-right stagger-4 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover md:mt-10" style="transform: rotate(-0.5deg);">
+          <div class="text-5xl mb-4">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="16" fill="#fb7185"/>
+              <path d="M15 24h18M24 15v18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold mb-2">One-Click Integrations</h3>
+          <p class="text-base font-medium leading-relaxed opacity-80">
+            Slack, Figma, GitHub, Notion — connect your favorite tools in seconds. No code, no configs, no headaches.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- TESTIMONIALS — Green 20% opacity background   -->
+  <!-- ============================================ -->
+  <section id="testimonials" class="relative py-24 px-6" style="background-color: rgba(52, 211, 153, 0.2);">
+    <div class="polka-bg"></div>
+    <div class="relative z-10 max-w-container mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.15] mb-4 animate-on-scroll stagger-1">
+          Loved by <span class="pill-highlight-green">12,400+</span> teams
+        </h2>
+        <p class="text-lg font-medium max-w-lg mx-auto animate-on-scroll stagger-2">
+          Don't just take our word for it. Here's what real teams have to say.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="animate-on-scroll stagger-1 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover text-center" style="transform: rotate(-1deg);">
+          <div class="flex justify-center mb-4">
+            <div class="w-20 h-20 rounded-full border-[3px] border-black flex items-center justify-center text-2xl font-bold" style="background-color: #ffd43b;">SR</div>
+          </div>
+          <p class="text-lg font-bold leading-relaxed mb-4">
+            "Popply replaced three tools for us. Our standups went from 30 minutes to 5. It's genuinely fun to use."
+          </p>
+          <p class="text-sm font-bold">Sarah Rodriguez</p>
+          <span class="inline-block mt-1 text-xs font-bold px-3 py-1 rounded-pill text-white" style="background-color: #a78bfa;">Head of Product, Lumio</span>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="animate-on-scroll stagger-2 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover text-center md:mt-8" style="transform: rotate(1deg);">
+          <div class="flex justify-center mb-4">
+            <div class="w-20 h-20 rounded-full border-[3px] border-black flex items-center justify-center text-2xl font-bold" style="background-color: #34d399;">JK</div>
+          </div>
+          <p class="text-lg font-bold leading-relaxed mb-4">
+            "I've never seen my engineering team actually excited about a project management tool. Popply changed the game."
+          </p>
+          <p class="text-sm font-bold">James Kim</p>
+          <span class="inline-block mt-1 text-xs font-bold px-3 py-1 rounded-pill text-black" style="background-color: #ffd43b;">CTO, Stackwire</span>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="animate-on-scroll stagger-3 bg-white rounded-candy p-6 shadow-neo border-2 border-black card-hover text-center" style="transform: rotate(-0.5deg);">
+          <div class="flex justify-center mb-4">
+            <div class="w-20 h-20 rounded-full border-[3px] border-black flex items-center justify-center text-2xl font-bold text-white" style="background-color: #fb7185;">AN</div>
+          </div>
+          <p class="text-lg font-bold leading-relaxed mb-4">
+            "The celebration features aren't just cute — they genuinely boost morale. Our retention improved 22% this quarter."
+          </p>
+          <p class="text-sm font-bold">Alex Nguyen</p>
+          <span class="inline-block mt-1 text-xs font-bold px-3 py-1 rounded-pill text-white" style="background-color: #fb7185;">VP Engineering, Orbitly</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- PRICING — Pink 20% opacity background         -->
+  <!-- ============================================ -->
+  <section id="pricing" class="relative py-24 px-6" style="background-color: rgba(251, 113, 133, 0.2);">
+    <div class="wavy-bg"></div>
+    <div class="relative z-10 max-w-container mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.15] mb-4 animate-on-scroll stagger-1">
+          Pick your <span class="pill-highlight-pink">perfect</span> plan
+        </h2>
+        <p class="text-lg font-medium max-w-lg mx-auto animate-on-scroll stagger-2">
+          Start free, scale when ready. No surprise fees, no annual lock-in.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 items-start">
+        <!-- Starter Plan -->
+        <div class="animate-on-scroll stagger-1 rounded-candy p-6 shadow-neo border-2 border-black card-hover flex flex-col" style="background-color: #ffd43b; transform: rotate(-1deg);">
+          <h3 class="text-xl font-bold mb-1">Starter</h3>
+          <p class="text-sm font-medium opacity-70 mb-4">For small teams getting started</p>
+          <div class="text-5xl font-extrabold mb-1">$0</div>
+          <p class="text-sm font-bold mb-6 opacity-60">Free forever</p>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Up to 5 team members
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              3 project boards
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Basic celebrations
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Community support
+            </li>
+          </ul>
+          <a href="#" class="btn-bounce block text-center bg-white text-black font-bold text-base px-6 py-3 rounded-pill border-2 border-black shadow-neo">
+            Get Started Free
+          </a>
+        </div>
+
+        <!-- Pro Plan (Most Popular) -->
+        <div class="animate-on-scroll stagger-2 rounded-candy p-6 shadow-neo border-2 border-black card-hover flex flex-col relative" style="background-color: #a78bfa; transform: rotate(1deg);">
+          <!-- Most Popular Badge -->
+          <div class="wiggle absolute -top-4 -right-3 bg-candy-yellow text-black text-xs font-extrabold px-4 py-1.5 rounded-pill border-2 border-black shadow-neo z-10" style="transform: rotate(-5deg);">
+            MOST POPULAR
+          </div>
+          <h3 class="text-xl font-bold mb-1 text-white">Pro</h3>
+          <p class="text-sm font-medium text-white/70 mb-4">For growing teams who mean business</p>
+          <div class="text-5xl font-extrabold mb-1 text-white">$12</div>
+          <p class="text-sm font-bold mb-6 text-white/60">per user / month</p>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm font-bold text-white">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ffd43b" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Unlimited members
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold text-white">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ffd43b" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Unlimited boards
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold text-white">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ffd43b" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Advanced analytics
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold text-white">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ffd43b" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              All integrations
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold text-white">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#ffd43b" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Priority support
+            </li>
+          </ul>
+          <a href="#" class="btn-bounce block text-center bg-white text-black font-bold text-base px-6 py-3 rounded-pill border-2 border-black shadow-neo">
+            Start 14-Day Trial
+          </a>
+        </div>
+
+        <!-- Enterprise Plan -->
+        <div class="animate-on-scroll stagger-3 rounded-candy p-6 shadow-neo border-2 border-black card-hover flex flex-col" style="background-color: #34d399; transform: rotate(-0.5deg);">
+          <h3 class="text-xl font-bold mb-1">Enterprise</h3>
+          <p class="text-sm font-medium opacity-70 mb-4">For organizations at scale</p>
+          <div class="text-5xl font-extrabold mb-1">$39</div>
+          <p class="text-sm font-bold mb-6 opacity-60">per user / month</p>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Everything in Pro
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              SSO & SAML
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Custom workflows
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Dedicated account manager
+            </li>
+            <li class="flex items-center gap-2 text-sm font-bold">
+              <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#000" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              99.99% uptime SLA
+            </li>
+          </ul>
+          <a href="#" class="btn-bounce block text-center bg-black text-white font-bold text-base px-6 py-3 rounded-pill border-2 border-black shadow-neo">
+            Talk to Sales
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FOOTER — Purple 20% opacity background        -->
+  <!-- ============================================ -->
+  <footer class="relative py-16 px-6" style="background-color: rgba(167, 139, 250, 0.2);">
+    <div class="polka-bg"></div>
+    <div class="relative z-10 max-w-container mx-auto">
+      <div class="grid md:grid-cols-4 gap-8">
+        <!-- Brand -->
+        <div>
+          <div class="text-[32px] font-extrabold mb-3 animate-on-scroll stagger-1">Popply</div>
+          <p class="text-sm font-medium opacity-70 leading-relaxed">
+            Making teamwork feel less like work since 2024.
+          </p>
+          <!-- Social icons -->
+          <div class="flex gap-3 mt-4 animate-on-scroll stagger-2">
+            <a href="#" class="btn-bounce w-10 h-10 rounded-full border-2 border-black shadow-neo bg-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+            </a>
+            <a href="#" class="btn-bounce w-10 h-10 rounded-full border-2 border-black shadow-neo bg-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            </a>
+            <a href="#" class="btn-bounce w-10 h-10 rounded-full border-2 border-black shadow-neo bg-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links Column 1 -->
+        <div class="animate-on-scroll stagger-2">
+          <h4 class="text-sm font-extrabold mb-4 uppercase tracking-wide">Product</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm font-bold hover:underline">Features</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Pricing</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Integrations</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Changelog</a></li>
+          </ul>
+        </div>
+
+        <!-- Links Column 2 -->
+        <div class="animate-on-scroll stagger-3">
+          <h4 class="text-sm font-extrabold mb-4 uppercase tracking-wide">Company</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm font-bold hover:underline">About</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Blog</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Careers</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Press</a></li>
+          </ul>
+        </div>
+
+        <!-- Links Column 3 -->
+        <div class="animate-on-scroll stagger-4">
+          <h4 class="text-sm font-extrabold mb-4 uppercase tracking-wide">Support</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm font-bold hover:underline">Help Center</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Community</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Status</a></li>
+            <li><a href="#" class="text-sm font-bold hover:underline">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t-2 border-black/10 mt-12 pt-6 text-center">
+        <p class="text-sm font-medium opacity-60">&copy; 2026 Popply, Inc. All rights reserved. Made with a lot of confetti.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ============================================ -->
+  <!-- Scroll Animation Script (Vanilla JS)         -->
+  <!-- ============================================ -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      document.querySelectorAll('.animate-on-scroll').forEach(function (el) {
+        observer.observe(el);
+      });
+
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          var target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

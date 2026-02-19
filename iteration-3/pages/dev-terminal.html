@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conduit &mdash; The API Gateway for Modern Infrastructure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        surface: {
+          900: '#0a0a0a',
+          800: '#111111',
+          700: '#141414',
+          600: '#1a1a1a',
+          border: '#2a2a2a',
+        },
+        term: {
+          green: '#00ff41',
+          amber: '#f59e0b',
+          blue: '#60a5fa',
+          text: '#e2e8f0',
+          muted: '#94a3b8',
+          dim: '#64748b',
+        },
+      },
+    },
+  },
+}
+</script>
+<style>
+:root {
+  --bg-900: #0a0a0a;
+  --bg-800: #111111;
+  --bg-700: #141414;
+  --bg-600: #1a1a1a;
+  --border: #2a2a2a;
+  --green: #00ff41;
+  --amber: #f59e0b;
+  --blue: #60a5fa;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --dim: #64748b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-900);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Blinking cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.cursor-blink {
+  animation: blink 0.8s step-end infinite;
+  color: var(--green);
+}
+
+/* Link hover */
+.term-link {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.term-link:hover { color: var(--green); }
+.term-link:focus-visible {
+  outline: 1px dashed var(--green);
+  outline-offset: 2px;
+}
+
+/* CTA button */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  padding: 6px 12px;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.cta-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.cta-btn:focus-visible {
+  outline: 1px dashed var(--green);
+  outline-offset: 2px;
+}
+.cta-btn:active { color: #ffffff; }
+
+/* Terminal window */
+.terminal {
+  background: var(--bg-700);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  background: var(--bg-600);
+  border-bottom: 1px solid var(--border);
+}
+.terminal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.terminal-dot.red { background: #ff5f57; }
+.terminal-dot.yellow { background: #febc2e; }
+.terminal-dot.green { background: #28c840; }
+.terminal-bar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  margin-left: 8px;
+}
+.terminal-body {
+  padding: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Nav */
+.nav-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: var(--bg-900);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-logo .chevron { color: var(--green); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.nav-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.nav-link.active { color: var(--green); }
+
+/* Ellipsis mobile toggle */
+.nav-ellipsis {
+  display: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 3px;
+}
+.mobile-dropdown {
+  display: none;
+  position: fixed;
+  top: 48px;
+  right: 16px;
+  background: var(--bg-700);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  z-index: 99;
+  flex-direction: column;
+  min-width: 180px;
+}
+.mobile-dropdown.open { display: flex; }
+.mobile-dropdown a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.mobile-dropdown a:hover { color: var(--green); }
+
+/* Angled clip divider */
+.clip-top {
+  clip-path: polygon(0 30px, 100% 0, 100% 100%, 0 100%);
+  margin-top: -30px;
+}
+
+/* Sections */
+.section-900 { background: var(--bg-900); }
+.section-800 { background: var(--bg-800); }
+.section-pad { padding: 64px 0; }
+
+/* Code inline */
+code.inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  background: var(--bg-700);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 2px 6px;
+  color: var(--green);
+  transition: border-bottom-color 0.15s ease;
+}
+code.inline:hover {
+  border-bottom-color: var(--border);
+}
+
+/* Section eyebrow */
+.section-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--dim);
+  margin-bottom: 24px;
+}
+
+/* Feature def list */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.feature-item {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.feature-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--green);
+  font-weight: 500;
+}
+.feature-val {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ASCII table */
+.ascii-table {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  white-space: pre;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-x: auto;
+}
+.ascii-table .plan-name { color: var(--text); font-weight: 600; }
+.ascii-table .price { color: var(--green); font-weight: 700; font-size: 18px; }
+.ascii-table .amber-border { color: var(--amber); }
+.ascii-table .check { color: var(--green); }
+.ascii-table .dim { color: var(--dim); }
+
+/* Blockquote testimonial */
+.terminal-quote .prefix {
+  color: var(--green);
+  user-select: none;
+}
+.terminal-quote .quote-text {
+  color: var(--text);
+  font-style: italic;
+}
+.terminal-quote .attribution {
+  color: var(--dim);
+}
+
+/* Footer */
+.footer-bar {
+  background: var(--bg-900);
+  border-top: 1px solid var(--border);
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px;
+}
+.footer-bar a, .footer-bar span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.footer-bar .pipe { color: var(--dim); }
+.footer-bar .copy { color: var(--dim); }
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .prose-code-split {
+    grid-template-columns: 1fr !important;
+  }
+  .terminal-hero { width: 90% !important; }
+}
+@media (max-width: 639px) {
+  .nav-links { display: none; }
+  .nav-ellipsis { display: block; }
+  .section-pad { padding: 48px 0; }
+  .terminal-body { font-size: 14px; }
+  .feature-item { grid-template-columns: 1fr; gap: 4px; }
+  .clip-top {
+    clip-path: polygon(0 15px, 100% 0, 100% 100%, 0 100%);
+    margin-top: -15px;
+  }
+  .container-inner { padding: 0 24px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav-fixed">
+  <a href="#" class="nav-logo"><span class="chevron">&gt;</span> conduit</a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link term-link active">Docs</a>
+    <a href="#" class="nav-link term-link">API</a>
+    <a href="#" class="nav-link term-link">Changelog</a>
+    <a href="#" class="nav-link term-link">GitHub</a>
+    <a href="#" class="cta-btn">$ install</a>
+  </div>
+  <button class="nav-ellipsis" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">&middot;&middot;&middot;</button>
+</nav>
+<div id="mobileMenu" class="mobile-dropdown">
+  <a href="#features">Docs</a>
+  <a href="#">API</a>
+  <a href="#">Changelog</a>
+  <a href="#">GitHub</a>
+  <a href="#" style="color:var(--green);">$ install</a>
+</div>
+
+<!-- Hero -->
+<section class="section-900" style="padding-top:48px;">
+  <div style="min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:32px;">the api gateway that just works</p>
+    <div class="terminal terminal-hero" style="width:70%;max-width:840px;">
+      <div class="terminal-bar">
+        <div class="terminal-dot red"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <span class="terminal-bar-title">~/.conduit</span>
+      </div>
+      <div class="terminal-body" id="heroTerminal">
+        <div><span style="color:var(--dim);">$</span> <span style="color:var(--green);" id="typingCommand"></span><span class="cursor-blink" id="heroCursor">&#9608;</span></div>
+        <div id="termOutput" style="display:none;margin-top:16px;">
+          <div style="color:var(--text);">  <span style="color:var(--dim);">&#8594;</span> resolving gateway config...</div>
+          <div style="color:var(--text);">  <span style="color:var(--dim);">&#8594;</span> loading routes from <span style="color:var(--green);">./routes.yml</span></div>
+          <div style="color:var(--text);">  <span style="color:var(--dim);">&#8594;</span> compiling middleware chain</div>
+          <div style="color:var(--text);">  <span style="color:var(--dim);">&#8594;</span> starting proxy on <span style="color:var(--amber);">:8080</span></div>
+          <div style="margin-top:12px;color:var(--green);">  &#10003; gateway ready in <span style="font-weight:600;">23ms</span></div>
+          <div style="color:var(--dim);margin-top:4px;">  3 routes &middot; 2 middleware &middot; 0 errors</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:32px;">
+      <a href="#" class="cta-btn" style="font-size:14px;padding:8px 16px;">Read the docs &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="section-800 clip-top section-pad" id="features">
+  <div class="container-inner" style="max-width:1200px;margin:0 auto;padding:0 48px;">
+    <p class="section-eyebrow"># features</p>
+    <div class="prose-code-split" style="display:grid;grid-template-columns:520fr 640fr;gap:48px;align-items:start;">
+      <div>
+        <h2 style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--text);margin-bottom:24px;">Built for the CLI-first workflow</h2>
+        <p style="font-size:16px;line-height:1.6;color:var(--text);margin-bottom:24px;">Conduit routes, transforms, and secures API traffic with a single config file. No dashboard, no GUI, no friction. Define your gateway in <code class="inline">routes.yml</code> and deploy with <code class="inline">conduit up</code>.</p>
+        <p style="font-size:16px;line-height:1.6;color:var(--muted);">Every feature is accessible via the CLI. Every config is version-controllable. Every deployment is reproducible.</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+          <span class="terminal-bar-title">routes.yml</span>
+        </div>
+        <div class="terminal-body" style="font-size:14px;">
+          <div><span style="color:var(--dim);"># gateway configuration</span></div>
+          <div><span style="color:var(--amber);">version</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"2"</span></div>
+          <div><span style="color:var(--amber);">port</span><span style="color:var(--dim);">:</span> <span style="color:var(--blue);">8080</span></div>
+          <div>&nbsp;</div>
+          <div><span style="color:var(--amber);">routes</span><span style="color:var(--dim);">:</span></div>
+          <div>&nbsp; <span style="color:var(--dim);">-</span> <span style="color:var(--amber);">path</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"/api/v1/users"</span></div>
+          <div>&nbsp; &nbsp; <span style="color:var(--amber);">upstream</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"users-svc:3000"</span></div>
+          <div>&nbsp; &nbsp; <span style="color:var(--amber);">middleware</span><span style="color:var(--dim);">:</span> <span style="color:var(--dim);">[</span><span style="color:var(--green);">auth</span><span style="color:var(--dim);">,</span> <span style="color:var(--green);">rate-limit</span><span style="color:var(--dim);">]</span></div>
+          <div>&nbsp;</div>
+          <div>&nbsp; <span style="color:var(--dim);">-</span> <span style="color:var(--amber);">path</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"/api/v1/billing"</span></div>
+          <div>&nbsp; &nbsp; <span style="color:var(--amber);">upstream</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"billing-svc:3001"</span></div>
+          <div>&nbsp; &nbsp; <span style="color:var(--amber);">middleware</span><span style="color:var(--dim);">:</span> <span style="color:var(--dim);">[</span><span style="color:var(--green);">auth</span><span style="color:var(--dim);">]</span></div>
+          <div>&nbsp;</div>
+          <div>&nbsp; <span style="color:var(--dim);">-</span> <span style="color:var(--amber);">path</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"/health"</span></div>
+          <div>&nbsp; &nbsp; <span style="color:var(--amber);">upstream</span><span style="color:var(--dim);">:</span> <span style="color:var(--green);">"internal:health"</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature List Section -->
+<section class="section-900 section-pad">
+  <div class="container-inner" style="max-width:1200px;margin:0 auto;padding:0 48px;">
+    <p class="section-eyebrow"># capabilities</p>
+    <div class="prose-code-split" style="display:grid;grid-template-columns:520fr 640fr;gap:48px;align-items:start;">
+      <div class="feature-list">
+        <div class="feature-item">
+          <span class="feature-key">rate_limiting</span>
+          <span class="feature-val">Per-route token bucket with configurable burst. Redis-backed for distributed deployments.</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-key">auth</span>
+          <span class="feature-val">JWT validation, API key management, and OAuth2 introspection. Zero-config mTLS between services.</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-key">transforms</span>
+          <span class="feature-val">Request/response rewriting with JSONPath expressions. Header injection, body mapping, status overrides.</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-key">observability</span>
+          <span class="feature-val">OpenTelemetry traces, Prometheus metrics, and structured JSON logs. All on by default.</span>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+          <span class="terminal-bar-title">conduit --help</span>
+        </div>
+        <div class="terminal-body" style="font-size:14px;">
+          <div style="color:var(--green);">conduit</span> <span style="color:var(--muted);">- api gateway for modern infrastructure</span></div>
+          <div style="margin-top:12px;"><span style="color:var(--amber);">USAGE</span></div>
+          <div style="color:var(--text);">  conduit &lt;command&gt; [flags]</div>
+          <div style="margin-top:12px;"><span style="color:var(--amber);">COMMANDS</span></div>
+          <div>  <span style="color:var(--green);">up</span>        <span style="color:var(--muted);">start the gateway</span></div>
+          <div>  <span style="color:var(--green);">down</span>      <span style="color:var(--muted);">stop the gateway</span></div>
+          <div>  <span style="color:var(--green);">routes</span>    <span style="color:var(--muted);">list configured routes</span></div>
+          <div>  <span style="color:var(--green);">logs</span>      <span style="color:var(--muted);">stream gateway logs</span></div>
+          <div>  <span style="color:var(--green);">metrics</span>   <span style="color:var(--muted);">show live metrics</span></div>
+          <div>  <span style="color:var(--green);">deploy</span>    <span style="color:var(--muted);">push config to remote</span></div>
+          <div style="margin-top:12px;"><span style="color:var(--amber);">FLAGS</span></div>
+          <div>  <span style="color:var(--muted);">--config</span>  <span style="color:var(--dim);">path to config file (default: ./routes.yml)</span></div>
+          <div>  <span style="color:var(--muted);">--port</span>    <span style="color:var(--dim);">override listen port</span></div>
+          <div>  <span style="color:var(--muted);">--verbose</span> <span style="color:var(--dim);">enable debug logging</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section class="section-800 clip-top section-pad">
+  <div class="container-inner" style="max-width:1200px;margin:0 auto;padding:0 48px;">
+    <div class="terminal" style="max-width:720px;">
+      <div class="terminal-bar">
+        <div class="terminal-dot red"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <span class="terminal-bar-title">testimonial.md</span>
+      </div>
+      <div class="terminal-body terminal-quote" style="font-size:15px;line-height:1.6;">
+        <div><span class="prefix">&gt; </span><span class="quote-text">"We replaced a custom nginx config with 2000 lines of</span></div>
+        <div><span class="prefix">&gt; </span><span class="quote-text">Lua by a 40-line routes.yml. Deploys went from 12 minutes</span></div>
+        <div><span class="prefix">&gt; </span><span class="quote-text">to 23 seconds. Our on-call engineers stopped paging us</span></div>
+        <div><span class="prefix">&gt; </span><span class="quote-text">about gateway issues entirely."</span></div>
+        <div style="margin-top:16px;"><span class="attribution"># Alex Rivera, Principal Engineer @ Streamline</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quickstart -->
+<section class="section-900 section-pad">
+  <div class="container-inner" style="max-width:1200px;margin:0 auto;padding:0 48px;">
+    <p class="section-eyebrow"># quickstart</p>
+    <div class="prose-code-split" style="display:grid;grid-template-columns:520fr 640fr;gap:48px;align-items:start;">
+      <div>
+        <h2 style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--text);margin-bottom:24px;">Running in under a minute</h2>
+        <p style="font-size:16px;line-height:1.6;color:var(--text);margin-bottom:24px;">Install from npm, brew, or a single binary. Create a <code class="inline">routes.yml</code> and run <code class="inline">conduit up</code>. Your gateway is live.</p>
+        <p style="font-size:16px;line-height:1.6;color:var(--muted);">No Docker required. No external dependencies. Ships as a statically compiled binary under 12MB.</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+          <span class="terminal-bar-title">quickstart</span>
+        </div>
+        <div class="terminal-body" style="font-size:14px;">
+          <div><span style="color:var(--dim);">$</span> <span style="color:var(--green);">npm install -g @conduit/gateway</span></div>
+          <div style="color:var(--dim);margin-top:4px;">added 1 package in 1.2s</div>
+          <div style="margin-top:16px;"><span style="color:var(--dim);">$</span> <span style="color:var(--green);">conduit init</span></div>
+          <div style="color:var(--text);margin-top:4px;">  created <span style="color:var(--green);">./routes.yml</span></div>
+          <div style="color:var(--text);">  created <span style="color:var(--green);">./middleware/</span></div>
+          <div style="margin-top:16px;"><span style="color:var(--dim);">$</span> <span style="color:var(--green);">conduit up</span></div>
+          <div style="color:var(--text);margin-top:4px;">  <span style="color:var(--dim);">&#8594;</span> loading config</div>
+          <div style="color:var(--text);">  <span style="color:var(--dim);">&#8594;</span> starting proxy on <span style="color:var(--amber);">:8080</span></div>
+          <div style="color:var(--green);margin-top:4px;">  &#10003; ready</div>
+          <div style="margin-top:16px;"><span style="color:var(--dim);">$</span> <span style="color:var(--green);">curl localhost:8080/health</span></div>
+          <div style="color:var(--text);margin-top:4px;">  {<span style="color:var(--green);">"status"</span>: <span style="color:var(--green);">"ok"</span>, <span style="color:var(--green);">"uptime"</span>: <span style="color:var(--blue);">42</span>}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section-800 clip-top section-pad" id="pricing">
+  <div class="container-inner" style="max-width:1200px;margin:0 auto;padding:0 48px;">
+    <p class="section-eyebrow"># pricing</p>
+    <div class="terminal" style="max-width:780px;">
+      <div class="terminal-bar">
+        <div class="terminal-dot red"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <span class="terminal-bar-title">conduit pricing</span>
+      </div>
+      <div class="terminal-body ascii-table" style="font-size:14px;">
+<span style="color:var(--dim);">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;</span>
+<span style="color:var(--dim);">&#9474;</span> <span class="plan-name">Plan</span>           <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--muted);">Includes</span>              <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--muted);">Price</span>        <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;</span>
+<span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);">Open Source</span>    <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> core gateway</span>       <span style="color:var(--dim);">&#9474;</span> <span class="price">$0</span>           <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9474;</span>                <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> basic middleware</span>    <span style="color:var(--dim);">&#9474;</span>              <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9474;</span>                <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> community support</span>  <span style="color:var(--dim);">&#9474;</span>              <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;</span>
+<span class="amber-border">&#9474;</span> <span style="color:var(--amber);font-weight:600;">Pro</span>            <span class="amber-border">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> everything in OSS</span>  <span class="amber-border">&#9474;</span> <span class="price">$49</span><span class="dim">/mo</span>      <span class="amber-border">&#9474;</span>
+<span class="amber-border">&#9474;</span>                <span class="amber-border">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> advanced auth</span>      <span class="amber-border">&#9474;</span>              <span class="amber-border">&#9474;</span>
+<span class="amber-border">&#9474;</span>                <span class="amber-border">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> rate limiting</span>      <span class="amber-border">&#9474;</span>              <span class="amber-border">&#9474;</span>
+<span class="amber-border">&#9474;</span>                <span class="amber-border">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> priority support</span>   <span class="amber-border">&#9474;</span>              <span class="amber-border">&#9474;</span>
+<span style="color:var(--dim);">&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;</span>
+<span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);">Enterprise</span>     <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> everything in Pro</span>  <span style="color:var(--dim);">&#9474;</span> <span class="dim">Contact us</span>   <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9474;</span>                <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> SSO / SAML</span>         <span style="color:var(--dim);">&#9474;</span>              <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9474;</span>                <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> dedicated infra</span>    <span style="color:var(--dim);">&#9474;</span>              <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9474;</span>                <span style="color:var(--dim);">&#9474;</span> <span style="color:var(--text);"> <span class="check">[x]</span> SLA guarantee</span>      <span style="color:var(--dim);">&#9474;</span>              <span style="color:var(--dim);">&#9474;</span>
+<span style="color:var(--dim);">&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</span>
+      </div>
+    </div>
+    <div style="margin-top:32px;display:flex;gap:24px;">
+      <a href="#" class="cta-btn">npm install @conduit/gateway</a>
+      <a href="#" class="term-link" style="font-family:'JetBrains Mono',monospace;font-size:13px;display:inline-flex;align-items:center;">Contact us &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer-bar">
+  <a href="#" class="term-link" style="font-size:13px;">Docs</a>
+  <span class="pipe">|</span>
+  <a href="#" class="term-link" style="font-size:13px;">API</a>
+  <span class="pipe">|</span>
+  <a href="#" class="term-link" style="font-size:13px;">GitHub</a>
+  <span class="pipe">|</span>
+  <a href="#" class="term-link" style="font-size:13px;">Changelog</a>
+  <span class="pipe">|</span>
+  <span class="copy">&copy; 2026 conduit</span>
+</footer>
+
+<script>
+// Typing animation
+const command = 'conduit up --config routes.yml';
+const typingEl = document.getElementById('typingCommand');
+const cursorEl = document.getElementById('heroCursor');
+const outputEl = document.getElementById('termOutput');
+let i = 0;
+
+function typeChar() {
+  if (i < command.length) {
+    typingEl.textContent += command[i];
+    i++;
+    setTimeout(typeChar, 40);
+  } else {
+    setTimeout(() => {
+      outputEl.style.display = 'block';
+    }, 300);
+  }
+}
+
+setTimeout(typeChar, 800);
+</script>
+</body>
+</html>

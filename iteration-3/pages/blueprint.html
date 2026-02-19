@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcline &mdash; Precision Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --dot: #cbd5e1;
+    --border: #94a3b8;
+    --text-primary: #1e293b;
+    --text-annotation: #64748b;
+    --accent: #dc2626;
+    --fill-hover: #f1f5f9;
+    --grid: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 0 24px; }
+  }
+
+  /* Monospace annotations */
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 48px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .nav-version {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    list-style: none;
+  }
+
+  .nav-links li + li::before {
+    content: '\00b7';
+    color: var(--border);
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-annotation);
+    text-decoration: none;
+    transition: color 200ms linear, text-decoration-color 200ms linear;
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+  }
+
+  .nav-links a:hover {
+    color: var(--text-primary);
+    text-decoration-color: var(--text-primary);
+  }
+
+  .nav-links a.active {
+    color: var(--accent);
+  }
+
+  .nav-links a.active::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .nav-mobile {
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-annotation);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-dropdown {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 24px;
+    border: 1px dashed var(--border);
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    padding: 16px 24px;
+    z-index: 101;
+  }
+
+  .nav-dropdown.open { display: block; }
+
+  .nav-dropdown a {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-annotation);
+    text-decoration: none;
+    padding: 8px 0;
+    letter-spacing: 0.05em;
+    transition: color 200ms linear;
+  }
+
+  .nav-dropdown a:hover { color: var(--text-primary); }
+
+  .nav-dropdown .nav-prefix {
+    color: var(--border);
+    margin-right: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .nav-mobile { display: block; }
+  }
+
+  /* Section divider */
+  .section-divider {
+    position: relative;
+    height: 1px;
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 48px 0;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 6px;
+    background: var(--border);
+  }
+
+  .section-divider::before { left: 0; }
+  .section-divider::after { right: 0; }
+
+  .section-divider-label {
+    position: absolute;
+    left: 0;
+    top: -20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    letter-spacing: 0.05em;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    padding-top: 96px;
+    padding-bottom: 48px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .hero-content {
+    flex: 1;
+  }
+
+  .hero-zone-label {
+    margin-bottom: 24px;
+  }
+
+  .hero-headline {
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+  }
+
+  .hero-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--text-annotation);
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 36px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-diagram {
+    flex: 0 0 40%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    min-height: 360px;
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      flex-direction: column;
+      padding-top: 72px;
+    }
+    .hero-headline { font-size: 28px; }
+    .hero-diagram { display: none; }
+  }
+
+  /* Wireframe diagram */
+  .diagram-box {
+    position: absolute;
+    border: 1px solid var(--border);
+  }
+
+  .diagram-node {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .diagram-label {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-annotation);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .diagram-line {
+    position: absolute;
+    border-top: 1px dashed var(--border);
+  }
+
+  .diagram-vline {
+    position: absolute;
+    border-left: 1px dashed var(--border);
+  }
+
+  /* Dashed zone */
+  .dashed-zone {
+    border: 1px dashed var(--border);
+    padding: 24px;
+    position: relative;
+    transition: border-color 200ms linear, border-style 200ms linear;
+    background: transparent;
+  }
+
+  .dashed-zone:hover {
+    border-style: solid;
+    border-color: var(--text-primary);
+  }
+
+  .dashed-zone:hover > .zone-label {
+    color: var(--text-primary);
+  }
+
+  .zone-label {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    padding: 0 6px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 200ms linear;
+  }
+
+  /* Buttons */
+  .btn-schematic {
+    display: inline-block;
+    padding: 12px 24px;
+    border: 1px dashed var(--border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-style 200ms linear, border-color 200ms linear, background 200ms linear;
+  }
+
+  .btn-schematic:hover {
+    border-style: solid;
+    border-color: var(--text-primary);
+  }
+
+  .btn-schematic:active {
+    background: var(--fill-hover);
+  }
+
+  .btn-schematic:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-schematic:disabled {
+    border-color: var(--dot);
+    color: var(--dot);
+    cursor: not-allowed;
+  }
+
+  /* Feature grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 1200px) and (min-width: 769px) {
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .feature-grid { grid-template-columns: 1fr; }
+  }
+
+  .feature-card {
+    position: relative;
+  }
+
+  .feature-card.primary:hover {
+    border-color: var(--accent);
+    border-width: 2px;
+    border-style: solid;
+    padding: 23px;
+  }
+
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .feature-icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: var(--border);
+    fill: none;
+    stroke-width: 1;
+  }
+
+  .feature-heading {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .feature-desc {
+    font-size: 15px;
+    color: var(--text-annotation);
+    line-height: 1.6;
+  }
+
+  /* Red dot indicator */
+  .red-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* Connector lines between feature cards - desktop only */
+  .connector-h {
+    display: none;
+  }
+
+  @media (min-width: 769px) {
+    .connector-h {
+      display: block;
+      position: absolute;
+      top: 50%;
+      right: -24px;
+      width: 24px;
+      border-top: 1px dashed var(--border);
+    }
+  }
+
+  /* Testimonial */
+  .testimonial-zone {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .testimonial-quote {
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .testimonial-attr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-annotation);
+    letter-spacing: 0.03em;
+  }
+
+  .testimonial-dimension {
+    position: absolute;
+    left: -16px;
+    top: 24px;
+    bottom: 24px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .testimonial-dimension::before,
+  .testimonial-dimension::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    width: 7px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .testimonial-dimension::before { top: 0; }
+  .testimonial-dimension::after { bottom: 0; }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+
+  .pricing-card {
+    position: relative;
+  }
+
+  .pricing-card.recommended {
+    border: 2px solid var(--accent);
+    border-style: solid;
+    padding: 23px;
+  }
+
+  .pricing-card.recommended:hover {
+    padding: 23px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--accent);
+  }
+
+  .pricing-card .recommended-label {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    padding: 0 6px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .pricing-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pricing-price {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .pricing-period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    margin-bottom: 20px;
+  }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 24px;
+  }
+
+  .pricing-features li {
+    font-size: 14px;
+    color: var(--text-annotation);
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .pricing-features li::before {
+    content: '--';
+    position: absolute;
+    left: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--border);
+  }
+
+  /* Footer */
+  .footer {
+    padding: 48px 0;
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .footer-inner { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .footer-col-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  .footer-col a {
+    display: block;
+    font-size: 14px;
+    color: var(--text-annotation);
+    text-decoration: none;
+    padding: 3px 0;
+    transition: color 200ms linear;
+  }
+
+  .footer-col a:hover {
+    color: var(--text-primary);
+  }
+
+  .footer-legal {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-annotation);
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Draw-on animation for SVG lines */
+  .draw-line {
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    transition: none;
+  }
+
+  .draw-line.visible {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 600ms linear;
+  }
+
+  /* Annotation fade-in */
+  .anno-fade {
+    opacity: 0;
+    transition: none;
+  }
+
+  .anno-fade.visible {
+    opacity: 1;
+    transition: opacity 400ms ease-in 200ms;
+  }
+
+  /* Focus */
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Dimension annotations - desktop only */
+  .dimension-anno {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .dimension-anno { display: block; }
+  }
+
+  /* Responsive dot grid */
+  @media (max-width: 480px) {
+    body {
+      background-size: 12px 12px;
+    }
+    .zone-label, .recommended-label {
+      background-size: 12px 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-left">
+    <span class="nav-logo">Arcline</span>
+    <span class="nav-version">v1.0</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#specs">Specs</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#docs">Docs</a></li>
+  </ul>
+  <button class="nav-mobile" aria-label="Open navigation" onclick="document.querySelector('.nav-dropdown').classList.toggle('open'); this.textContent = this.textContent === 'NAV' ? 'CLOSE' : 'NAV';">NAV</button>
+  <div class="nav-dropdown">
+    <a href="#specs" onclick="document.querySelector('.nav-dropdown').classList.remove('open');"><span class="nav-prefix">N.01</span> Specs</a>
+    <a href="#architecture" onclick="document.querySelector('.nav-dropdown').classList.remove('open');"><span class="nav-prefix">N.02</span> Architecture</a>
+    <a href="#pricing" onclick="document.querySelector('.nav-dropdown').classList.remove('open');"><span class="nav-prefix">N.03</span> Pricing</a>
+    <a href="#docs" onclick="document.querySelector('.nav-dropdown').classList.remove('open');"><span class="nav-prefix">N.04</span> Docs</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Hero -->
+  <section class="hero" id="specs">
+    <div class="hero-content">
+      <div class="hero-zone-label mono anno-fade">HERO_ZONE</div>
+      <h1 class="hero-headline">Precision infrastructure<br>for modern teams</h1>
+      <p class="hero-subtitle">Arcline gives you the building blocks for reliable, observable, and scalable systems. Every component measured, every connection documented.</p>
+      <a href="#architecture" class="btn-schematic">View docs</a>
+    </div>
+    <div class="hero-diagram">
+      <!-- Technical wireframe diagram -->
+      <svg width="320" height="320" viewBox="0 0 320 320" fill="none" style="overflow:visible;">
+        <!-- Main frame -->
+        <rect class="draw-line" x="20" y="20" width="280" height="280" stroke="#94a3b8" stroke-width="1"/>
+        <!-- Inner panels -->
+        <rect class="draw-line" x="44" y="44" width="112" height="80" stroke="#94a3b8" stroke-width="1"/>
+        <rect class="draw-line" x="44" y="148" width="112" height="128" stroke="#94a3b8" stroke-width="1"/>
+        <rect class="draw-line" x="180" y="44" width="96" height="232" stroke="#94a3b8" stroke-width="1"/>
+        <!-- Connector lines -->
+        <line class="draw-line" x1="156" y1="84" x2="180" y2="84" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+        <line class="draw-line" x1="156" y1="212" x2="180" y2="212" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+        <line class="draw-line" x1="100" y1="124" x2="100" y2="148" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+        <!-- Red nodes -->
+        <circle cx="156" cy="84" r="4" fill="#dc2626"/>
+        <circle cx="156" cy="212" r="4" fill="#dc2626"/>
+        <circle cx="228" cy="160" r="4" fill="#dc2626"/>
+        <!-- Labels -->
+        <text x="52" y="38" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b" letter-spacing="0.5">PANEL_A</text>
+        <text x="52" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b" letter-spacing="0.5">PANEL_B</text>
+        <text x="188" y="38" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b" letter-spacing="0.5">PANEL_C</text>
+        <text x="236" y="163" font-family="JetBrains Mono, monospace" font-size="9" fill="#dc2626" letter-spacing="0.5">MAIN</text>
+        <!-- Dimension annotation -->
+        <line x1="308" y1="20" x2="308" y2="300" stroke="#94a3b8" stroke-width="0.5"/>
+        <line x1="304" y1="20" x2="312" y2="20" stroke="#94a3b8" stroke-width="0.5"/>
+        <line x1="304" y1="300" x2="312" y2="300" stroke="#94a3b8" stroke-width="0.5"/>
+        <text x="314" y="164" font-family="JetBrains Mono, monospace" font-size="8" fill="#64748b" letter-spacing="0.5" class="dimension-anno">280px</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div class="section-divider" style="position:relative;">
+    <span class="section-divider-label">SEC.02</span>
+  </div>
+
+  <!-- Features -->
+  <section id="architecture" style="padding: 48px 0;">
+    <div class="mono anno-fade" style="margin-bottom: 32px;">FEATURES_GRID</div>
+    <div class="feature-grid">
+      <div class="dashed-zone feature-card primary anno-fade">
+        <span class="zone-label">F.01</span>
+        <div style="display: flex; align-items: center; margin-bottom: 4px;">
+          <span class="red-dot"></span>
+        </div>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" stroke="#94a3b8" fill="none" stroke-width="1"/><line x1="4" y1="14" x2="36" y2="14" stroke="#94a3b8" stroke-width="1"/><line x1="14" y1="14" x2="14" y2="36" stroke="#94a3b8" stroke-width="1"/></svg>
+        </div>
+        <h3 class="feature-heading">Sub-millisecond latency</h3>
+        <p class="feature-desc">Edge-deployed compute nodes serve responses in under 1ms. Measured, not estimated.</p>
+      </div>
+
+      <div class="dashed-zone feature-card anno-fade">
+        <span class="zone-label">F.02</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" stroke="#94a3b8" fill="none" stroke-width="1"/><line x1="20" y1="5" x2="20" y2="35" stroke="#94a3b8" stroke-width="1"/><line x1="5" y1="20" x2="35" y2="20" stroke="#94a3b8" stroke-width="1"/></svg>
+        </div>
+        <h3 class="feature-heading">End-to-end encryption</h3>
+        <p class="feature-desc">TLS 1.3 in transit. AES-256 at rest. Zero-knowledge key management. SOC 2 Type II.</p>
+      </div>
+
+      <div class="dashed-zone feature-card anno-fade">
+        <span class="zone-label">F.03</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><polyline points="5,30 15,18 25,24 35,10" stroke="#94a3b8" fill="none" stroke-width="1"/><circle cx="35" cy="10" r="3" stroke="#94a3b8" fill="none" stroke-width="1"/></svg>
+        </div>
+        <h3 class="feature-heading">Observability built in</h3>
+        <p class="feature-desc">Distributed tracing, structured logs, and custom metrics. No agents to install, no SDKs to configure.</p>
+      </div>
+
+      <div class="dashed-zone feature-card anno-fade">
+        <span class="zone-label">F.04</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><rect x="5" y="12" width="12" height="16" stroke="#94a3b8" fill="none" stroke-width="1"/><rect x="23" y="12" width="12" height="16" stroke="#94a3b8" fill="none" stroke-width="1"/><line x1="17" y1="20" x2="23" y2="20" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+        </div>
+        <h3 class="feature-heading">Multi-region replication</h3>
+        <p class="feature-desc">Active-active across 12 regions. Automatic failover in 200ms. Data residency controls per tenant.</p>
+      </div>
+
+      <div class="dashed-zone feature-card anno-fade">
+        <span class="zone-label">F.05</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><path d="M10 8 L30 8 L36 20 L30 32 L10 32 L4 20 Z" stroke="#94a3b8" fill="none" stroke-width="1"/></svg>
+        </div>
+        <h3 class="feature-heading">Infrastructure as code</h3>
+        <p class="feature-desc">Declarative configuration via Terraform provider or our CLI. Version-controlled deployments.</p>
+      </div>
+
+      <div class="dashed-zone feature-card anno-fade">
+        <span class="zone-label">F.06</span>
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" stroke="#94a3b8" fill="none" stroke-width="1" stroke-dasharray="3 2"/><rect x="14" y="14" width="12" height="12" stroke="#94a3b8" fill="none" stroke-width="1"/></svg>
+        </div>
+        <h3 class="feature-heading">Granular access control</h3>
+        <p class="feature-desc">Role-based and attribute-based policies. Audit log for every permission change. SCIM provisioning.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div class="section-divider" style="position:relative;">
+    <span class="section-divider-label">SEC.03</span>
+  </div>
+
+  <!-- Testimonial -->
+  <section style="padding: 48px 0;">
+    <div class="dashed-zone testimonial-zone anno-fade" style="position: relative;">
+      <span class="zone-label">SOCIAL_PROOF</span>
+      <div class="testimonial-dimension"></div>
+      <p class="testimonial-quote" style="padding-left: 16px;">&ldquo;We migrated 14 services to Arcline in a single quarter. Latency dropped 40%, and our on-call incidents went from weekly to monthly. The observability layer alone was worth the switch.&rdquo;</p>
+      <div class="testimonial-attr" style="padding-left: 16px;">Daria Novak, Principal Engineer &mdash; Vertex Systems</div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div class="section-divider" style="position:relative;">
+    <span class="section-divider-label">SEC.04</span>
+  </div>
+
+  <!-- Pricing -->
+  <section id="pricing" style="padding: 48px 0;">
+    <div class="mono anno-fade" style="margin-bottom: 32px;">PRICING_TABLE</div>
+    <div class="pricing-grid">
+      <div class="dashed-zone pricing-card anno-fade">
+        <span class="zone-label">TIER.01</span>
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price">$0</div>
+        <div class="pricing-period">/ month</div>
+        <ul class="pricing-features">
+          <li>Up to 100K requests/month</li>
+          <li>2 team members</li>
+          <li>Single region</li>
+          <li>Community support</li>
+        </ul>
+        <a href="#" class="btn-schematic">Deploy</a>
+      </div>
+
+      <div class="dashed-zone pricing-card recommended anno-fade">
+        <span class="recommended-label">RECOMMENDED</span>
+        <div class="pricing-name">Team</div>
+        <div class="pricing-price">$99</div>
+        <div class="pricing-period">/ month</div>
+        <ul class="pricing-features">
+          <li>Unlimited requests</li>
+          <li>Unlimited team members</li>
+          <li>Multi-region replication</li>
+          <li>Observability dashboard</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="btn-schematic">Get access</a>
+      </div>
+
+      <div class="dashed-zone pricing-card anno-fade">
+        <span class="zone-label">TIER.03</span>
+        <div class="pricing-name">Enterprise</div>
+        <div class="pricing-price">Custom</div>
+        <div class="pricing-period">contact us</div>
+        <ul class="pricing-features">
+          <li>Everything in Team</li>
+          <li>Dedicated infrastructure</li>
+          <li>Custom SLAs</li>
+          <li>SSO and SCIM</li>
+          <li>Dedicated solutions engineer</li>
+        </ul>
+        <a href="#" class="btn-schematic">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider -->
+  <div class="section-divider" style="position:relative;">
+    <span class="section-divider-label">SEC.05</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" id="docs">
+    <div class="dashed-zone anno-fade" style="position: relative;">
+      <span class="zone-label">FOOTER</span>
+      <div class="footer-inner">
+        <div class="footer-col">
+          <div class="footer-col-title">Product</div>
+          <a href="#">Overview</a>
+          <a href="#">Features</a>
+          <a href="#">Pricing</a>
+          <a href="#">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <a href="#">Documentation</a>
+          <a href="#">API Reference</a>
+          <a href="#">Status Page</a>
+          <a href="#">Community</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="#">About</a>
+          <a href="#">Blog</a>
+          <a href="#">Careers</a>
+          <a href="#">Contact</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Legal</div>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Security</a>
+          <a href="#">DPA</a>
+        </div>
+      </div>
+      <div class="footer-legal">&copy; 2026 Arcline Inc. All systems nominal.</div>
+    </div>
+  </footer>
+
+  <div style="height: 48px;"></div>
+</div>
+
+<script>
+// Intersection Observer for animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.1,
+  rootMargin: '0px 0px -40px 0px'
+});
+
+document.querySelectorAll('.anno-fade, .draw-line').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

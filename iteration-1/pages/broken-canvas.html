@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRACTURE -- Creative Direction Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=EB+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'display': ['Anton', 'sans-serif'],
+            'serif': ['EB Garamond', 'serif'],
+            'mono': ['Space Mono', 'monospace'],
+          },
+          colors: {
+            'accent': '#FF2D6B',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+      font-family: 'EB Garamond', serif;
+    }
+
+    /* Halftone overlay for editorial feel */
+    .halftone::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Headline animation */
+    .char-reveal .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px) rotate(3deg);
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .char-reveal.revealed .char {
+      opacity: 1;
+      transform: translateY(0) rotate(0deg);
+    }
+
+    /* Word reveal */
+    .word-reveal .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .word-reveal.revealed .word {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered delays */
+    .char-reveal.revealed .char:nth-child(1) { transition-delay: 0s; }
+    .char-reveal.revealed .char:nth-child(2) { transition-delay: 0.03s; }
+    .char-reveal.revealed .char:nth-child(3) { transition-delay: 0.06s; }
+    .char-reveal.revealed .char:nth-child(4) { transition-delay: 0.09s; }
+    .char-reveal.revealed .char:nth-child(5) { transition-delay: 0.12s; }
+    .char-reveal.revealed .char:nth-child(6) { transition-delay: 0.15s; }
+    .char-reveal.revealed .char:nth-child(7) { transition-delay: 0.18s; }
+    .char-reveal.revealed .char:nth-child(8) { transition-delay: 0.21s; }
+    .char-reveal.revealed .char:nth-child(9) { transition-delay: 0.24s; }
+    .char-reveal.revealed .char:nth-child(10) { transition-delay: 0.27s; }
+    .char-reveal.revealed .char:nth-child(11) { transition-delay: 0.30s; }
+    .char-reveal.revealed .char:nth-child(12) { transition-delay: 0.33s; }
+    .char-reveal.revealed .char:nth-child(13) { transition-delay: 0.36s; }
+    .char-reveal.revealed .char:nth-child(14) { transition-delay: 0.39s; }
+    .char-reveal.revealed .char:nth-child(15) { transition-delay: 0.42s; }
+
+    .word-reveal.revealed .word:nth-child(1) { transition-delay: 0s; }
+    .word-reveal.revealed .word:nth-child(2) { transition-delay: 0.08s; }
+    .word-reveal.revealed .word:nth-child(3) { transition-delay: 0.16s; }
+    .word-reveal.revealed .word:nth-child(4) { transition-delay: 0.24s; }
+    .word-reveal.revealed .word:nth-child(5) { transition-delay: 0.32s; }
+    .word-reveal.revealed .word:nth-child(6) { transition-delay: 0.4s; }
+    .word-reveal.revealed .word:nth-child(7) { transition-delay: 0.48s; }
+    .word-reveal.revealed .word:nth-child(8) { transition-delay: 0.56s; }
+
+    /* Parallax layers */
+    .parallax-slow { will-change: transform; }
+    .parallax-fast { will-change: transform; }
+
+    /* Image hover distortion */
+    .img-distort {
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .img-distort:hover {
+      transform: skew(2deg, -1deg) scale(1.02);
+    }
+
+    /* Mix blend headline */
+    .blend-difference { mix-blend-mode: difference; }
+
+    /* Clip path sections */
+    .clip-diagonal {
+      clip-path: polygon(0 8%, 100% 0%, 100% 92%, 0% 100%);
+    }
+    .clip-angle-up {
+      clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 94%);
+    }
+    .clip-slash {
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    }
+
+    /* Compositional lines */
+    .comp-line {
+      width: 1px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* Rotated side text */
+    .side-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    /* Typography link CTA style */
+    .cta-link {
+      text-decoration: none;
+      position: relative;
+      display: inline-block;
+    }
+    .cta-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: #fff;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cta-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    .cta-link:hover {
+      color: #FF2D6B;
+    }
+
+    /* Sticky nav */
+    .nav-sticky {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      mix-blend-mode: difference;
+      padding: 24px 40px;
+    }
+
+    /* Scroll reveal base */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scroll-reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pricing paragraph flow */
+    .pricing-features {
+      font-family: 'EB Garamond', serif;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+    .pricing-features span {
+      display: inline;
+    }
+    .pricing-features span::after {
+      content: ' / ';
+      opacity: 0.3;
+    }
+    .pricing-features span:last-child::after {
+      content: '';
+    }
+
+    @media (max-width: 768px) {
+      .hero-headline { font-size: 72px !important; }
+      .feature-headline { font-size: 56px !important; }
+      .quote-text { font-size: 32px !important; }
+      .pricing-name { font-size: 48px !important; }
+      .footer-brand { font-size: 64px !important; }
+      .side-text { display: none; }
+      .nav-sticky { padding: 16px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-headline { font-size: 48px !important; }
+      .feature-headline { font-size: 40px !important; }
+      .quote-text { font-size: 24px !important; }
+      .pricing-name { font-size: 36px !important; }
+      .footer-brand { font-size: 40px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV (blend mode difference, always visible) -->
+  <nav class="nav-sticky flex justify-between items-center">
+    <a href="#" class="font-display text-xl tracking-wider" style="letter-spacing: 0.2em;">FRACTURE</a>
+    <div class="flex gap-8 items-center">
+      <a href="#work" class="cta-link font-mono text-xs uppercase" style="letter-spacing: 0.1em;">Work</a>
+      <a href="#about" class="cta-link font-mono text-xs uppercase" style="letter-spacing: 0.1em;">About</a>
+      <a href="#pricing" class="cta-link font-mono text-xs uppercase" style="letter-spacing: 0.1em;">Pricing</a>
+      <a href="mailto:hello@fracture.studio" class="cta-link font-mono text-xs uppercase" style="letter-spacing: 0.1em;">Contact</a>
+    </div>
+  </nav>
+
+
+  <!-- ============================================ -->
+  <!-- HERO - 100vh, massive type, image collision  -->
+  <!-- ============================================ -->
+  <section class="relative w-full halftone" style="height: 100vh; min-height: 700px;">
+    <!-- Background image, bleeds off right edge -->
+    <div class="absolute img-distort" style="top: 10%; right: -5%; width: 65%; height: 80%; z-index: 1;">
+      <img
+        src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80"
+        alt="Abstract landscape"
+        class="w-full h-full object-cover parallax-slow"
+        style="filter: contrast(1.2) grayscale(0.3);"
+        data-parallax="0.3"
+      >
+    </div>
+
+    <!-- Massive headline with blend mode -->
+    <div class="absolute blend-difference" style="top: 28%; left: 5%; width: 85%; z-index: 10;">
+      <h1 class="font-display hero-headline char-reveal" style="font-size: 180px; line-height: 0.85; font-weight: 900; letter-spacing: -0.02em;">
+        <span class="char">W</span><span class="char">E</span><span class="char"> </span><span class="char" style="color: #FF2D6B;">B</span><span class="char">R</span><span class="char">E</span><span class="char">A</span><span class="char">K</span><br>
+        <span class="char font-serif italic" style="font-size: 0.65em;">the</span><span class="char"> </span><span class="char">R</span><span class="char">U</span><span class="char">L</span><span class="char">E</span><span class="char">S</span>
+      </h1>
+    </div>
+
+    <!-- Rotated side text at right edge -->
+    <div class="side-text absolute font-mono uppercase" style="right: 32px; top: 50%; transform: translateY(-50%); font-size: 11px; letter-spacing: 0.12em; z-index: 20; opacity: 0.6;">
+      Creative Direction & Brand Strategy -- Est. 2019
+    </div>
+
+    <!-- Compositional line -->
+    <div class="comp-line absolute" style="left: 38%; top: 0; height: 100%; z-index: 5;"></div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute font-mono text-xs uppercase" style="bottom: 40px; left: 5%; letter-spacing: 0.15em; opacity: 0.4; z-index: 20;">
+      Scroll to explore
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FEATURE 1 - Full-bleed image + punched text  -->
+  <!-- ============================================ -->
+  <section id="work" class="relative clip-slash" style="min-height: 120vh; padding: 0;">
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=1400&q=80"
+        alt="Creative work"
+        class="w-full h-full object-cover parallax-fast img-distort"
+        style="filter: contrast(1.2) grayscale(0.3);"
+        data-parallax="0.5"
+      >
+    </div>
+    <div class="relative blend-difference flex items-center" style="min-height: 120vh; z-index: 10; padding: 80px 5%;">
+      <div class="scroll-reveal" style="max-width: 800px;">
+        <h2 class="font-display feature-headline" style="font-size: 96px; line-height: 0.9; margin-bottom: 40px;">
+          STRATEGY<br>THAT <span class="font-serif italic" style="font-size: 0.7em;">CUTS</span>
+        </h2>
+        <p class="font-serif text-lg leading-relaxed" style="max-width: 480px; opacity: 0.8;">
+          We dismantle conventional brand frameworks and rebuild them into something
+          that actually resonates. No templates. No safe choices. Every project begins
+          with destruction.
+        </p>
+        <a href="#" class="cta-link font-mono text-sm uppercase mt-10 inline-block" style="letter-spacing: 0.1em;">
+          See the process &rarr;
+        </a>
+      </div>
+    </div>
+    <!-- Compositional line -->
+    <div class="comp-line absolute" style="right: 25%; top: 0; height: 100%; z-index: 5;"></div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FEATURE 2 - Asymmetric 70/30 with offset     -->
+  <!-- ============================================ -->
+  <section class="relative" style="min-height: 80vh; padding: 200px 0 80px 0;">
+    <div class="grid grid-cols-12 gap-0" style="padding: 0 5%;">
+      <!-- Narrow column, offset upward -->
+      <div class="col-span-12 md:col-span-3 scroll-reveal" style="margin-top: -80px;">
+        <p class="font-mono text-xs uppercase" style="letter-spacing: 0.15em; opacity: 0.4; margin-bottom: 24px;">02 / Approach</p>
+        <p class="font-serif text-base leading-relaxed" style="opacity: 0.7;">
+          Each identity we create exists at the intersection of tension and clarity.
+          We work in collisions -- type against image, structure against chaos,
+          restraint against abandon.
+        </p>
+        <a href="#" class="cta-link font-mono text-sm uppercase mt-8 inline-block" style="letter-spacing: 0.1em;">
+          Our method &rarr;
+        </a>
+      </div>
+      <!-- Wide column with large type -->
+      <div class="col-span-12 md:col-span-8 md:col-start-5 scroll-reveal" style="margin-top: 40px;">
+        <h2 class="font-display feature-headline" style="font-size: 110px; line-height: 0.85; transform: rotate(-2deg);">
+          VISUAL<br><span style="color: #FF2D6B;">TENSION</span><br>IS THE<br><span class="font-serif italic" style="font-size: 0.6em;">point.</span>
+        </h2>
+      </div>
+    </div>
+    <!-- Compositional line -->
+    <div class="comp-line absolute" style="left: 12%; top: -40px; height: 120%;"></div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FEATURE 3 - Thin horizontal strip            -->
+  <!-- ============================================ -->
+  <section class="relative clip-diagonal" style="height: 35vh; min-height: 280px; background: #fff; overflow: hidden;">
+    <div class="flex items-center h-full" style="padding: 0 5%;">
+      <div class="scroll-reveal w-full">
+        <p class="font-display text-black" style="font-size: 48px; line-height: 1; white-space: nowrap; overflow: hidden;">
+          IDENTITY&ensp;&middot;&ensp;DIRECTION&ensp;&middot;&ensp;SYSTEMS&ensp;&middot;&ensp;MOTION&ensp;&middot;&ensp;EDITORIAL&ensp;&middot;&ensp;<span style="color: #FF2D6B;">FRACTURE</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FEATURE 4 - Image left, text overlap right   -->
+  <!-- ============================================ -->
+  <section id="about" class="relative" style="min-height: 100vh; padding: 160px 0 120px 0;">
+    <div class="grid grid-cols-12 gap-0 relative" style="padding: 0 5%;">
+      <!-- Image spanning columns 1-7, bleeds left -->
+      <div class="col-span-12 md:col-span-7 relative scroll-reveal" style="margin-left: -5%; height: 70vh; min-height: 500px;">
+        <img
+          src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1200&q=80"
+          alt="Abstract detail"
+          class="w-full h-full object-cover img-distort"
+          style="filter: contrast(1.2) grayscale(0.3);"
+          data-parallax="0.4"
+        >
+      </div>
+      <!-- Text overlapping image, columns 5-10 -->
+      <div class="col-span-12 md:col-span-6 md:col-start-6 relative scroll-reveal" style="margin-top: -200px; z-index: 10;">
+        <div style="background: #000; padding: 60px 48px;">
+          <p class="font-mono text-xs uppercase" style="letter-spacing: 0.15em; opacity: 0.4; margin-bottom: 32px;">03 / Philosophy</p>
+          <h3 class="font-display feature-headline" style="font-size: 72px; line-height: 0.9; margin-bottom: 32px;">
+            DESTROY<br>TO <span class="font-serif italic" style="font-size: 0.65em;">create</span>
+          </h3>
+          <p class="font-serif text-lg leading-relaxed" style="opacity: 0.7; max-width: 440px;">
+            The brands that endure are the ones brave enough to reject convention.
+            We specialize in the uncomfortable space between what a brand is
+            and what it could become. Comfort is the enemy of distinction.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- TESTIMONIAL - Oversized serif quote           -->
+  <!-- ============================================ -->
+  <section class="relative" style="min-height: 70vh; padding: 160px 0 200px 0;">
+    <div class="scroll-reveal" style="padding: 0 5%;">
+      <!-- Off-center quote, 20% from left -->
+      <div style="margin-left: 18%; max-width: 720px;">
+        <p class="font-serif italic quote-text" style="font-size: 56px; line-height: 1.15;">
+          "They took everything we thought we knew about our brand and
+          <span style="color: #FF2D6B;">shattered it</span> into something
+          genuinely extraordinary."
+        </p>
+        <!-- Attribution far below -->
+        <div style="margin-top: 56px;">
+          <p class="font-mono uppercase" style="font-size: 12px; letter-spacing: 0.15em; opacity: 0.5;">
+            Maren Voss -- Creative Director, Atelier Norde
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- Compositional line -->
+    <div class="comp-line absolute" style="left: 16%; top: 80px; height: calc(100% - 80px);"></div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- TESTIMONIAL 2 - Right-aligned, different feel -->
+  <!-- ============================================ -->
+  <section class="relative" style="min-height: 50vh; padding: 40px 0 160px 0;">
+    <div class="scroll-reveal" style="padding: 0 5%;">
+      <div style="margin-left: auto; margin-right: 8%; max-width: 600px; text-align: right;">
+        <p class="font-serif italic quote-text" style="font-size: 48px; line-height: 1.2;">
+          "Fracture doesn't design brands. They
+          <span class="font-display not-italic" style="font-size: 1.2em;">DETONATE</span> them."
+        </p>
+        <div style="margin-top: 48px;">
+          <p class="font-mono uppercase" style="font-size: 12px; letter-spacing: 0.15em; opacity: 0.5;">
+            Joon Park -- Founder, Voidstate
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- PRICING - Typographic magazine spread         -->
+  <!-- ============================================ -->
+  <section id="pricing" class="relative clip-angle-up" style="min-height: 150vh; background: #fff; color: #000; padding: 160px 0 120px 0;">
+    <div style="padding: 0 5%;">
+      <p class="font-mono text-xs uppercase scroll-reveal" style="letter-spacing: 0.15em; opacity: 0.4; margin-bottom: 80px;">Investment</p>
+
+      <!-- Plan 1: SIGNAL -->
+      <div class="grid grid-cols-12 gap-0 scroll-reveal" style="margin-bottom: 120px;">
+        <div class="col-span-12 md:col-span-7">
+          <h3 class="font-display pricing-name" style="font-size: 96px; line-height: 0.85; margin-bottom: 16px;">SIGNAL</h3>
+          <p class="font-serif italic" style="font-size: 36px; margin-bottom: 32px;">$8,500</p>
+        </div>
+        <div class="col-span-12 md:col-span-4 md:col-start-8" style="padding-top: 24px;">
+          <p class="pricing-features" style="opacity: 0.6;">
+            <span>Brand Strategy</span>
+            <span>Visual Identity</span>
+            <span>Typography System</span>
+            <span>Color Architecture</span>
+            <span>Brand Guidelines (40pp)</span>
+            <span>2 Revision Rounds</span>
+          </p>
+          <a href="#" class="cta-link font-mono text-sm uppercase mt-8 inline-block" style="letter-spacing: 0.1em; color: #000;">
+            Begin &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Sharp divider line -->
+      <div style="height: 1px; background: rgba(0,0,0,0.1); margin-bottom: 120px;"></div>
+
+      <!-- Plan 2: RUPTURE -->
+      <div class="grid grid-cols-12 gap-0 scroll-reveal" style="margin-bottom: 120px;">
+        <div class="col-span-12 md:col-span-7">
+          <h3 class="font-display pricing-name" style="font-size: 96px; line-height: 0.85; margin-bottom: 16px; transform: rotate(-1deg);">
+            <span style="color: #FF2D6B;">RUPTURE</span>
+          </h3>
+          <p class="font-serif italic" style="font-size: 36px; margin-bottom: 32px;">$18,000</p>
+        </div>
+        <div class="col-span-12 md:col-span-4 md:col-start-8" style="padding-top: 24px;">
+          <p class="pricing-features" style="opacity: 0.6;">
+            <span>Everything in Signal</span>
+            <span>Art Direction</span>
+            <span>Motion System</span>
+            <span>Editorial Design</span>
+            <span>Digital Templates</span>
+            <span>Social Toolkit</span>
+            <span>4 Revision Rounds</span>
+          </p>
+          <a href="#" class="cta-link font-mono text-sm uppercase mt-8 inline-block" style="letter-spacing: 0.1em; color: #000;">
+            Begin &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Sharp divider line -->
+      <div style="height: 1px; background: rgba(0,0,0,0.1); margin-bottom: 120px;"></div>
+
+      <!-- Plan 3: FRACTURE -->
+      <div class="grid grid-cols-12 gap-0 scroll-reveal" style="margin-bottom: 80px;">
+        <div class="col-span-12 md:col-span-7">
+          <h3 class="font-display pricing-name" style="font-size: 96px; line-height: 0.85; margin-bottom: 16px;">FRACTURE</h3>
+          <p class="font-serif italic" style="font-size: 36px; margin-bottom: 32px;">$35,000+</p>
+        </div>
+        <div class="col-span-12 md:col-span-4 md:col-start-8" style="padding-top: 24px;">
+          <p class="pricing-features" style="opacity: 0.6;">
+            <span>Full Brand Overhaul</span>
+            <span>Creative Direction</span>
+            <span>Identity System</span>
+            <span>Campaign Art Direction</span>
+            <span>Motion & Video Direction</span>
+            <span>Environmental Design</span>
+            <span>Ongoing Retainer Option</span>
+            <span>Unlimited Revisions</span>
+          </p>
+          <a href="#" class="cta-link font-mono text-sm uppercase mt-8 inline-block" style="letter-spacing: 0.1em; color: #000;">
+            Begin &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Aside note -->
+      <div class="scroll-reveal" style="margin-top: 80px; max-width: 480px; margin-left: auto;">
+        <p class="font-serif italic text-base" style="opacity: 0.5; line-height: 1.7;">
+          Every engagement begins with a 90-minute destruction session where we
+          dismantle your current brand assumptions. This is complimentary and
+          non-binding. We only work with brands ready to commit to transformation.
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================ -->
+  <!-- FOOTER - Large typographic statement          -->
+  <!-- ============================================ -->
+  <footer class="relative" style="min-height: 60vh; padding: 160px 5% 80px 5%; display: flex; flex-direction: column; justify-content: space-between;">
+    <!-- Large brand statement -->
+    <div class="scroll-reveal">
+      <h2 class="font-display footer-brand" style="font-size: 120px; line-height: 0.85; margin-bottom: 80px; transform: rotate(1deg);">
+        LET'S<br><span class="font-serif italic" style="font-size: 0.55em;">break</span><br>SOMETHING.
+      </h2>
+    </div>
+
+    <!-- Minimal contact info, asymmetric placement -->
+    <div class="flex flex-col md:flex-row justify-between items-end" style="gap: 24px;">
+      <div>
+        <a href="mailto:hello@fracture.studio" class="cta-link font-mono" style="font-size: 13px; letter-spacing: 0.05em;">
+          hello@fracture.studio
+        </a>
+      </div>
+      <div class="flex gap-6">
+        <a href="#" class="cta-link font-mono" style="font-size: 13px;">Instagram</a>
+        <a href="#" class="cta-link font-mono" style="font-size: 13px;">Behance</a>
+      </div>
+      <div>
+        <p class="font-mono" style="font-size: 11px; opacity: 0.3;">&copy; 2026 Fracture Studio</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ============================================ -->
+  <!-- JAVASCRIPT - Scroll reveals & parallax       -->
+  <!-- ============================================ -->
+  <script>
+    // IntersectionObserver for scroll reveals
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    // Observe all elements that need scroll reveal
+    document.querySelectorAll('.scroll-reveal, .char-reveal, .word-reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // Reveal hero immediately after a short delay
+    setTimeout(() => {
+      document.querySelectorAll('.char-reveal').forEach(el => {
+        el.classList.add('revealed');
+      });
+    }, 300);
+
+    // Parallax on scroll
+    let ticking = false;
+    function updateParallax() {
+      const scrollY = window.pageYOffset;
+      document.querySelectorAll('[data-parallax]').forEach(el => {
+        const speed = parseFloat(el.getAttribute('data-parallax'));
+        const rect = el.parentElement.getBoundingClientRect();
+        const offset = (scrollY - el.parentElement.offsetTop) * speed;
+        el.style.transform = `translateY(${offset * 0.3}px)`;
+      });
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+  </script>
+
+</body>
+</html>

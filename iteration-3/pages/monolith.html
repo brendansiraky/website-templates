@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monolith</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scroll-behavior: auto;
+    }
+
+    body {
+      font-family: 'Playfair Display', serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Scroll snap sections ── */
+    .section-snap {
+      scroll-snap-align: start;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ── The monumental headline ── */
+    .headline {
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+
+    /* ── Body text ── */
+    .body-text {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 800px;
+    }
+
+    /* ── CTA text link ── */
+    .cta-link {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .cta-link:hover { opacity: 0.6; }
+    .cta-link:active { opacity: 0.4; }
+    .cta-link:focus-visible {
+      outline: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    /* ── Menu overlay ── */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 48px;
+    }
+    .menu-overlay.open { display: flex; }
+    .menu-overlay a {
+      font-size: 36px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+      line-height: 1.3;
+    }
+    .menu-overlay a:hover { opacity: 0.6; }
+
+    /* ── Nav trigger ── */
+    .menu-trigger {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 1001;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Playfair Display', serif;
+      transition: opacity 0.2s ease;
+    }
+    .menu-trigger:hover { opacity: 0.6; }
+    .menu-trigger:focus-visible {
+      outline: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    /* ── Hero entrance ── */
+    @keyframes monolith-enter {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-reveal {
+      opacity: 0;
+      animation: monolith-enter 1.2s ease-out forwards;
+    }
+    .hero-reveal-delay-1 { animation-delay: 0.3s; }
+    .hero-reveal-delay-2 { animation-delay: 0.6s; }
+
+    /* ── Section 3 close text ── */
+    .close-line {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* ── Footer legal ── */
+    .legal {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #666666;
+      white-space: nowrap;
+    }
+    .legal a {
+      color: #666666;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .legal a:hover { opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Menu trigger ── -->
+  <button class="menu-trigger" id="menuTrigger" style="color:#ffffff;">Menu</button>
+
+  <!-- ── Menu overlay (black, matching hero polarity) ── -->
+  <div class="menu-overlay" id="menuOverlay" style="background:#000000;">
+    <button class="menu-trigger" id="menuClose" style="color:#ffffff;">Close</button>
+    <a href="#section-1" style="color:#ffffff;" onclick="closeMenu()">Work</a>
+    <a href="#section-2" style="color:#ffffff;" onclick="closeMenu()">Vision</a>
+    <a href="#section-3" style="color:#ffffff;" onclick="closeMenu()">Begin</a>
+  </div>
+
+  <!-- ══════════ SECTION 1: THE STATEMENT ══════════ -->
+  <section id="section-1" class="section-snap" style="background:#000000;color:#ffffff;padding:0 5vw;position:relative;">
+    <div style="text-align:center;max-width:800px;">
+      <h1 class="headline hero-reveal">Built for silence</h1>
+      <p class="body-text hero-reveal hero-reveal-delay-1" style="margin-top:24px;text-align:center;max-width:600px;margin-left:auto;margin-right:auto;">
+        One instrument. No noise. Everything you need and nothing you don't.
+      </p>
+      <a href="#section-3" class="cta-link hero-reveal hero-reveal-delay-2" style="margin-top:32px;color:#ffffff;">
+        Enter
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════ SECTION 2: THE IMAGE ══════════ -->
+  <section id="section-2" class="section-snap" style="position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:#000000;">
+      <!-- Pure visual pause: abstract atmospheric black & white image via CSS -->
+      <div style="width:100%;height:100%;background:
+        radial-gradient(ellipse at 30% 50%, #1a1a1a 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 40%, #111111 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 80%, #0d0d0d 0%, transparent 40%),
+        linear-gradient(180deg, #000000 0%, #0a0a0a 30%, #111111 60%, #000000 100%);
+        opacity:0.9;">
+      </div>
+      <!-- Subtle light column effect -->
+      <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:2px;height:100%;background:linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 70%, transparent 100%);"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ SECTION 3: THE CLOSE ══════════ -->
+  <section id="section-3" class="section-snap" style="background:#ffffff;color:#000000;padding:0 5vw;position:relative;">
+    <div style="text-align:center;max-width:600px;">
+      <p class="close-line">Crafted with restraint.</p>
+      <p class="close-line" style="margin-top:24px;">Designed for permanence.</p>
+      <p class="close-line" style="margin-top:24px;">Ready now.</p>
+      <a href="#" class="cta-link" style="margin-top:32px;color:#000000;">
+        Begin
+      </a>
+    </div>
+    <!-- Legal -->
+    <p class="legal">&copy; 2026 Monolith. <a href="#">Terms</a></p>
+  </section>
+
+  <script>
+    // ── Menu toggle ──
+    const menuTrigger = document.getElementById('menuTrigger');
+    const menuClose = document.getElementById('menuClose');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    menuTrigger.addEventListener('click', () => {
+      menuOverlay.classList.add('open');
+    });
+    menuClose.addEventListener('click', () => {
+      menuOverlay.classList.remove('open');
+    });
+    function closeMenu() {
+      menuOverlay.classList.remove('open');
+    }
+
+    // ── Update menu trigger color based on current section polarity ──
+    const sections = document.querySelectorAll('.section-snap');
+    const triggerObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bg = getComputedStyle(entry.target).backgroundColor;
+          // If the background is white-ish, menu trigger should be black
+          if (entry.target.style.background === '#ffffff' || entry.target.style.background === 'white') {
+            menuTrigger.style.color = '#000000';
+          } else {
+            menuTrigger.style.color = '#ffffff';
+          }
+        }
+      });
+    }, { threshold: 0.6 });
+    sections.forEach(s => triggerObserver.observe(s));
+  </script>
+</body>
+</html>

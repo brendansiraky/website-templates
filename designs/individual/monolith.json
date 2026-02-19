@@ -1,0 +1,70 @@
+{
+  "id": "monolith",
+  "name": "Monolith",
+  "one_liner": "One massive typographic statement that dominates the viewport and dares visitors not to remember it.",
+  "meta": {
+    "style_tags": [
+      "Big Type",
+      "Minimal",
+      "Typographic",
+      "Black & White"
+    ],
+    "mood": [
+      "Monumental",
+      "Bold",
+      "Reductive"
+    ],
+    "energy": "medium",
+    "density": "sparse",
+    "formality": "high",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "Brand launches",
+      "Artist portfolios",
+      "Premium product drops"
+    ],
+    "avoid_for": [
+      "Feature-rich SaaS",
+      "Comparison shopping"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Pure typographic monumentalism. A single massive headline consumes 40-60% of the viewport height at 100-160px with line-height 0.9, perfectly centered on a stark black or white background. The entire page is 2-3 sections totaling under 300vh. No decorative elements, no feature grids, no logo bars -- just the raw power of oversized type and maximum contrast. The restraint is so extreme it becomes the statement.",
+    "css_techniques": [
+      "font-size: clamp(4rem, 12vw, 10rem) for viewport-dominating responsive type",
+      "text-wrap: balance for even line breaks on the monumental headline",
+      "scroll-snap-type: y mandatory for full-viewport section snapping",
+      "line-height: 0.9 for extremely tight display type leading",
+      "Minimal CSS overall -- the restraint IS the technique"
+    ],
+    "animation_approach": "A single slow reveal on load: the headline fades in over 1.2s with ease-out (opacity 0 to 1) and optionally a subtle translateY(20px) to translateY(0). After that, virtually zero animation. Section transitions via scroll-snap are instantaneous snaps with no custom easing. Hover states: text CTAs get a simple opacity transition (1 to 0.6, 0.2s ease). No scroll-driven animation, no parallax, no micro-interactions. Stillness is the design choice.",
+    "grid_philosophy": "No grid. Content is centered on both axes per section using flexbox (justify-content: center, align-items: center, min-height: 100vh). Text containers max at 800px width with 5vw horizontal margin. Each section is a single full-viewport frame with one focal element. There are no columns, no rows, no spatial relationships between elements -- each section exists in isolation.",
+    "hero": {
+      "spatial_layout": "100vh viewport. The headline occupies 40-60% of the viewport height, perfectly centered horizontally and vertically. Below the headline: one line of 16px body text, centered, 24px margin above. Below that: one CTA as a text link (not a button), 32px margin above. That is the entire hero. Black #000000 background, white #ffffff text (or inverted: white background, black text). Nothing else. No image, no decorative element, no navigation visible.",
+      "typography": "One typeface only: either a bold geometric sans-serif (e.g., Satoshi, General Sans, or Neue Montreal) or a high-contrast serif (e.g., Playfair Display). Headline: clamp(4rem, 12vw, 10rem) at font-weight 700-900, line-height 0.9, letter-spacing -0.03em, text-wrap: balance. Body text: 16px, font-weight 400, line-height 1.5, max 15 words. CTA: 14px uppercase, letter-spacing 0.1em, font-weight 500. The typographic scale is brutally simple: giant (headline), normal (body), small (CTA).",
+      "image_treatment": "Section 2 may contain a single full-bleed image at 100vh. If present, the image is used as a background (object-fit: cover) with no text overlay, no filter, no frame. It exists as a pure visual pause between typographic sections. No product screenshots, no illustrations -- either a single atmospheric photograph or nothing at all."
+    },
+    "section_pattern": {
+      "rhythm": "2-3 sections only, each exactly 100vh with scroll-snap mandatory. Section 1: The Statement (headline + body + CTA, text only). Section 2: The Image (one full-bleed photograph or solid color, no text). Section 3: The Close (supporting details in 3 short lines centered + final CTA). Total page depth: 200-300vh. Every element must earn its viewport space.",
+      "feature_display": "There are no features displayed in the traditional sense. If supporting details exist, they appear in Section 3 as 3 centered lines of 18px text, each on its own line with 24px vertical spacing. No icons, no cards, no grid. Each line is a complete thought. This is not a feature list -- it is a manifesto.",
+      "testimonials": "If included at all (which is not recommended), a single quote replaces Section 2 or 3: one sentence in 36-48px centered italic text on a plain background. No attribution photo, no company logo. Just the words. More likely, testimonials are omitted entirely.",
+      "pricing": "Pricing does not belong in this design system. If absolutely required, present a single price in 64px centered text with plan name in 14px uppercase above it and a text-link CTA below. One tier only. No comparison, no feature tables."
+    },
+    "visual_texture": "None. Zero texture. No shadows, no gradients, no grain, no borders, no dividers. Pure flat black and pure flat white. The contrast between the two is the only visual energy. If a third visual element appears (a shadow, a gradient, a colored accent), the design has failed. The absence of texture is an active design choice, not laziness.",
+    "spacing_philosophy": "Viewport-based, not pixel-based. Each section = 100vh. The headline is vertically and horizontally centered via flexbox. Internal margins: 5vw horizontal. Headline takes 40-60% of viewport height. Gap between headline and body text: 24px. Gap between body text and CTA: 32px. Body text container: max-width 800px. Section 3 text: max-width 600px. That is the entire spacing system.",
+    "color_approach": "Absolute binary: pure black #000000 and pure white #ffffff. No gray. No accent color. No tinted black, no off-white. Maximum contrast, zero decoration. If the design needs a third color, it has failed. CTAs are text links in the opposite color of the background (white on black, black on white). The only variation is which section uses which polarity.",
+    "footer": "No traditional footer. The last section IS the ending. If legally required, a single line of 12px text at the very bottom: copyright and one link, in #666666 (the ONLY gray allowed, and only here). No logo repeat, no navigation, no social links.",
+    "navigation": "No visible navigation on load. The page has 2-3 scroll-snap sections — navigation is scrolling. If a nav must exist, it is a single text link ('Menu') in 12px uppercase letter-spacing 0.1em, positioned fixed top-right with 24px margin, in the opposite color of the current section background (white on black, black on white). Tapping it reveals a full-viewport overlay (#000000 or #ffffff matching the hero polarity) with 2-3 links centered vertically in 36px font-weight 500, 48px line-height, same typeface as the headline. No hamburger icon, no bars — just the word 'Menu'. Close affordance: the word 'Close' in the same position. No logo in the nav — the headline IS the brand. Mobile: identical behavior, no change. The navigation is as minimal as the page itself — anything more would violate the design.",
+    "responsive_behavior": "Single breakpoint: 768px. Above 768px: headline renders at clamp(4rem, 12vw, 10rem), body at 16px, CTA at 14px. Below 768px: headline still uses the clamp() function so it scales fluidly — at 375px viewport it resolves to roughly 4rem (64px), still dominating the screen. Body text stays 16px, CTA stays 14px. Horizontal margin shifts from 5vw to 7vw on mobile for slightly more breathing room. Section 2 full-bleed image remains full-bleed with object-fit: cover at all sizes — no cropping change, no reflow. Section 3 centered text lines remain centered and single-column, max-width drops from 600px to 90vw. Scroll-snap-type: y mandatory stays active on mobile. What stays constant: everything. The 100vh sections, the centered flexbox layout, the binary black/white palette, the extreme typographic scale, the scroll-snap. This design is inherently responsive because it has almost nothing to reflow — giant centered text adapts naturally via viewport units.",
+    "micro_copy_tone": "Monumental, declarative, zero filler. CTA links: 'Enter', 'Begin', 'See it', 'Learn more' — never more than two words, 14px uppercase letter-spacing 0.1em. There are no navigation labels in the traditional sense — if the overlay menu exists, links are simply the section's core word: 'Work', 'About', 'Contact'. Section text (Section 3): short declarative sentences, max 8 words each, no conjunctions, no qualifiers. Example: 'Built for speed. Designed for silence. Ready now.' No eyebrow text, no section labels — text appears without preamble. Pricing (if forced): the number only, no currency symbol spelled out, no '/month' — just '49' in 64px with a single word above it. Voice is terse, poetic, confident. Every word sounds like it was carved into stone. No question marks, no exclamation marks, no ellipses.",
+    "section_transitions": "Scroll-snap-type: y mandatory creates hard, instant viewport-to-viewport transitions — no gradual scroll, no parallax, no blending. Each section is an isolated 100vh frame with no visual connection to the next. No borders, no dividers, no gradients between sections. The snap itself IS the transition. If Section 1 is black and Section 2 is a full-bleed image, the cut is absolute — one frame replaces another like slides in a projector. If Section 1 is black and Section 3 is white, the polarity inversion is the drama. No decorative separators exist because there is nothing between sections — they are discrete monolithic blocks.",
+    "interactive_states": "Text CTA links: hover transitions opacity from 1 to 0.6 over 0.2s ease — the only hover effect on the entire page. Focus-visible: a 1px solid underline in the current text color, 4px below baseline (text-underline-offset: 4px). Active/pressed: opacity 0.4. No buttons exist — only text links. The full-viewport menu overlay: links hover at opacity 0.6, same as page CTAs. No transforms, no shadows, no scale, no color changes on any element. Disabled states do not exist because there is nothing to disable. The Section 2 image is not interactive — no hover zoom, no overlay, no lightbox. Body text is not interactive. The headline is not interactive. Virtually nothing on this page responds to the cursor because the design is a monument, not an interface. Stillness on hover reinforces the monolithic identity.",
+    "anti_patterns": [
+      "Must NOT have more than 4 sections total -- ideally 2-3",
+      "Must NOT use any color beyond pure black #000000 and pure white #ffffff",
+      "Must NOT include feature grids, logo bars, pricing tables, or conventional landing page sections",
+      "Must NOT use any decorative elements: no icons, no illustrations, no shapes, no shadows",
+      "Must NOT use body text smaller than 14px or headline text smaller than clamp(4rem, 12vw, 10rem)"
+    ]
+  }
+}

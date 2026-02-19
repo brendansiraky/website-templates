@@ -1,0 +1,69 @@
+{
+  "id": "raw-concrete",
+  "name": "Raw Concrete",
+  "one_liner": "Deliberately uncomfortable design that strips away polish to reveal the raw skeleton of the web.",
+  "meta": {
+    "style_tags": [
+      "Black & White",
+      "Typographic",
+      "Unusual Layout",
+      "Unusual Navigation",
+      "Retro & Vintage"
+    ],
+    "mood": [
+      "Confrontational",
+      "Honest",
+      "Uncompromising"
+    ],
+    "energy": "medium",
+    "density": "dense",
+    "formality": "casual",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Indie brands",
+      "Cultural projects",
+      "Design tools for creatives"
+    ],
+    "avoid_for": [
+      "Healthcare",
+      "Enterprise finance"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Anti-design punk zine translated to the web. Every element has a visible 2px black border. Zero border-radius anywhere -- every corner is a sharp 90-degree angle. Typography mixes monospace and system sans-serif at jarring sizes. The page looks like a wireframe that shipped as the final product. Layout is deliberately misaligned and uncomfortable, channeling 1990s web rawness filtered through Bauhaus structural honesty.",
+    "css_techniques": [
+      "border: 2px solid #000 on all containers, cards, and interactive elements",
+      "text-transform: uppercase with letter-spacing: 0.3em as primary text treatment",
+      "font-family: 'Courier New', monospace mixed with system-ui sans-serif",
+      "outline: 1px solid #000 on grid cells to make layout structure visible",
+      "No border-radius property used anywhere -- explicitly border-radius: 0"
+    ],
+    "animation_approach": "Zero animations. Nothing moves, nothing transitions, nothing fades in. Hover states change background-color or text-color instantaneously (transition: none). The page is as static as a printed poster. If something could animate, it deliberately does not. This stillness is confrontational in a web full of motion.",
+    "grid_philosophy": "Visible structural grid. CSS Grid with outline: 1px solid on cells so the grid lines are part of the design. Column count changes abruptly between sections: 1-column, then 3-column, then 2-column with no consistent pattern. Elements do NOT fill their grid cells evenly -- one cell might hold a single word while the adjacent cell has a paragraph. The misalignment is deliberate, like a ransom note assembled from different sources.",
+    "hero": {
+      "spatial_layout": "Full-width container with 2px black border on all four sides, 40px padding inside. Massive uppercase text (80-120px) fills the box. Below the bordered box: a single line of monospace text (16px, Courier New) as a subtitle, no border. CTA is an underlined text link in monospace, not a button. No image. Total hero height is content-dependent, roughly 50-70vh. Raw HTML energy -- it looks like a browser's default rendering of an h1 in a div.",
+      "typography": "System sans-serif (system-ui, Arial) for headlines at 80-120px, uppercase, font-weight 900, letter-spacing 0.05em. Courier New monospace for body text and subtitles at 14-16px. Occasional use of Times New Roman at unexpected sizes (e.g., 48px italic for a pull quote) as deliberate typographic clash. Line-height: 1.2 for headlines, 1.6 for body. The mix of monospace, sans-serif, and serif in the same layout is intentional visual friction.",
+      "image_treatment": "Images are rare and when present, displayed in harsh 2px black-bordered rectangles with no padding. Images are either dithered (reduced to 2-color with halftone dot pattern), extremely high-contrast black and white (filter: contrast(2) grayscale(1)), or absent entirely. No photography with natural color. If an image appears, it looks like it was photocopied on a 1990s Xerox machine."
+    },
+    "section_pattern": {
+      "rhythm": "Abrupt and irregular. Sections have no consistent height -- one might be 30vh, the next 80vh. Transitions between sections are hard-edged: a 2px black border-bottom separates each. Some sections have visible padding (48px), others feel crammed (8px). The unpredictable rhythm keeps visitors off-balance, which is the point.",
+      "feature_display": "NOT cards in a grid. Features displayed in a visible table layout (actual HTML table styling or grid with all borders visible). Each feature occupies one table row with thick borders. Feature name in uppercase monospace left column, description in sans-serif right column. Alternatively: a numbered list where each item is a bordered block of different width. No icons, no illustrations.",
+      "testimonials": "Raw text quote in Courier New monospace, 18px, inside a bordered box. No decorative quotation marks (or if present, a literal \" character in monospace). Attribution: name in uppercase, separated by a horizontal rule (2px black border-top). No photos, no company logos. Testimonials look like terminal output.",
+      "pricing": "Displayed as a literal table with visible borders on every cell. Plan names across the top row in uppercase. Features down the left column. Checkmarks are literal 'X' characters in monospace. Price in the bottom row, large (32px, bold). The table looks like a spreadsheet. No hover effects, no highlight treatment."
+    },
+    "visual_texture": "All texture comes from borders and typography. 2px solid black borders on every containing element. No shadows of any kind (box-shadow: none). No gradients (background: flat colors only). No noise or grain overlays. The texture is structural: the visible grid, the thick borders, the monospace letterforms. Background is pure white #fff, borders are pure black #000. The only other color: one warning-sign color (#ff0000 red or #ffcc00 yellow) used for max 3 elements on the entire page.",
+    "spacing_philosophy": "Deliberately inconsistent. Some elements: 8px padding (crammed). Others: 48px padding (breathing room). No uniform section spacing. Margins are either 0px (elements touching) or 40px (clear separation) with nothing in between. The discomfort of inconsistent spacing is an intentional design choice. Container has no max-width -- content stretches to viewport edges with only 16px side padding.",
+    "color_approach": "Pure black and pure white only. No gray (#808080 or similar) allowed -- that would be a compromise. One accent color used with extreme restraint: either warning red (#ff0000) or caution yellow (#ffcc00), applied to no more than 3 elements total (e.g., one word in a headline, one link, one border). The accent is an alarm signal, not a brand color. All visual interest comes from typographic contrast and structural borders.",
+    "footer": "A 2px-bordered box containing one line: site name in monospace, a pipe character, an email address, a pipe character, the current year. All in 14px Courier New. No columns, no navigation links, no social icons, no newsletter signup. The footer is ruthlessly minimal. Total height: approximately 60px.",
+    "navigation": "Fixed to top, zero height illusion: a single horizontal 2px black border-bottom spanning 100vw acts as the nav container. Inside: a flat white bar, 48px tall, with 2px black border-bottom. Logo is plain text in 14px Courier New uppercase, letter-spacing 0.3em, flush left with 16px padding. Nav links are 14px system-ui uppercase, letter-spacing 0.2em, separated by pipe '|' characters, flush right. No hover underlines -- hover inverts colors instantaneously (background: #000, color: #fff, transition: none). No hamburger icon on mobile: links simply stack vertically inside a 2px-bordered dropdown box, each link separated by a 1px black border-bottom. The nav has zero border-radius, zero box-shadow, zero padding beyond the structural minimum. It looks like a browser toolbar from 1996.",
+    "responsive_behavior": "Two breakpoints: 768px and 0px. Above 768px: full desktop layout with table-based features, visible grid lines, content stretching to viewport edges with 16px side padding. Below 768px: tables collapse into single-column stacked bordered blocks, each row becoming its own 2px-bordered box. Grid cells stack vertically. Hero headline drops from 80-120px to 48-64px. Monospace body stays at 14px -- it does not scale because monospace at small sizes IS the aesthetic. Spacing inconsistency is preserved: 8px crammed sections stay crammed, 48px padded sections drop to 32px. The 2px borders, sharp corners, and black-and-white palette do NOT change at any breakpoint -- these are the identity constants. No images change because there are barely any images. The page on mobile should feel like reading a terminal on a small screen.",
+    "micro_copy_tone": "Terse, blunt, anti-marketing. CTA examples: 'GO', 'SUBMIT', 'Y/N', 'ENTER'. Navigation links: 'INFO', 'WORK', 'CONTACT' -- single uppercase words, no articles, no friendliness. Section labels are stamped in uppercase monospace like file headers: 'SECTION_03: FEATURES', 'REF: PRICING_TABLE'. Empty states read like system messages: 'NO DATA', 'NULL', '---'. Pricing CTAs: 'SELECT' or simply 'X' in the table cell. The voice is a command-line interface that tolerates your presence but will not charm you. Every word is functional. Pleasantries are a bug, not a feature.",
+    "section_transitions": "Hard 2px solid #000 border-bottom. No gradients, no SVG waves, no fade, no overlap, no clever visual tricks. Every section ends with a flat black line, exactly like a horizontal rule in raw HTML. The border is structural, not decorative. Some sections have 0px margin between the border and the next section's content (crammed), others have 40px (breathing). The inconsistency in spacing above and below the border is deliberate. No scroll-snap, no parallax, no sticky overlaps. The transition between sections is as abrupt as hitting Enter in a terminal -- the previous block ends, the next block begins.",
+    "interactive_states": "All state changes are instantaneous -- transition: none on every interactive element. Hover on links and nav items: background flips to #000, text flips to #fff. No gradual fade, no transform, no shadow. Focus-visible: a 2px solid #000 outline with 2px outline-offset, sharp corners, no glow, no ring color. Active/pressed state: colors invert again (back to #fff background, #000 text) creating a binary flash. Disabled elements: text in #000 with strikethrough (text-decoration: line-through), no opacity change, no graying out. The accent color (#ff0000 or #ffcc00) never appears in interactive states -- it is reserved for static alarm elements only. Cards and table rows do NOT have hover effects. Only explicitly clickable elements (links, the CTA text-link) respond to interaction. Everything else is inert.",
+    "anti_patterns": [
+      "Must NOT use any shadows, gradients, or visual softening of any kind",
+      "Must NOT use smooth transitions or CSS animations on any element",
+      "Must NOT use professional photography -- only raw, unstyled, dithered, or absent imagery"
+    ]
+  }
+}

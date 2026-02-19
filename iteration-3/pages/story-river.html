@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waypoint — Follow the Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      color: #1e1b4b;
+    }
+
+    /* ── Continuous gradient background ── */
+    .gradient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── Content wrapper ── */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Nav ── */
+    .river-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 5vw;
+      transition: color 0.5s ease;
+    }
+    .river-nav .logo {
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.5s ease;
+    }
+    .river-nav .nav-links {
+      display: flex;
+      gap: 24px;
+    }
+    .river-nav .nav-links a {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      position: relative;
+      transition: color 0.5s ease;
+    }
+    .river-nav .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: currentColor;
+      transition: width 300ms ease-out;
+    }
+    .river-nav .nav-links a:hover::after { width: 100%; }
+
+    /* ── Mobile dots trigger ── */
+    .dots-trigger {
+      display: none;
+      font-size: 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 3px;
+      transition: color 0.5s ease;
+    }
+    @media (max-width: 640px) {
+      .river-nav .nav-links { display: none; }
+      .dots-trigger { display: block; }
+    }
+
+    /* ── Mobile overlay ── */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    .mobile-overlay.open { display: flex; }
+    .mobile-overlay a {
+      font-size: 24px;
+      font-weight: 500;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .mobile-overlay.open a {
+      animation: mobileEnter 400ms ease-out forwards;
+    }
+    .mobile-overlay.open a:nth-child(1) { animation-delay: 0ms; }
+    .mobile-overlay.open a:nth-child(2) { animation-delay: 100ms; }
+    .mobile-overlay.open a:nth-child(3) { animation-delay: 200ms; }
+    .mobile-overlay.open a:nth-child(4) { animation-delay: 300ms; }
+    .mobile-overlay .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 5vw;
+      font-size: 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    @keyframes mobileEnter {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Narrative beat containers ── */
+    .beat {
+      max-width: 560px;
+      padding: 0 5vw;
+    }
+    .beat-left { margin-right: auto; margin-left: 10%; }
+    .beat-right { margin-left: auto; margin-right: 10%; }
+    .beat-center { margin-left: auto; margin-right: auto; text-align: center; }
+    @media (max-width: 1024px) {
+      .beat-left { margin-left: 8%; }
+      .beat-right { margin-right: 8%; }
+    }
+    @media (max-width: 640px) {
+      .beat-left, .beat-right, .beat-center {
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 90vw;
+      }
+    }
+
+    /* ── Scroll-triggered reveal animations ── */
+    .river-reveal {
+      opacity: 0;
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .river-reveal.from-left { transform: translateX(-60px); }
+    .river-reveal.from-right { transform: translateX(60px); }
+    .river-reveal.from-center { transform: translateY(30px); }
+    .river-reveal.visible {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+
+    /* ── Clip-path image reveal ── */
+    .clip-reveal {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.8s ease-out;
+    }
+    .clip-reveal.visible {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* ── Thread line (visual connector) ── */
+    .thread-line {
+      width: 2px;
+      margin: 0 auto;
+      opacity: 0.15;
+    }
+
+    /* ── Label ── */
+    .chapter-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 500;
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+
+    /* ── Stat number ── */
+    .stat-number {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    /* ── Quote ── */
+    .river-quote {
+      font-size: clamp(20px, 3vw, 28px);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ── CTA button ── */
+    .river-cta {
+      display: inline-block;
+      padding: 14px 32px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: box-shadow 300ms ease-out, background 300ms, transform 100ms;
+      background: rgba(255,255,255,0.08);
+    }
+    .river-cta:hover {
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .river-cta:active { transform: translateY(1px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .river-cta:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    /* ── Full-bleed image ── */
+    .full-bleed-img {
+      width: 100vw;
+      height: 50vh;
+      object-fit: cover;
+      filter: sepia(0.1) saturate(1.1);
+      border-radius: 0;
+    }
+
+    /* ── Contained image ── */
+    .contained-img {
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      filter: sepia(0.1) saturate(1.1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    /* ── Pricing card ── */
+    .pricing-card {
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 380px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Gradient background ── -->
+  <div class="gradient-bg" id="gradientBg" style="background: linear-gradient(180deg,
+    #fef3c7 0%,
+    #fed7aa 12%,
+    #fdba74 22%,
+    #fca5a1 32%,
+    #dbeafe 46%,
+    #93c5fd 58%,
+    #818cf8 70%,
+    #6366f1 80%,
+    #312e81 90%,
+    #1e1b4b 100%
+  );"></div>
+
+  <!-- ── Navigation ── -->
+  <nav class="river-nav" id="riverNav" style="color:#1e1b4b;">
+    <a href="#" class="logo" id="navLogo" style="color:inherit;">Waypoint</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#story" style="color:inherit;">Story</a>
+      <a href="#features" style="color:inherit;">Features</a>
+      <a href="#pricing" style="color:inherit;">Pricing</a>
+      <a href="#start" style="color:inherit;">Start</a>
+    </div>
+    <button class="dots-trigger" id="dotsBtn" style="color:inherit;" aria-label="Open menu">...</button>
+  </nav>
+
+  <!-- ── Mobile overlay ── -->
+  <div class="mobile-overlay" id="mobileOverlay" style="background:#fef3c7;color:#1e1b4b;">
+    <button class="close-btn" onclick="closeMobileNav()" style="color:inherit;">Close</button>
+    <a href="#story" style="color:inherit;" onclick="closeMobileNav()">Story</a>
+    <a href="#features" style="color:inherit;" onclick="closeMobileNav()">Features</a>
+    <a href="#pricing" style="color:inherit;" onclick="closeMobileNav()">Pricing</a>
+    <a href="#start" style="color:inherit;" onclick="closeMobileNav()">Start</a>
+  </div>
+
+  <!-- ══════════ CONTENT ══════════ -->
+  <div class="content-wrapper">
+
+    <!-- ── OPENING: The first sentence ── -->
+    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 5vw;">
+      <p class="river-reveal from-center" style="font-size:clamp(28px,4vw,42px);font-weight:600;text-align:center;max-width:600px;line-height:1.4;">
+        Every great product starts with a story worth telling.
+      </p>
+      <!-- Animated thread line extending down -->
+      <div class="thread-line" style="height:80px;margin-top:40px;background:currentColor;opacity:0.12;"></div>
+      <p style="font-size:14px;opacity:0.5;margin-top:16px;letter-spacing:0.1em;text-transform:uppercase;">Scroll to begin</p>
+    </div>
+
+    <!-- ── Spacer ── -->
+    <div style="height:30vh;"></div>
+
+    <!-- ══════════ BEAT 1: The Problem (left) ══════════ -->
+    <div id="story" style="height:150vh;display:flex;align-items:center;">
+      <div class="beat beat-left river-reveal from-left">
+        <p class="chapter-label">The Problem</p>
+        <h2 style="font-size:clamp(24px,3.5vw,36px);font-weight:600;line-height:1.3;margin-bottom:16px;">
+          You have something worth sharing. But the tools keep getting in the way.
+        </h2>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;max-width:480px;">
+          Cluttered dashboards. Endless configurations. Features that serve the software, not you. You deserve something different.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:120px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 2: Illustration (right) ══════════ -->
+    <div style="height:120vh;display:flex;align-items:center;justify-content:flex-end;">
+      <div class="beat beat-right river-reveal from-right">
+        <!-- Abstract illustration placeholder using CSS shapes -->
+        <div class="clip-reveal" style="width:100%;max-width:480px;height:280px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,
+          rgba(253,186,116,0.4) 0%,
+          rgba(219,234,254,0.5) 50%,
+          rgba(129,140,248,0.3) 100%
+        );display:flex;align-items:center;justify-content:center;">
+          <div style="width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.3);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;">
+            <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.5);"></div>
+          </div>
+        </div>
+        <p style="font-size:14px;opacity:0.5;margin-top:16px;text-align:right;">A simpler path forward.</p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:100px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 3: Stat (center) ══════════ -->
+    <div style="height:100vh;display:flex;align-items:center;justify-content:center;">
+      <div class="beat beat-center river-reveal from-center">
+        <p class="chapter-label">The Impact</p>
+        <p class="stat-number" style="margin-bottom:12px;">3x</p>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;">
+          faster to launch. Because the tool finally works for you, not the other way around.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:140px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 4: Feature — Our Approach (left) ══════════ -->
+    <div id="features" style="height:170vh;display:flex;align-items:center;">
+      <div class="beat beat-left river-reveal from-left">
+        <p class="chapter-label">Our Approach</p>
+        <h2 style="font-size:clamp(24px,3.5vw,32px);font-weight:600;line-height:1.3;margin-bottom:16px;">
+          Guided simplicity
+        </h2>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;">
+          Waypoint strips away complexity and gives you a clear, sequential flow. One step at a time. One idea per screen. The path reveals itself as you walk it.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:80px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 5: Feature image (right) ══════════ -->
+    <div style="height:120vh;display:flex;align-items:center;justify-content:flex-end;">
+      <div class="beat beat-right river-reveal from-right">
+        <div class="clip-reveal" style="width:100%;max-width:480px;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,
+          rgba(147,197,253,0.5) 0%,
+          rgba(129,140,248,0.4) 40%,
+          rgba(99,102,241,0.3) 100%
+        );display:flex;align-items:center;justify-content:center;">
+          <div style="display:flex;gap:16px;align-items:flex-end;">
+            <div style="width:40px;height:100px;background:rgba(255,255,255,0.3);border-radius:8px;"></div>
+            <div style="width:40px;height:160px;background:rgba(255,255,255,0.4);border-radius:8px;"></div>
+            <div style="width:40px;height:120px;background:rgba(255,255,255,0.35);border-radius:8px;"></div>
+            <div style="width:40px;height:200px;background:rgba(255,255,255,0.45);border-radius:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:120px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 6: Feature — Sequential Flow (center) ══════════ -->
+    <div style="height:130vh;display:flex;align-items:center;justify-content:center;">
+      <div class="beat beat-center river-reveal from-center">
+        <p class="chapter-label">How It Works</p>
+        <h2 style="font-size:clamp(24px,3.5vw,32px);font-weight:600;line-height:1.3;margin-bottom:16px;">
+          One screen. One decision.
+        </h2>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;">
+          Waypoint presents each step in isolation. No sidebar distractions. No overwhelming dashboards. Just the current moment and the next action.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:100px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 7: Feature — Collaboration (left) ══════════ -->
+    <div style="height:150vh;display:flex;align-items:center;">
+      <div class="beat beat-left river-reveal from-left">
+        <p class="chapter-label">Together</p>
+        <h2 style="font-size:clamp(24px,3.5vw,32px);font-weight:600;line-height:1.3;margin-bottom:16px;">
+          Shared journeys
+        </h2>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;">
+          Invite your team into the same narrative flow. Everyone follows the same path, sees the same progress, and arrives at the same destination. Together.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:160px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 8: Testimonial quote (center) ══════════ -->
+    <div style="height:120vh;display:flex;align-items:center;justify-content:center;">
+      <div class="beat beat-center river-reveal from-center">
+        <!-- Thin line above quote -->
+        <div class="clip-reveal" style="width:48px;height:2px;background:currentColor;opacity:0.25;margin:0 auto 24px;"></div>
+        <p class="river-quote">
+          "Waypoint changed how we onboard customers. The sequential flow is intuitive and beautiful. Our users finally get it on the first try."
+        </p>
+        <p style="font-size:14px;margin-top:20px;opacity:0.6;">
+          Amara Chen, Head of Product at Clearlight
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:100px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 9: Stat (right) ══════════ -->
+    <div style="height:100vh;display:flex;align-items:center;justify-content:flex-end;">
+      <div class="beat beat-right river-reveal from-right" style="text-align:right;">
+        <p class="chapter-label">The Result</p>
+        <p class="stat-number" style="margin-bottom:12px;">94%</p>
+        <p style="font-size:18px;line-height:1.7;opacity:0.85;">
+          completion rate. Because when the path is clear, people follow it to the end.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:140px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 10: Full-bleed image ══════════ -->
+    <div style="height:80vh;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+      <div class="clip-reveal" style="width:100vw;height:50vh;background:linear-gradient(135deg,
+        rgba(129,140,248,0.3) 0%,
+        rgba(99,102,241,0.4) 30%,
+        rgba(49,46,129,0.3) 60%,
+        rgba(30,27,75,0.2) 100%
+      );display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;">
+          <div style="width:200px;height:140px;margin:0 auto;border-radius:16px;background:rgba(255,255,255,0.1);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:48px;font-weight:700;opacity:0.3;">W</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:120px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 11: Second testimonial (left) ══════════ -->
+    <div style="height:100vh;display:flex;align-items:center;">
+      <div class="beat beat-left river-reveal from-left">
+        <div class="clip-reveal" style="width:48px;height:2px;background:currentColor;opacity:0.25;margin-bottom:24px;"></div>
+        <p class="river-quote">
+          "We replaced four tools with Waypoint. The river metaphor isn't just a design choice. It's how work should feel."
+        </p>
+        <p style="font-size:14px;margin-top:20px;opacity:0.6;">
+          David Morales, Founder at Coastline
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:160px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 12: Pricing (center) ══════════ -->
+    <div id="pricing" style="height:120vh;display:flex;align-items:center;justify-content:center;">
+      <div class="beat beat-center river-reveal from-center">
+        <p class="chapter-label">Begin</p>
+        <div class="pricing-card" style="text-align:center;">
+          <p style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;opacity:0.6;margin-bottom:16px;">Waypoint Pro</p>
+          <p style="font-size:36px;font-weight:700;margin-bottom:24px;">29</p>
+          <ul style="list-style:none;padding:0;margin-bottom:28px;font-size:15px;line-height:2;">
+            <li>Unlimited journeys</li>
+            <li>Team collaboration</li>
+            <li>Custom branding</li>
+            <li>Analytics dashboard</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#" class="river-cta" style="color:inherit;">Join the journey</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Thread connector ── -->
+    <div class="thread-line" style="height:100px;background:currentColor;"></div>
+
+    <!-- ══════════ BEAT 13: Final CTA ══════════ -->
+    <div id="start" style="height:80vh;display:flex;align-items:center;justify-content:center;">
+      <div class="beat beat-center river-reveal from-center" style="text-align:center;">
+        <h2 style="font-size:clamp(24px,4vw,36px);font-weight:600;margin-bottom:24px;">
+          The story continues with you.
+        </h2>
+        <a href="#" class="river-cta" style="color:inherit;">Start your journey</a>
+      </div>
+    </div>
+
+    <!-- ── Spacer to end ── -->
+    <div style="height:20vh;"></div>
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <footer style="padding:32px 5vw;text-align:center;">
+      <p style="font-size:14px;opacity:0.5;">
+        &copy; 2026 Waypoint. <a href="#" style="color:inherit;text-decoration:none;opacity:0.7;">Terms</a> &middot; <a href="#" style="color:inherit;text-decoration:none;opacity:0.7;">Privacy</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // ── Gradient scroll: move the background based on scroll position ──
+    const gradientBg = document.getElementById('gradientBg');
+    const contentWrapper = document.querySelector('.content-wrapper');
+
+    function updateGradient() {
+      const scrollFraction = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+      // Scale the gradient so it moves with scroll
+      const bgHeight = document.documentElement.scrollHeight;
+      gradientBg.style.height = bgHeight + 'px';
+      gradientBg.style.position = 'absolute';
+      gradientBg.style.top = '0';
+    }
+    updateGradient();
+    window.addEventListener('resize', updateGradient);
+    // Recalculate once after page load to account for full content height
+    window.addEventListener('load', updateGradient);
+
+    // ── Nav color adaptation based on scroll ──
+    const nav = document.getElementById('riverNav');
+    const navLogo = document.getElementById('navLogo');
+    const navLinksContainer = document.getElementById('navLinks');
+    const dotsBtn = document.getElementById('dotsBtn');
+    const totalHeight = () => document.documentElement.scrollHeight - window.innerHeight;
+
+    function updateNavColor() {
+      const fraction = window.scrollY / totalHeight();
+      // Transition from dark text to light text around 45% scroll
+      if (fraction > 0.42) {
+        nav.style.color = '#fefce8';
+        navLogo.style.color = '#fefce8';
+        dotsBtn.style.color = '#fefce8';
+        if (navLinksContainer) {
+          navLinksContainer.querySelectorAll('a').forEach(a => a.style.color = '#fefce8');
+        }
+      } else {
+        nav.style.color = '#1e1b4b';
+        navLogo.style.color = '#1e1b4b';
+        dotsBtn.style.color = '#1e1b4b';
+        if (navLinksContainer) {
+          navLinksContainer.querySelectorAll('a').forEach(a => a.style.color = '#1e1b4b');
+        }
+      }
+    }
+    window.addEventListener('scroll', updateNavColor, { passive: true });
+    updateNavColor();
+
+    // ── Text color adaptation for beats ──
+    const allBeats = document.querySelectorAll('.beat, .stat-number, .chapter-label, .river-quote, .thread-line, .pricing-card');
+    function updateTextColors() {
+      allBeats.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const elCenter = rect.top + rect.height / 2;
+        const viewCenter = window.innerHeight / 2;
+        const scrollFrac = (window.scrollY + elCenter) / document.documentElement.scrollHeight;
+
+        if (scrollFrac > 0.45) {
+          el.style.color = '#fefce8';
+        } else {
+          el.style.color = '#1e1b4b';
+        }
+      });
+    }
+    window.addEventListener('scroll', updateTextColors, { passive: true });
+    updateTextColors();
+
+    // ── Scroll-triggered reveal via IntersectionObserver ──
+    const revealEls = document.querySelectorAll('.river-reveal, .clip-reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // ── Mobile nav ──
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    dotsBtn.addEventListener('click', () => {
+      mobileOverlay.classList.add('open');
+      // Set overlay BG based on scroll position
+      const fraction = window.scrollY / totalHeight();
+      if (fraction > 0.42) {
+        mobileOverlay.style.background = '#1e1b4b';
+        mobileOverlay.style.color = '#fefce8';
+      } else {
+        mobileOverlay.style.background = '#fef3c7';
+        mobileOverlay.style.color = '#1e1b4b';
+      }
+    });
+    function closeMobileNav() {
+      mobileOverlay.classList.remove('open');
+    }
+  </script>
+</body>
+</html>

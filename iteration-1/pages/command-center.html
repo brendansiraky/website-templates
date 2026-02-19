@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridline — Infrastructure Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-family: 'Inter', system-ui, sans-serif; }
+
+    /* Counter animation */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .metric-animate {
+      animation: countUp 0.4s ease-out forwards;
+    }
+
+    /* Bento grid border pattern: gap-as-border */
+    .bento-grid {
+      background-color: #e2e8f0; /* slate-200 */
+      gap: 1px;
+    }
+    .bento-grid > * {
+      background-color: #ffffff;
+    }
+
+    /* Card hover lift */
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+    }
+
+    /* Metric card subtle shadow */
+    .metric-card {
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    /* Tabular nums for metrics */
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Pricing active column */
+    .pricing-active {
+      background-color: #eff6ff; /* blue-50 */
+      border-top: 2px solid #3b82f6; /* blue-500 */
+    }
+
+    /* Stat bar */
+    .stat-bar {
+      height: 48px;
+      background-color: #f8fafc;
+    }
+
+    /* Dashboard chrome */
+    .browser-chrome {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .browser-chrome-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Navigation -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14">
+        <div class="flex items-center gap-8">
+          <span class="text-base font-semibold tracking-tight text-slate-900">Gridline</span>
+          <div class="hidden md:flex items-center gap-6">
+            <a href="#features" class="text-sm text-slate-600 hover:text-slate-900">Features</a>
+            <a href="#pricing" class="text-sm text-slate-600 hover:text-slate-900">Pricing</a>
+            <a href="#" class="text-sm text-slate-600 hover:text-slate-900">Docs</a>
+            <a href="#" class="text-sm text-slate-600 hover:text-slate-900">Changelog</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="#" class="text-sm text-slate-600 hover:text-slate-900 hidden sm:block">Sign in</a>
+          <a href="#" class="text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-md transition-colors">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero: 85vh, split layout -->
+  <section class="bg-slate-50" style="min-height: 85vh;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center" style="min-height: 85vh;">
+        <!-- Left: headline in cols 1-5 -->
+        <div class="lg:col-span-5 py-16 lg:py-0">
+          <h1 class="text-[32px] font-semibold leading-[1.2] text-slate-900 mb-4">
+            Your infrastructure, fully visible.
+          </h1>
+          <p class="text-base font-normal leading-relaxed text-slate-600 mb-8 max-w-md">
+            Gridline unifies metrics, logs, and traces into a single pane of glass. Monitor every service, resolve incidents faster, and ship with confidence.
+          </p>
+          <div class="flex items-center gap-4">
+            <a href="#" class="text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 px-6 py-2.5 rounded-md transition-colors">Start Free Trial</a>
+            <a href="#" class="text-sm font-medium text-slate-600 hover:text-slate-900">View Demo &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Right: dashboard screenshot in cols 6-12 -->
+        <div class="lg:col-span-7 relative py-8 lg:py-0">
+          <!-- Metric cards overlapping the boundary -->
+          <div class="hidden lg:flex absolute -left-12 top-1/2 -translate-y-1/2 flex-col gap-3 z-10">
+            <div class="metric-card card-hover bg-white rounded-lg px-5 py-4 border border-slate-200">
+              <div class="text-xs text-slate-500 mb-1">Uptime</div>
+              <div class="text-[28px] font-bold tabular-nums text-blue-500 metric-animate">99.9%</div>
+            </div>
+            <div class="metric-card card-hover bg-white rounded-lg px-5 py-4 border border-slate-200">
+              <div class="text-xs text-slate-500 mb-1">Events/sec</div>
+              <div class="text-[28px] font-bold tabular-nums text-blue-500 metric-animate">2.4M</div>
+            </div>
+            <div class="metric-card card-hover bg-white rounded-lg px-5 py-4 border border-slate-200">
+              <div class="text-xs text-slate-500 mb-1">P99 Latency</div>
+              <div class="text-[28px] font-bold tabular-nums text-blue-500 metric-animate">12ms</div>
+            </div>
+          </div>
+
+          <!-- Mobile metric cards -->
+          <div class="flex lg:hidden gap-3 mb-4 overflow-x-auto pb-2">
+            <div class="metric-card card-hover bg-white rounded-lg px-4 py-3 border border-slate-200 flex-shrink-0">
+              <div class="text-xs text-slate-500 mb-1">Uptime</div>
+              <div class="text-xl font-bold tabular-nums text-blue-500">99.9%</div>
+            </div>
+            <div class="metric-card card-hover bg-white rounded-lg px-4 py-3 border border-slate-200 flex-shrink-0">
+              <div class="text-xs text-slate-500 mb-1">Events/sec</div>
+              <div class="text-xl font-bold tabular-nums text-blue-500">2.4M</div>
+            </div>
+            <div class="metric-card card-hover bg-white rounded-lg px-4 py-3 border border-slate-200 flex-shrink-0">
+              <div class="text-xs text-slate-500 mb-1">P99 Latency</div>
+              <div class="text-xl font-bold tabular-nums text-blue-500">12ms</div>
+            </div>
+          </div>
+
+          <!-- Dashboard screenshot with browser chrome -->
+          <div class="browser-chrome">
+            <div class="browser-chrome-bar">
+              <div class="browser-dot"></div>
+              <div class="browser-dot"></div>
+              <div class="browser-dot"></div>
+              <div class="ml-4 text-xs text-slate-400 hidden sm:block">app.gridline.io/dashboard</div>
+            </div>
+            <div class="bg-slate-50 p-4">
+              <!-- Simulated dashboard UI -->
+              <div class="grid grid-cols-4 gap-2 mb-3">
+                <div class="bg-white rounded p-3 border border-slate-200">
+                  <div class="text-[10px] text-slate-500 mb-1">CPU Usage</div>
+                  <div class="text-sm font-semibold tabular-nums text-slate-900">34.2%</div>
+                  <div class="mt-2 h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:34%"></div>
+                  </div>
+                </div>
+                <div class="bg-white rounded p-3 border border-slate-200">
+                  <div class="text-[10px] text-slate-500 mb-1">Memory</div>
+                  <div class="text-sm font-semibold tabular-nums text-slate-900">67.8%</div>
+                  <div class="mt-2 h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:68%"></div>
+                  </div>
+                </div>
+                <div class="bg-white rounded p-3 border border-slate-200">
+                  <div class="text-[10px] text-slate-500 mb-1">Disk I/O</div>
+                  <div class="text-sm font-semibold tabular-nums text-slate-900">1.2 GB/s</div>
+                  <div class="mt-2 h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:45%"></div>
+                  </div>
+                </div>
+                <div class="bg-white rounded p-3 border border-slate-200">
+                  <div class="text-[10px] text-slate-500 mb-1">Network</div>
+                  <div class="text-sm font-semibold tabular-nums text-slate-900">892 Mb/s</div>
+                  <div class="mt-2 h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width:56%"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- Chart area -->
+              <div class="bg-white rounded border border-slate-200 p-3 mb-3">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="text-xs font-medium text-slate-700">Request Volume (24h)</div>
+                  <div class="flex gap-2">
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">1H</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500 text-white">24H</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">7D</span>
+                  </div>
+                </div>
+                <!-- SVG chart -->
+                <svg viewBox="0 0 400 80" class="w-full h-16" preserveAspectRatio="none">
+                  <polyline fill="none" stroke="#3b82f6" stroke-width="1.5"
+                    points="0,60 20,55 40,50 60,45 80,48 100,40 120,35 140,38 160,30 180,25 200,28 220,20 240,18 260,22 280,15 300,12 320,18 340,20 360,15 380,10 400,8" />
+                  <polyline fill="url(#chartGrad)" stroke="none"
+                    points="0,80 0,60 20,55 40,50 60,45 80,48 100,40 120,35 140,38 160,30 180,25 200,28 220,20 240,18 260,22 280,15 300,12 320,18 340,20 360,15 380,10 400,8 400,80" />
+                  <defs>
+                    <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1"/>
+                      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <!-- Table rows -->
+              <div class="bg-white rounded border border-slate-200">
+                <div class="grid grid-cols-5 text-[10px] text-slate-500 border-b border-slate-100 px-3 py-2">
+                  <span>Service</span><span>Status</span><span>Latency</span><span>Errors</span><span>Throughput</span>
+                </div>
+                <div class="grid grid-cols-5 text-[10px] text-slate-700 border-b border-slate-50 px-3 py-1.5">
+                  <span>api-gateway</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>Healthy</span>
+                  <span class="tabular-nums">4ms</span><span class="tabular-nums">0.01%</span><span class="tabular-nums">14.2k/s</span>
+                </div>
+                <div class="grid grid-cols-5 text-[10px] text-slate-700 border-b border-slate-50 px-3 py-1.5">
+                  <span>auth-service</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>Healthy</span>
+                  <span class="tabular-nums">8ms</span><span class="tabular-nums">0.00%</span><span class="tabular-nums">3.1k/s</span>
+                </div>
+                <div class="grid grid-cols-5 text-[10px] text-slate-700 px-3 py-1.5">
+                  <span>payment-svc</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>Healthy</span>
+                  <span class="tabular-nums">11ms</span><span class="tabular-nums">0.02%</span><span class="tabular-nums">1.8k/s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logo Cloud / Stat Bar -->
+  <div class="border-y border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="stat-bar flex items-center justify-center gap-8 sm:gap-16 overflow-x-auto">
+        <span class="text-xs text-slate-500 whitespace-nowrap">Trusted by</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Stripe</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Vercel</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Linear</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Notion</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Ramp</span>
+        <span class="text-sm font-medium text-slate-400 whitespace-nowrap">Scale AI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Bento Grid 1 -->
+  <section id="features" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-3">Everything you need to operate</h2>
+        <p class="text-sm text-slate-600 max-w-lg">A unified platform for monitoring, alerting, and incident response. Built for teams that treat uptime as non-negotiable.</p>
+      </div>
+      <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden border border-slate-200">
+        <!-- Tile 1: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Real-time Dashboards</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Customizable dashboards that update in real time. Drag-and-drop widgets, save layouts per team, and share views with a link. No refresh needed.</p>
+        </div>
+        <!-- Tile 2: 3-col -->
+        <div class="lg:col-span-3 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Smart Alerts</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Anomaly-based alerting that reduces noise by 90%. Route to Slack, PagerDuty, or email.</p>
+        </div>
+        <!-- Tile 3: 3-col -->
+        <div class="lg:col-span-3 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Instant Queries</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Search billions of events in under 100ms. No indexing delays.</p>
+        </div>
+        <!-- Tile 4: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Distributed Tracing</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Follow any request across services. Flame graphs, span waterfalls, and automatic root-cause detection.</p>
+        </div>
+        <!-- Tile 5: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">SOC 2 Compliant</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Enterprise-grade security with RBAC, SSO, audit logs, and data residency controls. SOC 2 Type II certified.</p>
+        </div>
+        <!-- Tile 6: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Infrastructure as Code</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Terraform provider, Pulumi SDK, and a CLI that fits into any CI/CD pipeline. Version your monitoring config.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stat Bar 1 -->
+  <div class="border-y border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="stat-bar grid grid-cols-2 lg:grid-cols-4 items-center">
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500 metric-animate">4,200+</span>
+          <span class="text-xs text-slate-500">Companies</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500 metric-animate">18B</span>
+          <span class="text-xs text-slate-500">Events/day</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500 metric-animate">99.99%</span>
+          <span class="text-xs text-slate-500">Platform SLA</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500 metric-animate">&lt;50ms</span>
+          <span class="text-xs text-slate-500">Query P95</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Bento Grid 2 -->
+  <section class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-3">Built for scale</h2>
+        <p class="text-sm text-slate-600 max-w-lg">From startup to enterprise, Gridline adapts to your infrastructure complexity without config sprawl.</p>
+      </div>
+      <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden border border-slate-200">
+        <!-- Tile 1: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Columnar Storage</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Purpose-built storage engine that ingests petabytes and queries in milliseconds. 10x more cost-efficient than Elasticsearch.</p>
+        </div>
+        <!-- Tile 2: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Multi-region</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Deploy in US, EU, or APAC. Data never leaves your chosen region. Active-active replication for zero-downtime failover.</p>
+        </div>
+        <!-- Tile 3: 4-col -->
+        <div class="lg:col-span-4 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">450+ Integrations</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Connect to AWS, GCP, Azure, Kubernetes, Docker, and every major database. Two-click setup, no agents required.</p>
+        </div>
+        <!-- Tile 4: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Incident Management</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Automated incident creation, on-call scheduling, post-mortem templates, and SLA tracking. Correlate alerts across services to surface the root cause, not the symptom.</p>
+        </div>
+        <!-- Tile 5: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Predictive Analytics</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">ML-powered forecasting that predicts capacity needs and anomalies before they impact customers. Set proactive alerts based on trend analysis, not static thresholds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stat Bar 2 -->
+  <div class="border-y border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="stat-bar grid grid-cols-2 lg:grid-cols-4 items-center">
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500">92</span>
+          <span class="text-xs text-slate-500">NPS Score</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500">3 min</span>
+          <span class="text-xs text-slate-500">Avg. Setup</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500">60%</span>
+          <span class="text-xs text-slate-500">Fewer Incidents</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-3 lg:py-0">
+          <span class="text-sm font-bold tabular-nums text-blue-500">450+</span>
+          <span class="text-xs text-slate-500">Integrations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Bento Grid 3 -->
+  <section class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-3">Developer-first workflow</h2>
+        <p class="text-sm text-slate-600 max-w-lg">CLI tools, APIs, and SDKs that fit how your team already works. No context switching.</p>
+      </div>
+      <div class="bento-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 rounded-lg overflow-hidden border border-slate-200">
+        <!-- Tile 1: 3-col -->
+        <div class="lg:col-span-3 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">CLI</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Query logs, manage alerts, and deploy monitors from your terminal.</p>
+        </div>
+        <!-- Tile 2: 3-col -->
+        <div class="lg:col-span-3 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">REST API</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Full API coverage. Everything in the UI is available programmatically.</p>
+        </div>
+        <!-- Tile 3: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Native SDKs</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">First-class SDKs for Go, Python, Node.js, Java, and Rust. OpenTelemetry compatible out of the box. Instrument your code in under five lines.</p>
+        </div>
+        <!-- Tile 4: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Live Documentation</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">API docs that stay in sync with your actual deployment. Interactive examples you can run against your own data. Search across every endpoint, parameter, and response schema.</p>
+        </div>
+        <!-- Tile 5: 6-col -->
+        <div class="lg:col-span-6 p-6 card-hover">
+          <svg class="w-6 h-6 text-slate-700 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Webhooks</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Push events to any endpoint with configurable retries, signature verification, and delivery logs. Build custom workflows triggered by any metric threshold or alert state change.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-slate-900">What teams are saying</h2>
+      </div>
+
+      <!-- Testimonial 1 -->
+      <div class="border-b border-slate-200 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-2">
+          <span class="text-sm font-semibold text-slate-400">Vercel</span>
+        </div>
+        <div class="lg:col-span-8">
+          <p class="text-base italic text-slate-700 leading-relaxed">"We migrated from three separate monitoring tools to Gridline. Our mean time to resolution dropped by 74% in the first month. The unified view across logs, metrics, and traces is exactly what we needed."</p>
+        </div>
+        <div class="lg:col-span-2 text-right">
+          <p class="text-sm text-slate-500">Sarah Chen, VP Eng</p>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="border-b border-slate-200 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-2">
+          <span class="text-sm font-semibold text-slate-400">Ramp</span>
+        </div>
+        <div class="lg:col-span-8">
+          <p class="text-base italic text-slate-700 leading-relaxed">"Gridline's query engine is absurdly fast. We search across 2TB of daily log data and get results in under 200ms. Our developers actually use the monitoring tools now because there's zero friction."</p>
+        </div>
+        <div class="lg:col-span-2 text-right">
+          <p class="text-sm text-slate-500">Marcus Rivera, SRE Lead</p>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-2">
+          <span class="text-sm font-semibold text-slate-400">Scale AI</span>
+        </div>
+        <div class="lg:col-span-8">
+          <p class="text-base italic text-slate-700 leading-relaxed">"The IaC integration changed everything. We version-control our monitoring alongside our infrastructure. Rollbacks include alert configs, dashboard layouts, and SLO definitions. It's how monitoring should work."</p>
+        </div>
+        <div class="lg:col-span-2 text-right">
+          <p class="text-sm text-slate-500">Priya Nair, Platform Eng</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-3">Simple, predictable pricing</h2>
+        <p class="text-sm text-slate-600 max-w-lg">No per-seat charges. No surprise overages. Pay for what you ingest.</p>
+      </div>
+
+      <!-- Pricing table -->
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <!-- Header row -->
+        <div class="grid grid-cols-4 border-b border-slate-200">
+          <div class="p-6">
+            <span class="text-sm font-medium text-slate-500">Plan</span>
+          </div>
+          <div class="p-6 border-l border-slate-200">
+            <div class="text-sm font-semibold text-slate-900">Starter</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">$0</div>
+            <div class="text-xs text-slate-500 mt-1">Up to 5 GB/day</div>
+          </div>
+          <div class="p-6 border-l border-slate-200 pricing-active">
+            <div class="text-sm font-semibold text-slate-900">Pro</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">$49<span class="text-sm font-normal text-slate-500">/mo</span></div>
+            <div class="text-xs text-slate-500 mt-1">Up to 100 GB/day</div>
+          </div>
+          <div class="p-6 border-l border-slate-200">
+            <div class="text-sm font-semibold text-slate-900">Enterprise</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">Custom</div>
+            <div class="text-xs text-slate-500 mt-1">Unlimited</div>
+          </div>
+        </div>
+
+        <!-- Feature rows -->
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">Data retention</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">7 days</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">30 days</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Custom</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">Team members</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">3</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">Unlimited</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Unlimited</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">Dashboards</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">5</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">Unlimited</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Unlimited</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">Alerts</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">10</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">Unlimited</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Unlimited</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">SSO / SAML</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-400">&mdash;</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-400">&mdash;</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Included</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">SLA guarantee</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-400">&mdash;</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">99.9%</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">99.99%</div>
+        </div>
+        <div class="grid grid-cols-4 border-b border-slate-100 text-sm">
+          <div class="px-6 py-3 text-slate-600">Support</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Community</div>
+          <div class="px-6 py-3 border-l border-slate-100 pricing-active text-slate-700">Priority email</div>
+          <div class="px-6 py-3 border-l border-slate-100 text-slate-700">Dedicated CSM</div>
+        </div>
+
+        <!-- CTA row -->
+        <div class="grid grid-cols-4">
+          <div class="px-6 py-4"></div>
+          <div class="px-6 py-4 border-l border-slate-100">
+            <a href="#" class="text-sm font-medium text-blue-500 hover:text-blue-600">Get started &rarr;</a>
+          </div>
+          <div class="px-6 py-4 border-l border-slate-100 pricing-active">
+            <a href="#" class="inline-block text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-md transition-colors">Start free trial</a>
+          </div>
+          <div class="px-6 py-4 border-l border-slate-100">
+            <a href="#" class="text-sm font-medium text-blue-500 hover:text-blue-600">Contact sales &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA stat bar -->
+  <div class="border-y border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+      <h2 class="text-2xl font-semibold text-slate-900 mb-3">Start monitoring in under 3 minutes</h2>
+      <p class="text-sm text-slate-600 mb-6 max-w-md mx-auto">Free tier includes 5 GB/day with 7-day retention. No credit card required.</p>
+      <a href="#" class="inline-block text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 px-6 py-2.5 rounded-md transition-colors">Get Started Free</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Row 1: Link groups -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-10">
+        <div>
+          <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Product</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Features</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Pricing</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Integrations</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Resources</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Documentation</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">API Reference</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Status Page</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Company</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">About</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Careers</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Security</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">Legal</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Privacy Policy</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Terms of Service</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">DPA</a></li>
+            <li><a href="#" class="text-[13px] text-slate-600 hover:text-slate-900">Cookie Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <!-- Row 2: Copyright and socials -->
+      <div class="flex flex-col sm:flex-row items-center justify-between py-6 border-t border-slate-200">
+        <p class="text-xs text-slate-500">&copy; 2026 Gridline, Inc. All rights reserved.</p>
+        <div class="flex items-center gap-5 mt-4 sm:mt-0">
+          <a href="#" class="text-slate-400 hover:text-slate-600">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="text-slate-400 hover:text-slate-600">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="#" class="text-slate-400 hover:text-slate-600">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll-triggered counter animation -->
+  <script>
+    // Animate metric numbers on scroll into view
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('metric-animate');
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.metric-animate').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

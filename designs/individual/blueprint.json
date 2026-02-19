@@ -1,0 +1,69 @@
+{
+  "id": "blueprint",
+  "name": "Blueprint",
+  "one_liner": "An engineering schematic aesthetic where dotted grid lines and technical annotations make your product feel precision-engineered.",
+  "meta": {
+    "style_tags": [
+      "Grid Layout",
+      "Monochrome",
+      "Minimal",
+      "Pattern",
+      "Typographic"
+    ],
+    "mood": [
+      "Precise",
+      "Engineered",
+      "Systematic"
+    ],
+    "energy": "low",
+    "density": "dense",
+    "formality": "high",
+    "tech_aesthetic": "high",
+    "best_for": [
+      "Infrastructure tools",
+      "Design systems",
+      "Engineering products"
+    ],
+    "avoid_for": [
+      "Fashion brands",
+      "Food and beverage"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A technical drawing come to life: the entire page sits on a visible dot-grid background (dots every 24px). Content is placed in precisely defined rectangular zones connected by dashed lines. Small monospace annotations (coordinates, version numbers, measurement marks) decorate element corners. The palette is blueprint-inspired: cool white/blue-gray with red accent markers for callouts. Everything feels measured to the pixel, like a CAD schematic of a landing page.",
+    "css_techniques": [
+      "background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px) with background-size: 24px 24px for persistent dot grid",
+      "border: 1px dashed #94a3b8 for schematic connection lines between elements",
+      "font-family: 'JetBrains Mono', monospace for all annotations and labels",
+      "::before and ::after pseudo-elements styled as dimension lines (thin lines with perpendicular end-caps)",
+      "CSS Grid with explicit pixel-based track sizes aligning to the 24px dot grid"
+    ],
+    "animation_approach": "Minimal and technical. Lines draw on via stroke-dashoffset animation from full length to 0 over 600ms with linear easing when elements enter the viewport. Dimension annotations fade in (opacity 0 to 1) 200ms after their parent element with ease-in. No bouncing, no scaling, no playful motion. Every animation references a drafting pen drawing a line. Hover states: dashed borders become solid over 200ms transition.",
+    "grid_philosophy": "Strict alignment to the 24px dot grid. Container width: 1200px (50 grid units). All element widths, heights, and positions are multiples of 24px. CSS Grid with explicit tracks: repeat(auto-fill, 24px). Content zones defined by dashed-border rectangles with 12px monospace labels at top-left corners (e.g., 'FEATURES_GRID', 'HERO_ZONE'). Dashed connector lines run between related zones along grid lines.",
+    "hero": {
+      "spatial_layout": "Full viewport with dot grid visible throughout. Headline centered at 40% from top. Below headline: monospace subtitle left-aligned. Dimension lines extend from headline to viewport edges with small measurement annotations ('1200px', '48px margin'). A wireframe product diagram (not a screenshot) sits at 60% right, connected to headline by a dashed line. Small red dot marker at the intersection point.",
+      "typography": "Clean sans-serif (e.g., Inter or IBM Plex Sans) at 40-48px for headline, weight 600. All labels and annotations in JetBrains Mono at 11-13px in slate-500 (#64748b). Body text in sans-serif at 16px. No decorative type, no serif. The typography is entirely functional, like text on an engineering drawing. Heading letter-spacing: -0.01em. Monospace annotations: letter-spacing: 0.05em.",
+      "image_treatment": "No photography whatsoever. Product represented as wireframe diagrams, flowcharts, or technical line drawings rendered in slate-400 (#94a3b8) strokes on the dot grid. Diagrams use 1px solid lines, 1px dashed connector lines, and small labeled nodes. Red (#dc2626) circles mark important points on diagrams."
+    },
+    "section_pattern": {
+      "rhythm": "Uniform and metronomic. Each section occupies exactly the same height (equivalent to ~480px or 20 grid units). Sections separated by full-width thin dashed horizontal lines with a small monospace label at the left edge ('SEC.02', 'SEC.03'). The dot grid is continuous and uninterrupted across all sections. Pacing is steady and predictable like pages of a technical document.",
+      "feature_display": "Features arranged in a 3-column grid of dashed-border rectangles, each labeled with a monospace identifier at top-left (e.g., 'F.01', 'F.02'). Each rectangle: icon rendered as a line drawing (not filled), heading in 18px sans-serif bold, description in 15px, all left-aligned. Dashed connector lines run between related features. Red dot markers highlight the primary feature.",
+      "testimonials": "A single dashed-border rectangle containing the quote in 18px sans-serif italic. Attribution in 13px monospace below. A dimension line runs along the left edge with a measurement annotation. The testimonial zone is labeled 'SOCIAL_PROOF' in 11px monospace at the top-left corner. Minimal, clinical, data-like.",
+      "pricing": "Three dashed-border rectangles in a row, each labeled 'TIER.01', 'TIER.02', 'TIER.03'. Price in 32px sans-serif bold. Feature list in 14px with small dash (--) bullet points. The recommended tier has a 2px solid red border instead of dashed, with a red 'RECOMMENDED' annotation in 11px monospace. Connector lines link tier rectangles to a central comparison node."
+    },
+    "visual_texture": "The dot grid (radial-gradient dots every 24px in #cbd5e1) is the dominant texture, visible everywhere and never obscured. Dashed borders (1px dashed #94a3b8) define all content zones. Dimension lines created via ::before/::after pseudo-elements: 1px solid #94a3b8 lines with 6px perpendicular end-caps. Small circle markers (8px diameter) in red #dc2626 at key intersection points. No shadows, no gradients, no fills.",
+    "spacing_philosophy": "Everything aligns to a 24px base grid (matching the dot spacing). Section padding: 48px (2 grid units). Grid gaps: 24px (1 grid unit). Internal content padding: 24px. Annotations positioned 8px from their parent element. Dimension lines extend 12px beyond element edges. Container: 1200px. All measurements are exact multiples of 24px for perfect grid alignment.",
+    "color_approach": "Monochromatic blueprint palette. White (#ffffff) background with dot grid in light slate (#cbd5e1). All borders and structural lines in medium slate (#94a3b8). Text in dark slate (#1e293b). Annotations in muted slate (#64748b). One accent: engineering red (#dc2626) used exclusively for important markers, callout dots, and the recommended tier border. No warm colors, no gradients.",
+    "footer": "A final dashed-border rectangle at the page bottom, labeled 'FOOTER' in 11px monospace. Contains navigation links in 14px sans-serif arranged in 4 columns within the rectangle. Dot grid continues through the footer. A thin dashed line separates footer from content above. Legal text in 11px monospace slate-500. Minimal, systematic, annotated.",
+    "navigation": "Fixed position, background #ffffff with the dot grid (radial-gradient dots every 24px in #cbd5e1) continuing through the nav to maintain the schematic surface. Bottom border: 1px dashed #94a3b8. Height: 48px (exactly 2 grid units). Layout: text logo left in 15px Inter font-weight 600 #1e293b, with a small monospace annotation 'v1.0' in 11px #64748b 8px to the right of the logo. Navigation links right in 13px JetBrains Mono, uppercase, letter-spacing: 0.05em, color #64748b. Links separated by a middot in #94a3b8. On hover, link color transitions from #64748b to #1e293b and a 1px dashed underline appears, both over 200ms ease. Active link: color #dc2626 with a small red dot (6px diameter) to its left. Padding: 0 48px, aligning content to the 24px grid. On mobile: links collapse into a monospace 'NAV' label that reveals a dropdown panel with dashed borders, dot grid background, and links listed vertically with 'N.01', 'N.02' prefixes in 11px monospace. The nav is an annotated schematic element -- labeled, measured, and grid-aligned.",
+    "responsive_behavior": "Three breakpoints at 1200px, 768px, and 480px -- all multiples of 24px-friendly values. Above 1200px: full 1200px container, 3-column feature grid with 24px gaps, all elements aligned to the 24px dot grid, dashed connectors between sections visible, dimension annotations displayed. At 768-1200px: container becomes 90vw, feature grid shifts to 2 columns, headline drops from 48px to 36px (maintaining grid alignment at 1.5 grid units), dimension annotations hide below 900px to reduce clutter. At 480-768px: single column, headline at 28px, body at 15px, section height no longer fixed at 480px but auto-sized, dot grid spacing remains 24px. Below 480px: dot grid dots reduce to every 12px for finer grain on small screens, all dashed borders remain 1px dashed #94a3b8, container padding 24px. The dot grid background, dashed borders, and monospace annotations are the identity constants -- they persist at every breakpoint. Red accent markers remain. Connector lines between features hide below 768px as they cannot map spatially in single-column layout.",
+    "micro_copy_tone": "Technical, precise, and clinical -- every word is a specification. CTA buttons: 'Deploy', 'Get access', 'View docs', 'Start building'. Navigation: 'Specs', 'Architecture', 'Pricing', 'Docs' -- engineering vocabulary. Section labels in 11px monospace uppercase: 'FEATURES_GRID', 'SOCIAL_PROOF', 'PRICING_TABLE', 'SEC.04' -- system identifiers, not marketing headers. Feature headings are descriptive and factual: 'Sub-millisecond latency', 'End-to-end encryption', not 'Lightning fast' or 'Rock solid'. Pricing tier names: 'Starter', 'Team', 'Enterprise' with monospace annotations like '(RECOMMENDED)' for the featured plan. Empty states: '-- NO DATA --' in monospace. Loading: 'Rendering...' with a stroke-dashoffset line animation. The voice is an engineering spec document -- terse, factual, devoid of personality. No adjectives unless they are measurable.",
+    "section_transitions": "Sections separated by full-width dashed horizontal lines (1px dashed #94a3b8) with a monospace label at the left margin ('SEC.02', 'SEC.03') in 11px #64748b. These dividers align precisely to the 24px grid. No gradients, no waves, no overlaps, no color changes. The dashed line extends from left edge to right edge of the 1200px container. At the intersection of the divider and the container edge, small perpendicular end-caps (6px tall, 1px solid #94a3b8) mark the boundary like dimension line terminators on a technical drawing. The dot grid continues uninterrupted through the divider. Section spacing: exactly 48px (2 grid units) above and below each dashed divider. Every section transition is identical and predictable -- the metronomic rhythm of a paginated specification document.",
+    "interactive_states": "Buttons: rectangular (no border-radius, 0px), default border 1px dashed #94a3b8, background transparent (dot grid visible through), color #1e293b, padding 12px 24px (grid-aligned). On hover: border transitions from dashed to solid #1e293b over 200ms linear, background remains transparent. Focus-visible: 2px solid #dc2626 outline offset 2px -- the engineering red accent as focus indicator. Active/pressed: background fills to #f1f5f9 (light slate). Disabled: border color #cbd5e1, text color #cbd5e1, cursor not-allowed. Cards (dashed-border rectangles): on hover, border transitions from 1px dashed #94a3b8 to 1px solid #1e293b over 200ms, and the monospace zone label at top-left transitions from #64748b to #1e293b. The primary feature card hover: border becomes 2px solid #dc2626 (the red callout treatment). Links: color #64748b transitioning to #1e293b with dashed underline appearing, over 200ms. Form inputs: 1px dashed #94a3b8 border, on focus becomes 1px solid #1e293b. Dimension annotations and decorative elements have pointer-events: none. All transitions use linear easing -- mechanical, not organic.",
+    "anti_patterns": [
+      "Must NOT use organic shapes, curves, rounded corners, or blob elements",
+      "Must NOT use solid fill backgrounds on sections -- the dot grid must remain visible through everything",
+      "Must NOT use photography, lifestyle imagery, or filled illustrations"
+    ]
+  }
+}

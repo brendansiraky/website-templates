@@ -1,0 +1,69 @@
+{
+  "id": "ivory-editorial",
+  "name": "Ivory Editorial",
+  "one_liner": "A gallery-like expanse of negative space where every element is placed with the precision of a museum curator.",
+  "meta": {
+    "style_tags": [
+      "luxury",
+      "minimal",
+      "editorial",
+      "black-and-white",
+      "greyscale"
+    ],
+    "mood": [
+      "refined",
+      "quiet",
+      "intentional"
+    ],
+    "energy": "low",
+    "density": "sparse",
+    "formality": "high",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "luxury fashion",
+      "architecture firms",
+      "premium spirits"
+    ],
+    "avoid_for": [
+      "budget products",
+      "SaaS dashboards"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Japandi-influenced editorial minimalism: warm white (#faf8f5) expanses punctuated by full-bleed desaturated photography and tightly set serif headlines at 72-96px. Over 50% of any viewport is empty space. Imagery bleeds edge-to-edge with no frames, no cards, no containers. Text lives in narrow 680px columns, centered. The page reads like a high-end architecture magazine \u2014 Vogue meets Architectural Digest.",
+    "css_techniques": [
+      "max-width: 680px for all text columns to enforce narrow editorial measure",
+      "aspect-ratio for consistent editorial image framing (3:4, 16:9)",
+      "letter-spacing: 0.15em on uppercase small-caps labels and navigation",
+      "scroll-snap-type: y mandatory for full-section snapping",
+      "margin-block: 120px+ for dramatic vertical separation between elements"
+    ],
+    "animation_approach": "Slow fade-ins: elements appear with opacity 0 to 1 over 800ms ease-out, triggered once on scroll into view. No bouncing, no scaling, no sliding. The scroll indicator in the hero is a thin 1px line (40px tall) animating translateY downward in a 2s infinite loop. Hover states: underline reveal on links at 400ms. Restraint is the entire animation philosophy.",
+    "grid_philosophy": "No grid in the traditional sense. Text is always centered in a 680px max-width column. Images either bleed full-width (100vw) or are offset to a golden ratio position (62% from left). No multi-column layouts for text. The tension between the narrow text column and the full-bleed images IS the compositional system. Vertical rhythm governed by large margin-block values.",
+    "hero": {
+      "spatial_layout": "Full-viewport (100vh) editorial photograph \u2014 desaturated, high-contrast, cropped dramatically. Centered serif headline overlaid in white or cream at 50% from top. 14px uppercase subtitle (letter-spacing: 0.15em) 32px below the headline. Scroll indicator: thin animated line at bottom center, 80px from viewport bottom. No CTA button in hero \u2014 the scroll IS the call to action.",
+      "typography": "Display serif (Playfair Display or Cormorant Garamond) for headline: 72-96px, font-weight 400, line-height 1.05, color white or #faf8f5. Subtitle: 14px uppercase, letter-spacing 0.15em, sans-serif (Inter or system). Body: 18px serif, line-height 1.8, #1a1a1a. Dramatic scale contrast: headline is 5-6x body size.",
+      "image_treatment": "Full-bleed editorial photography. Desaturated (filter: saturate(0.7) contrast(1.1)). High contrast, moody lighting. Images are never contained in cards or frames \u2014 they touch the viewport edges. Aspect ratios: 16:9 for hero, 3:4 for section images, always edge-to-edge. No product shots \u2014 only atmospheric, editorial imagery."
+    },
+    "section_pattern": {
+      "rhythm": "Dramatic alternation: full-bleed image (100vh) then narrow-column text (max 680px centered, 50-70vh). Section padding: 120-160px. The contrast between expansive images and tight text columns creates a breathing rhythm. No two adjacent sections share the same format.",
+      "feature_display": "Features are NOT in a grid or cards. Each feature is a short poetic paragraph (2-3 sentences max, 40 words) in the 680px column, separated by 48px spacing and a thin 1px horizontal rule (#e5e0d8). No icons, no bullet points, no bold headings for features. The writing carries the weight.",
+      "testimonials": "Single large quote: 32px serif italic, centered in the 680px column. Em-dash attribution below in 14px small-caps sans-serif. No avatar, no card, no background. 160px margin above and below. One testimonial per viewport.",
+      "pricing": "No conventional pricing table. If pricing exists, it is presented as 2-3 lines of centered serif text with the price in the same size as body copy. CTAs are underlined text links, not buttons. The anti-commercial presentation IS the luxury positioning."
+    },
+    "visual_texture": "No texture. No grain, no noise, no shadows, no borders on containers (because there are no containers). The only visual elements are: warm white background (#faf8f5), charcoal text (#1a1a1a), thin horizontal rules (#e5e0d8 at 1px), and full-bleed photography. Depth comes from the editorial photographs themselves. The absence of ornamentation is the signature.",
+    "spacing_philosophy": "120px section padding minimum, 160px before major transitions (e.g., image-to-text). 48px paragraph spacing. Letter-spacing: 0.15em on all uppercase labels. Line-height: 1.8 for body text. Text column: 680px max-width centered. Whitespace is the primary design material \u2014 generous to the point of extravagant. No element should feel crowded.",
+    "color_approach": "Strictly warm monochrome. Background: warm paper white #faf8f5. Text: charcoal #1a1a1a. Rules and dividers: #e5e0d8. No accent color whatsoever. CTAs are text-only underlined links in #1a1a1a. Photography carries all visual interest and color. If any element introduces a non-neutral hue, the design has failed.",
+    "footer": "Minimal single line: brand name left, 2-3 text links center, copyright right. 14px sans-serif, #1a1a1a on #faf8f5. Thin 1px rule above. Total height: 80px. No columns, no social icons, no newsletter signup. The footer should feel like a colophon in a book.",
+    "navigation": "Fixed position, transparent over hero, transitioning to background #faf8f5 with a 1px bottom border in #e5e0d8 after scrolling past the first viewport (triggered via IntersectionObserver). Layout: text logo left in 14px uppercase sans-serif (Inter) with letter-spacing: 0.15em in #1a1a1a, 2-3 text links right in the same 14px uppercase tracked style. Links have no underline at rest; on hover, a 1px underline in #1a1a1a reveals via width animation over 400ms ease. No background color, no shadow, no hamburger icon -- navigation is nearly invisible. Padding: 24px 5vw. On mobile: links collapse into a single word 'Menu' that reveals a full-screen overlay on #faf8f5 with centered stacked links in 32px serif, 48px apart. The nav must feel like a running header in a magazine -- present but never competing with the editorial content.",
+    "responsive_behavior": "Two breakpoints: 1024px and 640px. Above 1024px: full editorial experience with 100vw images, 680px text column, 120-160px section padding, scroll-snap active. At 640-1024px: text column narrows to 560px, hero headline drops to 56px, section padding reduces to 80px, scroll-snap remains. Below 640px: text column becomes 90vw with 5vw padding, hero headline drops to 40px, subtitle to 13px, section padding to 64px, scroll-snap disabled for natural scrolling. Full-bleed images remain full-bleed at every breakpoint -- they are never contained or padded. The 1px horizontal rules between features span the full text column width at every size. Typography line-height stays at 1.8 across all breakpoints. The identity constant: the tension between narrow text and wide images persists even on mobile where the text column is simply 90vw against 100vw images.",
+    "micro_copy_tone": "Quiet, literary, and understated. CTA links (never buttons): 'Explore the collection', 'View the work', 'Read more', 'Inquire'. Navigation: 'Work', 'About', 'Journal', 'Contact' -- single words, no cleverness. Section eyebrow text: 14px uppercase sans-serif, terse and noun-based -- 'The Approach', 'Selected Work', 'Testimonial'. No exclamation marks anywhere on the page. Pricing copy (if present): 'Begin at $X' as a sentence fragment, not a button. Empty states: a single em-dash. The voice is that of a gallerist who speaks only when necessary -- every word is chosen, nothing is filler, and silence is preferred over noise.",
+    "section_transitions": "No decorative transitions. Sections are separated purely by vertical whitespace: 160px margin-block between a full-bleed image and the next text section, 120px between text sections. No borders between sections, no gradient fades, no SVG dividers, no color shifts. The background remains #faf8f5 everywhere except inside full-bleed photographs. When scroll-snap is active (desktop), each section snaps to viewport top, creating a hard cut like turning a magazine page. The only structural marker is the thin 1px horizontal rule (#e5e0d8) used within feature lists, never between major sections. Emptiness is the separator.",
+    "interactive_states": "Restrained to the point of near-absence. Text links: no underline at rest, 1px underline in #1a1a1a appears on hover via text-decoration-color transitioning from transparent to #1a1a1a over 400ms ease. No color change on any interactive element -- everything remains #1a1a1a. Focus-visible: a 1px dotted outline in #1a1a1a offset by 4px, matching the editorial line weight. Active/pressed state: opacity drops to 0.7 for 100ms. Disabled links: opacity 0.3, cursor default. The scroll indicator line in the hero pulses subtly but is not clickable. Full-bleed images have no hover state. Feature list items have no hover state. Navigation links use the same underline-reveal as body links. No transforms, no shadows, no background changes on any hover. Transition timing: 400ms ease on everything to maintain the slow, deliberate pace.",
+    "anti_patterns": [
+      "Must NOT use cards, boxes, or any contained elements with backgrounds or borders",
+      "Must NOT use any color accent \u2014 strictly warm monochrome, no blue, no green, no nothing",
+      "Must NOT display more than 40 words visible at any scroll position \u2014 enforce radical economy of text"
+    ]
+  }
+}

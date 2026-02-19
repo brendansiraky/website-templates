@@ -1,0 +1,68 @@
+{
+  "id": "glass-aurora",
+  "name": "Glass Aurora",
+  "one_liner": "Frosted glass panels float over slowly shifting aurora gradients like an interface designed for the northern sky.",
+  "meta": {
+    "style_tags": [
+      "Colourful",
+      "Minimal",
+      "Use of Animation",
+      "Monochrome"
+    ],
+    "mood": [
+      "Ethereal",
+      "Premium",
+      "Atmospheric"
+    ],
+    "energy": "medium",
+    "density": "sparse",
+    "formality": "moderate",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "AI/ML products",
+      "Fintech",
+      "Premium SaaS"
+    ],
+    "avoid_for": [
+      "Budget brands",
+      "Print-oriented businesses"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A dark, atmospheric canvas where a slowly rotating conic-gradient aurora (violet, cyan, pink) fills the entire page background. All content lives on frosted glass panels with backdrop-filter: blur(20px) and rgba(255,255,255,0.1) backgrounds. Panels float with generous spacing, casting soft diffused shadows. The effect is premium, otherworldly, and unmistakably modern -- a UI designed for the northern lights.",
+    "css_techniques": [
+      "backdrop-filter: blur(20px) saturate(180%) for frosted glass panels",
+      "background: conic-gradient(from var(--angle), violet, cyan, pink, violet) for aurora effect",
+      "CSS @keyframes rotating --angle from 0deg to 360deg over 20-30s for gradient animation",
+      "border: 1px solid rgba(255,255,255,0.2) for glass panel edges",
+      "box-shadow: 0 8px 32px rgba(0,0,0,0.3) for float depth on glass panels"
+    ],
+    "animation_approach": "The aurora background gradient rotates continuously via @property --angle animated from 0deg to 360deg over 25s, creating slow atmospheric color shifts. Glass panels enter with a translateY(20px) + opacity:0 fade-up over 700ms with ease-out on scroll trigger. Hover on glass cards lifts them 4px (translateY(-4px)) with box-shadow deepening over 300ms transition. Parallax: glass panels at different z-depths shift slightly on scroll via transform: translateY(calc(var(--scroll) * 0.05)).",
+    "grid_philosophy": "Glass panels arranged in a structured but layered grid on the continuous aurora canvas. Main content panels: max-width 1100px centered. Feature grids: 3-column CSS Grid with 40px gaps. Panels overlap slightly at edges via negative margins on decorative elements, creating depth layers. The grid is visible but softened by the glass transparency and aurora bleed-through.",
+    "hero": {
+      "spatial_layout": "100vh viewport entirely filled by the animated aurora gradient. A single large frosted glass panel (60% viewport width, 50% viewport height) centered both horizontally and vertically. Inside the panel: headline, 16px subtitle, and pill-shaped CTA. Glass panel has 48px internal padding. Behind the panel, the aurora shifts slowly, visible through the frosted surface.",
+      "typography": "Clean modern sans-serif (e.g., Inter or General Sans) at 48-56px for headline in pure white #ffffff with font-weight 600. Subtitle at 18px in rgba(255,255,255,0.7). No serif, no decorative fonts. The typography is crisp and high-contrast against the frosted glass. Letter-spacing: -0.02em on headlines for tightness.",
+      "image_treatment": "No traditional photography. Product screenshots or UI mockups displayed ON glass panels (the panel IS the frame). Abstract gradient blobs (blurred circles of aurora colors) float behind glass panels as decorative depth elements. Any product imagery inherits the frosted treatment via its glass container."
+    },
+    "section_pattern": {
+      "rhythm": "The aurora gradient background is continuous and uninterrupted across the entire page (no section background changes). Sections are defined solely by glass panel groupings with 100px vertical spacing between groups. Heights vary: hero panel at 50vh, feature grid at auto, testimonial panel at 40vh, pricing at auto. The consistency of the aurora creates unity while panel sizes create rhythm.",
+      "feature_display": "3-column grid of frosted glass cards, each with 32px padding, 20px border-radius, and the standard backdrop-filter. Each card: icon (24px, white, top), heading (20px, white, bold), description (15px, rgba white 0.7). Cards have 1px white/20% border. On hover, the card lifts and its backdrop-filter blur increases from 20px to 30px.",
+      "testimonials": "A single wide glass panel (80% viewport width) containing an oversized quote in 28px white italic, attribution in 14px rgba white 0.6 below. The panel is taller than feature cards (200px min-height) and centered. No avatar, no photo -- the glass and typography carry the weight.",
+      "pricing": "Three glass panels side by side in a 3-column grid. The featured plan's panel has a gradient border (aurora colors) via a wrapper element with conic-gradient background and 2px padding, creating a glowing edge effect. Price in 40px bold white. Plan name in 14px uppercase tracked. Feature list in 15px with rgba white 0.7 checkmarks."
+    },
+    "visual_texture": "The aurora gradient itself provides all visual texture through its animated color shifts. Glass panels add frosted depth via backdrop-filter: blur(20px) saturate(180%). Panel edges: 1px solid rgba(255,255,255,0.15-0.25). Shadows: 0 8px 32px rgba(0,0,0,0.2) for standard panels, 0 16px 48px rgba(0,0,0,0.3) for elevated panels. No noise, no grain, no patterns -- the blurred gradient through glass IS the texture.",
+    "spacing_philosophy": "32px internal glass panel padding. 40px gap between glass cards in grids. 100px vertical spacing between section groups. Glass panels have 20px border-radius uniformly. The generous spacing lets the aurora background breathe through between panels. Content never crowds the glass edges -- minimum 32px padding from any panel edge to content.",
+    "color_approach": "Gradient-heavy with zero solid backgrounds. The aurora conic-gradient uses violet (#7c3aed), cyan (#06b6d4), and pink (#ec4899) rotating continuously. All surfaces are semi-transparent: rgba(255,255,255,0.05-0.15) on glass. Text is pure white or white at 70% opacity. No opaque colors anywhere on the page. The color palette is entirely defined by the aurora gradient bleeding through frosted surfaces.",
+    "footer": "A final frosted glass strip spanning full width at the bottom, containing centered logo, navigation links, and legal text, all in rgba(255,255,255,0.6). The aurora gradient remains visible through and below the footer glass. 24px vertical padding. Single line of links separated by middot characters. The lightest, most transparent panel on the page.",
+    "navigation": "Fixed position, frosted glass bar spanning full width: backdrop-filter: blur(20px) saturate(180%), background rgba(255,255,255,0.08), border-bottom 1px solid rgba(255,255,255,0.12). Height: 64px with content vertically centered. Layout: text logo left in 18px Inter font-weight 600 white, navigation links right in 14px font-weight 500 rgba(255,255,255,0.7). On hover, links transition to pure white over 250ms ease. No underlines -- the text brightness shift is the only indicator. Active link: white with a 2px bottom border in rgba(255,255,255,0.5). Padding: 0 48px. The aurora gradient is visible through the nav glass at all times. On scroll, the nav glass opacity increases slightly from 0.08 to 0.12 for improved readability. On mobile: hamburger icon rendered as two parallel lines (no middle bar) in white, opening a full-screen frosted glass overlay (backdrop-filter: blur(40px), background rgba(0,0,0,0.6)) with centered stacked links at 24px, 48px apart. The nav is a glass panel floating over aurora -- it must never be opaque.",
+    "responsive_behavior": "Three breakpoints: 1200px, 768px, and 480px. Above 1200px: full experience with 3-column feature grid, 60% width hero glass panel, 1100px container. At 768-1200px: feature grid becomes 2-column, hero glass panel widens to 80% viewport width, container padding increases to 32px. At 480-768px: all grids collapse to single column, hero panel becomes 92vw with 24px internal padding, headline drops from 56px to 36px, subtitle from 18px to 15px. Below 480px: hero panel fills nearly full width at 96vw, 20px padding, headline at 32px. Glass panel border-radius reduces from 20px to 16px on mobile. Spacing between section groups shrinks from 100px to 56px. The aurora gradient and backdrop-filter glass treatment remain identical at every breakpoint -- these are the design constants. Pricing grid goes from 3-col to stacked cards with 24px gaps. All panels retain their frosted glass properties on every device.",
+    "micro_copy_tone": "Confident, modern, and subtly futuristic. CTA buttons: 'Get started', 'Try it free', 'See it in action', 'Launch app'. Navigation: 'Product', 'Features', 'Pricing', 'Docs' -- clean and direct SaaS language. Section eyebrow text: 16px uppercase tracked at 0.05em, rgba(255,255,255,0.5) -- 'Built for scale', 'What you get', 'Trusted by teams'. Pricing CTAs: 'Start free' for base, 'Go Pro' for featured tier, 'Talk to us' for enterprise. Loading states: a gentle pulsing glow on glass panels. The voice is polished and assured like a premium product launch -- no hype, no slang, no exclamation marks. Button text is always 2-3 words. Copy reads like it was written by a designer, not a marketer.",
+    "section_transitions": "No hard transitions. The aurora gradient flows continuously behind all content, so sections are separated only by the spacing between glass panel groups (100px). No dividers, no borders, no waves, no color shifts between sections. The panels themselves create visual separation by their grouping and sizing. Between major sections, a subtle decorative element: a single thin horizontal line (1px, rgba(255,255,255,0.1), max-width 200px, centered) may appear at the midpoint of the 100px gap. The aurora's slow color rotation provides organic visual variety as the user scrolls -- what was violet at the top may be cyan by the middle, creating natural section differentiation without any explicit transition elements. Scroll behavior is smooth and continuous, no snap points.",
+    "interactive_states": "Buttons: pill-shaped (border-radius: 999px), default background rgba(255,255,255,0.15) with backdrop-filter: blur(12px). On hover: background brightens to rgba(255,255,255,0.25), box-shadow expands from none to 0 0 20px rgba(139,92,246,0.3), transform translateY(-1px), all over 300ms ease-out. Focus-visible: 2px solid rgba(255,255,255,0.5) outline offset 2px. Active/pressed: translateY(0) with background rgba(255,255,255,0.1). Disabled: opacity 0.3, no backdrop-filter. Glass cards: on hover, translateY(-4px), backdrop-filter blur increases from 20px to 30px, border brightens from rgba(255,255,255,0.15) to rgba(255,255,255,0.3), box-shadow deepens to 0 16px 48px rgba(0,0,0,0.3), all over 300ms ease. Links: color transitions from rgba(255,255,255,0.7) to #ffffff over 250ms. Form inputs (if present): frosted glass background with 1px border brightening to rgba(255,255,255,0.4) on focus, no outline -- the border IS the focus indicator. No hover effects on decorative aurora blobs or background elements.",
+    "anti_patterns": [
+      "Must NOT use any opaque/solid backgrounds -- every surface must be semi-transparent with backdrop-filter",
+      "Must NOT use sharp corners on any panel (minimum 16px border-radius everywhere)",
+      "Must NOT use flat solid-color sections that interrupt or hide the continuous aurora gradient"
+    ]
+  }
+}

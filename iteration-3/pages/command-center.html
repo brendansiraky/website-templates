@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel — Infrastructure Monitoring Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+}
+</script>
+<style>
+:root {
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-50: #eff6ff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+  --white: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: var(--slate-50);
+  color: var(--slate-900);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Nav */
+.nav-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--white);
+  border-bottom: 1px solid var(--slate-200);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.nav-logo {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--slate-900);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate-600);
+  text-decoration: none;
+  transition: color 0.15s ease;
+  position: relative;
+}
+.nav-link:hover { color: var(--blue-500); }
+.nav-link.active {
+  color: var(--blue-500);
+}
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--blue-500);
+}
+.nav-cta {
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--blue-500);
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.nav-cta:hover {
+  background: var(--blue-600);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+}
+.nav-cta:active {
+  background: var(--blue-700);
+  transform: translateY(1px);
+}
+.nav-cta:focus-visible {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 2px;
+}
+
+/* Mobile nav toggle */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.nav-hamburger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--slate-700);
+}
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--slate-200);
+  z-index: 99;
+  flex-direction: column;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate-600);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.mobile-menu a:hover { color: var(--blue-500); }
+
+/* Bento grid */
+.bento-parent {
+  display: grid;
+  gap: 1px;
+  background: var(--slate-200);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bento-tile {
+  background: var(--white);
+  padding: 24px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.bento-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  z-index: 2;
+  position: relative;
+}
+.bento-tile:focus-visible {
+  outline: 2px solid var(--blue-500);
+}
+
+/* Stat bar */
+.stat-bar {
+  height: 48px;
+  background: var(--slate-100);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  text-align: center;
+}
+.stat-bar-item {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate-600);
+}
+.stat-bar-item strong {
+  color: var(--blue-500);
+  font-weight: 700;
+}
+
+/* Counter animation */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.counter-animate {
+  animation: countUp 0.4s ease forwards;
+}
+
+/* Section patterns */
+.section-white { background: var(--white); }
+.section-slate { background: var(--slate-50); }
+.section-pad { padding: 80px 0; }
+.section-border { border-top: 1px solid var(--slate-200); }
+
+/* Eyebrow */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--blue-500);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* Metric card (hero overlay) */
+.metric-card {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.metric-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--blue-500);
+  font-variant-numeric: tabular-nums;
+}
+.metric-label {
+  font-size: 13px;
+  color: var(--slate-500);
+  margin-top: 2px;
+}
+
+/* Icon style */
+.tile-icon {
+  width: 24px;
+  height: 24px;
+  stroke: var(--blue-500);
+  fill: none;
+  stroke-width: 1.5;
+  margin-bottom: 12px;
+}
+
+/* Pricing table */
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pricing-table th, .pricing-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--slate-200);
+  text-align: left;
+}
+.pricing-table th {
+  font-weight: 600;
+  color: var(--slate-900);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.pricing-table .plan-recommended {
+  background: var(--blue-50);
+  border-top: 2px solid var(--blue-500);
+}
+.pricing-table .price {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+/* Testimonial strip */
+.testimonial-strip {
+  border-top: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--slate-200);
+  padding: 32px 0;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.testimonial-logo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate-400);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.testimonial-quote {
+  font-size: 16px;
+  font-style: italic;
+  color: var(--slate-700);
+  flex: 1;
+  line-height: 1.5;
+}
+.testimonial-attribution {
+  font-size: 14px;
+  color: var(--slate-500);
+  white-space: nowrap;
+}
+
+/* Dashboard mock */
+.dashboard-frame {
+  border: 1px solid var(--slate-200);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--white);
+}
+.dashboard-chrome {
+  height: 32px;
+  background: var(--slate-50);
+  border-bottom: 1px solid var(--slate-200);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 6px;
+}
+.dashboard-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--slate-200);
+}
+.dashboard-body {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mini-chart {
+  background: var(--slate-50);
+  border-radius: 6px;
+  padding: 12px;
+  border: 1px solid var(--slate-200);
+}
+.mini-chart-label {
+  font-size: 11px;
+  color: var(--slate-500);
+  margin-bottom: 4px;
+}
+.mini-chart-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+.mini-chart-bar {
+  margin-top: 8px;
+  height: 4px;
+  background: var(--slate-200);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mini-chart-bar-fill {
+  height: 100%;
+  background: var(--blue-500);
+  border-radius: 2px;
+}
+.mini-spark {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  margin-top: 8px;
+  height: 24px;
+}
+.mini-spark span {
+  flex: 1;
+  background: var(--blue-500);
+  border-radius: 1px;
+  opacity: 0.6;
+}
+
+/* Footer */
+.footer {
+  background: var(--white);
+  border-top: 1px solid var(--slate-200);
+  padding: 48px 24px 32px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  margin-bottom: 32px;
+}
+.footer-group h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate-900);
+  margin-bottom: 12px;
+}
+.footer-group a {
+  display: block;
+  font-size: 13px;
+  color: var(--slate-600);
+  text-decoration: none;
+  margin-bottom: 8px;
+  transition: color 0.15s ease;
+}
+.footer-group a:hover { color: var(--blue-500); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--slate-200);
+  font-size: 13px;
+  color: var(--slate-500);
+}
+.footer-social { display: flex; gap: 16px; }
+.footer-social a {
+  color: var(--slate-400);
+  transition: color 0.15s ease;
+  text-decoration: none;
+}
+.footer-social a:hover { color: var(--blue-500); }
+
+/* Responsive */
+@media (max-width: 1279px) {
+  .bento-12 { grid-template-columns: repeat(8, 1fr); }
+}
+@media (max-width: 767px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+  .bento-12 { grid-template-columns: 1fr; }
+  .section-pad { padding: 32px 0; }
+  .stat-bar { grid-template-columns: repeat(2, 1fr); height: auto; padding: 8px 0; }
+  .stat-bar-item { padding: 8px 0; }
+  .hero-grid { grid-template-columns: 1fr !important; }
+  .hero-metrics { grid-template-columns: 1fr 1fr !important; }
+  .testimonial-strip { flex-direction: column; text-align: center; gap: 16px; }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  .pricing-scroll { overflow-x: auto; }
+}
+@media (max-width: 479px) {
+  .stat-bar { grid-template-columns: 1fr; }
+  .hero-metrics { grid-template-columns: 1fr !important; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav-fixed">
+  <span class="nav-logo">Sentinel</span>
+  <div class="nav-links">
+    <a href="#features" class="nav-link active">Product</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="#" class="nav-link">Docs</a>
+    <a href="#" class="nav-link">Changelog</a>
+    <a href="#" class="nav-cta">Start monitoring</a>
+  </div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div id="mobileMenu" class="mobile-menu">
+  <a href="#features">Product</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#">Docs</a>
+  <a href="#">Changelog</a>
+  <a href="#" style="color:var(--blue-500);font-weight:600;">Start monitoring</a>
+</div>
+
+<!-- Hero -->
+<section class="section-slate" style="padding-top:56px;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;min-height:85vh;display:flex;align-items:center;">
+    <div class="hero-grid" style="display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;width:100%;">
+      <!-- Left: Copy -->
+      <div>
+        <p class="eyebrow">Real-time infrastructure</p>
+        <h1 style="font-size:32px;font-weight:600;line-height:1.2;color:var(--slate-900);margin-bottom:16px;">Monitor everything.<br>Miss nothing.</h1>
+        <p style="font-size:16px;line-height:1.5;color:var(--slate-600);margin-bottom:32px;">Unified observability for modern infrastructure. Metrics, traces, and logs in one operational view.</p>
+        <a href="#" class="nav-cta" style="display:inline-block;padding:10px 20px;font-size:14px;">Get started free</a>
+
+        <!-- Metric cards -->
+        <div class="hero-metrics" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px;">
+          <div class="metric-card">
+            <div class="metric-value" data-target="99.9">0</div>
+            <div class="metric-label">% uptime SLA</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-target="2.4">0</div>
+            <div class="metric-label">M events/sec</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-target="143">0</div>
+            <div class="metric-label">integrations</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-target="12">0</div>
+            <div class="metric-label">ms avg latency</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dashboard Mock -->
+      <div class="dashboard-frame">
+        <div class="dashboard-chrome">
+          <div class="dashboard-dot"></div>
+          <div class="dashboard-dot"></div>
+          <div class="dashboard-dot"></div>
+          <span style="font-size:11px;color:var(--slate-400);margin-left:8px;">dashboard.sentinel.io</span>
+        </div>
+        <div class="dashboard-body">
+          <div class="mini-chart">
+            <div class="mini-chart-label">Request Rate</div>
+            <div class="mini-chart-value">24.8K/s</div>
+            <div class="mini-spark">
+              <span style="height:40%"></span><span style="height:55%"></span><span style="height:70%"></span><span style="height:45%"></span><span style="height:80%"></span><span style="height:60%"></span><span style="height:90%"></span><span style="height:75%"></span><span style="height:95%"></span><span style="height:85%"></span><span style="height:100%"></span><span style="height:70%"></span>
+            </div>
+          </div>
+          <div class="mini-chart">
+            <div class="mini-chart-label">Error Rate</div>
+            <div class="mini-chart-value">0.02%</div>
+            <div class="mini-chart-bar"><div class="mini-chart-bar-fill" style="width:2%"></div></div>
+          </div>
+          <div class="mini-chart">
+            <div class="mini-chart-label">P99 Latency</div>
+            <div class="mini-chart-value">142ms</div>
+            <div class="mini-spark">
+              <span style="height:30%"></span><span style="height:25%"></span><span style="height:35%"></span><span style="height:28%"></span><span style="height:32%"></span><span style="height:40%"></span><span style="height:35%"></span><span style="height:30%"></span><span style="height:45%"></span><span style="height:38%"></span><span style="height:33%"></span><span style="height:36%"></span>
+            </div>
+          </div>
+          <div class="mini-chart">
+            <div class="mini-chart-label">Active Hosts</div>
+            <div class="mini-chart-value">1,247</div>
+            <div class="mini-chart-bar"><div class="mini-chart-bar-fill" style="width:78%"></div></div>
+          </div>
+          <div class="mini-chart" style="grid-column:span 2;">
+            <div class="mini-chart-label">Throughput — Last 24h</div>
+            <div style="display:flex;align-items:end;gap:3px;height:40px;margin-top:8px;">
+              <span style="flex:1;background:var(--blue-500);opacity:0.3;height:20%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.4;height:30%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.4;height:35%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.5;height:50%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.5;height:45%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.6;height:60%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.6;height:55%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.7;height:70%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.7;height:75%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.8;height:80%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.8;height:85%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.9;height:90%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.9;height:88%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:1;height:95%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:1;height:100%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.9;height:92%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.85;height:87%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.8;height:82%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.8;height:78%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.75;height:72%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.7;height:68%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.75;height:74%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.8;height:80%;border-radius:1px"></span>
+              <span style="flex:1;background:var(--blue-500);opacity:0.85;height:86%;border-radius:1px"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stat Bar 1 -->
+<div class="stat-bar section-border">
+  <div class="stat-bar-item"><strong>500+</strong> enterprise clients</div>
+  <div class="stat-bar-item"><strong>99.99%</strong> platform uptime</div>
+  <div class="stat-bar-item"><strong>42B</strong> daily data points</div>
+  <div class="stat-bar-item"><strong>SOC 2</strong> Type II certified</div>
+</div>
+
+<!-- Features Bento 1 -->
+<section class="section-white section-pad section-border" id="features">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+    <p class="eyebrow">Real-time metrics</p>
+    <h2 style="font-size:24px;font-weight:600;color:var(--slate-900);margin-bottom:48px;">Unified observability across your stack</h2>
+    <div class="bento-parent bento-12" style="grid-template-columns:repeat(12,1fr);">
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Instant alerting</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Sub-second alert routing to PagerDuty, Slack, or any webhook endpoint with intelligent deduplication.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Live metrics</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Stream thousands of metrics in real time with 10-second granularity. No sampling, no delays.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-linejoin="round"/><path d="M3 9h18M9 21V9" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Custom dashboards</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Drag-and-drop dashboard builder with 50+ widget types. Share with teams via URL or embed.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 6;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-linecap="round"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Global infrastructure map</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Topology-aware visualization of your entire distributed system. Trace dependencies across regions, clusters, and services in one unified view.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Security monitoring</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Detect anomalous access patterns and compliance violations automatically.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Auto-remediation</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Define runbooks that execute automatically when thresholds are breached.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stat Bar 2 -->
+<div class="stat-bar">
+  <div class="stat-bar-item"><strong>10ms</strong> ingestion latency</div>
+  <div class="stat-bar-item"><strong>143</strong> integrations</div>
+  <div class="stat-bar-item"><strong>15</strong> global PoPs</div>
+  <div class="stat-bar-item"><strong>3PB</strong> daily throughput</div>
+</div>
+
+<!-- Features Bento 2 -->
+<section class="section-slate section-pad section-border">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+    <p class="eyebrow">Infrastructure</p>
+    <h2 style="font-size:24px;font-weight:600;color:var(--slate-900);margin-bottom:48px;">Deep integrations with your stack</h2>
+    <div class="bento-parent bento-12" style="grid-template-columns:repeat(12,1fr);">
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke-linejoin="round"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Kubernetes</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Native pod, node, and cluster monitoring with automatic service discovery.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2" stroke-linejoin="round"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2" stroke-linejoin="round"/><line x1="6" y1="6" x2="6.01" y2="6" stroke-linecap="round"/><line x1="6" y1="18" x2="6.01" y2="18" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">AWS & GCP</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">CloudWatch and Stackdriver metrics piped in with zero configuration.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 6;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Open telemetry native</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">First-class OpenTelemetry support. Send traces, metrics, and logs using OTLP. Compatible with any OTel SDK. No vendor-specific agents required — bring your existing instrumentation and start querying in seconds.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="4" y2="15" stroke-linecap="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Feature flags</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Correlate deployments and flag changes with metric shifts. LaunchDarkly and Split integrations built in.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Team workflows</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">On-call schedules, escalation policies, and incident management all integrated natively.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Log aggregation</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Structured log collection with full-text search. Query billions of log lines in milliseconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section class="section-white section-pad section-border">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+    <div class="testimonial-strip">
+      <div class="testimonial-logo">DATAFLOW INC</div>
+      <div class="testimonial-quote">"We migrated from three separate monitoring tools to Sentinel in a weekend. Our MTTR dropped 68% in the first month."</div>
+      <div class="testimonial-attribution">Sarah Chen, VP Engineering</div>
+    </div>
+  </div>
+</section>
+
+<!-- Stat Bar 3 -->
+<div class="stat-bar">
+  <div class="stat-bar-item"><strong>&lt;1min</strong> onboarding</div>
+  <div class="stat-bar-item"><strong>68%</strong> avg MTTR reduction</div>
+  <div class="stat-bar-item"><strong>24/7</strong> support SLA</div>
+  <div class="stat-bar-item"><strong>0</strong> vendor lock-in</div>
+</div>
+
+<!-- Features Bento 3 -->
+<section class="section-slate section-pad section-border">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+    <p class="eyebrow">Integrations</p>
+    <h2 style="font-size:24px;font-weight:600;color:var(--slate-900);margin-bottom:48px;">Connect to every service you run</h2>
+    <div class="bento-parent bento-12" style="grid-template-columns:repeat(12,1fr);">
+      <div class="bento-tile" style="grid-column:span 6;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-linecap="round"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Configuration as code</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Define dashboards, alerts, and SLOs in Terraform or YAML. Version control your monitoring configuration alongside your infrastructure. GitOps-native deployment support.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">SLO tracking</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Burn-rate alerts, error budgets, and compliance reports out of the box.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 3;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Slack & Teams</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Rich alert notifications with context and quick-action buttons.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">CI/CD hooks</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Deploy markers from GitHub Actions, CircleCI, or Jenkins. Track change velocity alongside system health.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" stroke-linecap="round"/><path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Long-term retention</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">13 months of full-resolution data retention. Query historical metrics with the same speed as live data.</p>
+      </div>
+      <div class="bento-tile" style="grid-column:span 4;">
+        <svg class="tile-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke-linecap="round" stroke-linejoin="round"/><polyline points="22,6 12,13 2,6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="font-size:18px;font-weight:600;color:var(--slate-900);margin-bottom:8px;">Alert routing</h3>
+        <p style="font-size:14px;color:var(--slate-600);line-height:1.5;">Intelligent routing with deduplication, grouping, and silence windows. PagerDuty and Opsgenie native.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section-white section-pad section-border" id="pricing">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px;">
+    <p class="eyebrow">Pricing</p>
+    <h2 style="font-size:24px;font-weight:600;color:var(--slate-900);margin-bottom:48px;">Transparent, usage-based pricing</h2>
+    <div class="pricing-scroll">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th style="width:25%;">Plan</th>
+            <th style="width:40%;">Includes</th>
+            <th style="width:20%;">Price</th>
+            <th style="width:15%;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;">Free</td>
+            <td style="color:var(--slate-600);">5 hosts, 1 dashboard, 100K events/mo, 7-day retention</td>
+            <td class="price">$0</td>
+            <td><a href="#" class="nav-cta" style="font-size:13px;padding:6px 12px;">Start free</a></td>
+          </tr>
+          <tr class="plan-recommended">
+            <td style="font-weight:600;">Pro</td>
+            <td style="color:var(--slate-600);">Unlimited hosts, unlimited dashboards, 50M events/mo, 13-month retention, SSO</td>
+            <td class="price">$29<span style="font-size:14px;font-weight:400;color:var(--slate-500)">/host/mo</span></td>
+            <td><a href="#" class="nav-cta" style="font-size:13px;padding:6px 12px;">Get started</a></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Enterprise</td>
+            <td style="color:var(--slate-600);">Custom limits, dedicated infra, HIPAA/SOC2, SLA, priority support</td>
+            <td style="font-size:14px;font-weight:500;color:var(--slate-600);">Custom</td>
+            <td><a href="#" style="font-size:13px;font-weight:500;color:var(--blue-500);text-decoration:none;">Contact sales</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div class="footer-grid">
+      <div class="footer-group">
+        <h4>Product</h4>
+        <a href="#">Infrastructure</a>
+        <a href="#">APM</a>
+        <a href="#">Log Management</a>
+        <a href="#">Synthetics</a>
+        <a href="#">Dashboards</a>
+      </div>
+      <div class="footer-group">
+        <h4>Resources</h4>
+        <a href="#">Documentation</a>
+        <a href="#">API Reference</a>
+        <a href="#">Blog</a>
+        <a href="#">Community</a>
+      </div>
+      <div class="footer-group">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+        <a href="#">Partners</a>
+      </div>
+      <div class="footer-group">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Security</a>
+        <a href="#">DPA</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Sentinel, Inc. All rights reserved.</span>
+      <div class="footer-social">
+        <a href="#" aria-label="GitHub">GH</a>
+        <a href="#" aria-label="Twitter">X</a>
+        <a href="#" aria-label="LinkedIn">LI</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Counter animation on scroll
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseFloat(el.dataset.target);
+      const duration = 800;
+      const start = performance.now();
+      const isDecimal = target % 1 !== 0;
+
+      function animate(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        el.textContent = isDecimal ? current.toFixed(1) : Math.round(current);
+        if (progress < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.metric-value[data-target]').forEach(el => {
+  counterObserver.observe(el);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luminar — AI-Powered Data Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Register custom property for animatable conic gradient */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* Aurora background - continuous across entire page */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: conic-gradient(from var(--angle), #7c3aed, #06b6d4, #ec4899, #7c3aed);
+      animation: rotate-aurora 25s linear infinite;
+    }
+
+    /* Dark overlay to deepen the aurora */
+    .aurora-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes rotate-aurora {
+      from { --angle: 0deg; }
+      to { --angle: 360deg; }
+    }
+
+    /* Glass panel base style */
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .glass-elevated {
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-light {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Glass card hover effect */
+    .glass-card {
+      transition: transform 300ms ease, box-shadow 300ms ease, backdrop-filter 300ms ease, -webkit-backdrop-filter 300ms ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+    }
+
+    /* Fade-up animation on scroll */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 700ms ease-out, transform 700ms ease-out;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gradient border wrapper for featured pricing */
+    .gradient-border {
+      background: conic-gradient(from var(--angle), #7c3aed, #06b6d4, #ec4899, #7c3aed);
+      animation: rotate-aurora 25s linear infinite;
+      padding: 2px;
+      border-radius: 22px;
+    }
+
+    .gradient-border > .glass {
+      border: none;
+    }
+
+    /* Decorative floating blobs */
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Pill CTA */
+    .pill-cta {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+      padding: 14px 36px;
+      font-weight: 600;
+      font-size: 16px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 300ms ease, transform 200ms ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .pill-cta:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .pill-cta-solid {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Text utilities */
+    .text-sub {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .text-muted {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .tracking-tight {
+      letter-spacing: -0.02em;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    /* Nav glass */
+    nav.glass {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Aurora Background -->
+  <div class="aurora-bg"></div>
+
+  <!-- Navigation -->
+  <nav class="glass fixed top-0 left-0 right-0 z-50" style="background: rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="max-w-[1100px] mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="text-xl font-semibold tracking-tight">Luminar</a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm text-sub hover:text-white transition-colors">Features</a>
+        <a href="#testimonials" class="text-sm text-sub hover:text-white transition-colors">Testimonials</a>
+        <a href="#pricing" class="text-sm text-sub hover:text-white transition-colors">Pricing</a>
+      </div>
+      <a href="#pricing" class="pill-cta hidden md:inline-block" style="padding: 10px 24px; font-size: 14px;">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex items-center justify-center px-4 relative">
+    <!-- Decorative blobs -->
+    <div class="aurora-blob" style="width: 400px; height: 400px; background: #7c3aed; top: 10%; left: -5%;"></div>
+    <div class="aurora-blob" style="width: 350px; height: 350px; background: #06b6d4; top: 20%; right: -8%;"></div>
+    <div class="aurora-blob" style="width: 300px; height: 300px; background: #ec4899; bottom: 15%; left: 20%;"></div>
+
+    <div class="glass glass-elevated fade-up w-full max-w-[720px] mx-auto text-center" style="padding: 48px; min-height: 50vh; display: flex; flex-direction: column; justify-content: center;">
+      <p class="text-sm font-medium text-sub uppercase tracking-widest mb-6">AI-Powered Intelligence</p>
+      <h1 class="text-4xl sm:text-5xl md:text-[56px] font-semibold tracking-tight leading-tight mb-6">
+        See your data<br>like never before
+      </h1>
+      <p class="text-lg text-sub max-w-md mx-auto mb-10" style="line-height: 1.7;">
+        Luminar transforms raw data into actionable intelligence with real-time AI analysis, predictive modeling, and dashboards that actually make sense.
+      </p>
+      <div>
+        <a href="#pricing" class="pill-cta">Start Free Trial</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="px-4" style="padding-top: 100px; padding-bottom: 100px;">
+    <div class="max-w-[1100px] mx-auto">
+      <div class="text-center mb-16 fade-up">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-4">Built for the way you work</h2>
+        <p class="text-sub text-lg max-w-lg mx-auto">Every feature designed to surface insights faster and eliminate the noise between you and your data.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Feature 1 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Real-Time Analysis</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">Stream millions of events per second through AI models that detect patterns, anomalies, and opportunities as they happen.</p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Predictive Models</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">Forecast revenue, churn, and growth trajectories with models that learn from your unique data and improve over time.</p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Smart Dashboards</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">Dashboards that adapt to your role and priorities. No more digging through tabs to find the metric that matters right now.</p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Enterprise Security</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">SOC 2 Type II certified. End-to-end encryption, role-based access, and audit trails that satisfy the most demanding compliance teams.</p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.07-9.07l4.5-4.5a4.5 4.5 0 016.364 6.364l-1.757 1.757"/><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 12l4.5-4.5"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">300+ Integrations</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">Connect your entire stack in minutes. Salesforce, Snowflake, BigQuery, HubSpot, Stripe, and hundreds more out of the box.</p>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="glass glass-card fade-up" style="padding: 32px; border-radius: 20px;">
+          <div class="mb-5">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/></svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Natural Language Queries</h3>
+          <p class="text-sub" style="font-size: 15px; line-height: 1.7;">Ask questions in plain English. Luminar translates intent into queries, returns visualizations, and remembers context across sessions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonial Section -->
+  <section id="testimonials" style="padding-top: 0; padding-bottom: 100px;" class="px-4">
+    <div class="max-w-[1100px] mx-auto">
+      <div class="glass glass-elevated fade-up mx-auto text-center flex flex-col justify-center" style="max-width: 80%; min-height: 200px; padding: 48px 56px;">
+        <blockquote class="text-xl sm:text-2xl md:text-[28px] font-light italic leading-relaxed mb-8" style="color: rgba(255,255,255,0.95);">
+          &ldquo;We replaced three analytics platforms with Luminar and our team found answers twice as fast. It feels like the tool actually understands what we're looking for.&rdquo;
+        </blockquote>
+        <div>
+          <p class="text-muted text-sm">Sarah Chen, VP of Data &middot; Meridian Health</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Second Testimonial -->
+  <section style="padding-bottom: 100px;" class="px-4">
+    <div class="max-w-[1100px] mx-auto">
+      <div class="glass glass-elevated fade-up mx-auto text-center flex flex-col justify-center" style="max-width: 80%; min-height: 200px; padding: 48px 56px;">
+        <blockquote class="text-xl sm:text-2xl md:text-[28px] font-light italic leading-relaxed mb-8" style="color: rgba(255,255,255,0.95);">
+          &ldquo;The predictive churn model paid for itself in the first month. We saved 340 accounts that our old system never would have flagged.&rdquo;
+        </blockquote>
+        <div>
+          <p class="text-muted text-sm">Marcus Webb, Head of Growth &middot; Arcline Finance</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" style="padding-top: 0; padding-bottom: 100px;" class="px-4">
+    <div class="max-w-[1100px] mx-auto">
+      <div class="text-center mb-16 fade-up">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-4">Simple, transparent pricing</h2>
+        <p class="text-sub text-lg max-w-lg mx-auto">Start free, scale when you're ready. No hidden fees, no surprises on your invoice.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Starter -->
+        <div class="glass glass-card fade-up flex flex-col" style="padding: 32px; border-radius: 20px;">
+          <p class="text-sm font-medium uppercase tracking-widest text-sub mb-4">Starter</p>
+          <div class="mb-6">
+            <span class="text-[40px] font-bold">$0</span>
+            <span class="text-sub text-sm">/month</span>
+          </div>
+          <ul class="space-y-3 mb-10 flex-1">
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Up to 10k events/month
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              3 dashboards
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Community support
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              5 integrations
+            </li>
+          </ul>
+          <a href="#" class="pill-cta text-center w-full block">Get Started</a>
+        </div>
+
+        <!-- Pro (featured) -->
+        <div class="gradient-border fade-up flex flex-col">
+          <div class="glass glass-card flex flex-col flex-1" style="padding: 32px; border-radius: 20px;">
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-sm font-medium uppercase tracking-widest text-sub">Pro</p>
+              <span class="text-xs font-medium px-3 py-1 rounded-full" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);">Most Popular</span>
+            </div>
+            <div class="mb-6">
+              <span class="text-[40px] font-bold">$79</span>
+              <span class="text-sub text-sm">/month</span>
+            </div>
+            <ul class="space-y-3 mb-10 flex-1">
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                Unlimited events
+              </li>
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                Unlimited dashboards
+              </li>
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                Predictive models
+              </li>
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                50+ integrations
+              </li>
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                Priority support
+              </li>
+              <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+                <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                Natural language queries
+              </li>
+            </ul>
+            <a href="#" class="pill-cta pill-cta-solid text-center w-full block">Start Free Trial</a>
+          </div>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="glass glass-card fade-up flex flex-col" style="padding: 32px; border-radius: 20px;">
+          <p class="text-sm font-medium uppercase tracking-widest text-sub mb-4">Enterprise</p>
+          <div class="mb-6">
+            <span class="text-[40px] font-bold">Custom</span>
+          </div>
+          <ul class="space-y-3 mb-10 flex-1">
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Everything in Pro
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              300+ integrations
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              SOC 2 Type II compliance
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Dedicated account manager
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              Custom model training
+            </li>
+            <li class="flex items-start gap-3 text-sub" style="font-size: 15px;">
+              <svg class="w-5 h-5 text-white/70 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+              99.99% SLA
+            </li>
+          </ul>
+          <a href="#" class="pill-cta text-center w-full block">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="px-4" style="padding-bottom: 0;">
+    <div class="glass-light" style="backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,0.1); border-radius: 0; border-left: none; border-right: none; border-bottom: none; padding: 24px 0;">
+      <div class="max-w-[1100px] mx-auto px-6 text-center">
+        <p class="text-muted text-sm font-semibold mb-3">Luminar</p>
+        <nav class="mb-3">
+          <a href="#features" class="text-muted text-sm hover:text-white transition-colors">Features</a>
+          <span class="text-muted mx-2">&middot;</span>
+          <a href="#pricing" class="text-muted text-sm hover:text-white transition-colors">Pricing</a>
+          <span class="text-muted mx-2">&middot;</span>
+          <a href="#" class="text-muted text-sm hover:text-white transition-colors">Documentation</a>
+          <span class="text-muted mx-2">&middot;</span>
+          <a href="#" class="text-muted text-sm hover:text-white transition-colors">Blog</a>
+          <span class="text-muted mx-2">&middot;</span>
+          <a href="#" class="text-muted text-sm hover:text-white transition-colors">Careers</a>
+        </nav>
+        <p class="text-muted text-xs" style="color: rgba(255,255,255,0.4);">&copy; 2026 Luminar, Inc. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll-triggered fade-up animation -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    });
+  </script>
+
+</body>
+</html>

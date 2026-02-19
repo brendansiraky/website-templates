@@ -1,0 +1,68 @@
+{
+  "id": "morning-dew",
+  "name": "Morning Dew",
+  "one_liner": "A breathable sanctuary of organic curves and muted pastels that lowers your cortisol just by scrolling.",
+  "meta": {
+    "style_tags": [
+      "Colourful",
+      "Minimal",
+      "Pattern",
+      "Greyscale"
+    ],
+    "mood": [
+      "Calming",
+      "Nurturing",
+      "Organic"
+    ],
+    "energy": "low",
+    "density": "sparse",
+    "formality": "moderate",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "Wellness apps",
+      "Meditation tools",
+      "Organic skincare brands"
+    ],
+    "avoid_for": [
+      "High-performance tech",
+      "Financial trading platforms"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "An ethereal wellness sanctuary where every surface curves, every color whispers, and whitespace is generous enough to breathe in. Organic blob shapes replace rectangles as primary structural elements. Soft pastel gradients (sage to cream to lavender to peach) shift gently across the page. Frosted glass cards float over gradient backgrounds via backdrop-filter: blur(40px). The entire experience feels like morning light through a dewy window.",
+    "css_techniques": [
+      "border-radius: 40% 60% 70% 30% / 50% 40% 60% 50% for organic blob shapes",
+      "background: radial-gradient() for soft multi-stop color washes",
+      "backdrop-filter: blur(40px) saturate(120%) for frosted glass card overlays",
+      "mask-image with SVG blob paths for organic image framing",
+      "box-shadow: 0 8px 40px rgba(194, 167, 150, 0.12) for warm-tinted soft elevation"
+    ],
+    "animation_approach": "Gentle and slow. All entrance animations use opacity 0->1 with translateY(20px)->0 over 1000ms, eased with cubic-bezier(0.25, 0.46, 0.45, 0.94). Organic blob shapes have a continuous slow floating animation: translateY oscillation of 10-15px over 6-8 seconds (animation: float 7s ease-in-out infinite). Parallax on blob background elements at 0.2x scroll speed. No sudden movements, no snap transitions. Everything drifts.",
+    "grid_philosophy": "Organic and flowing. No strict column grid. Content is centered in narrow containers (max-width: 640px for text, 900px for card groups). Elements are arranged in a loose vertical flow with generous spacing. Feature cards sit in a 2-column or 3-column layout with 32px gaps but with border-radius: 24px and no hard alignment demands. Images are framed in organic blob shapes using clip-path or mask-image, never in rectangles.",
+    "hero": {
+      "spatial_layout": "Full 100vh viewport with a soft pastel gradient background (radial-gradient from sage center to cream edges). Centered headline at 40% from top. Below headline: 16px subtitle with 24px gap. Below subtitle: lifestyle image in a rounded rectangle (border-radius: 32px) at 60% viewport width, centered. Pill-shaped CTA button (border-radius: 999px) below image. Floating organic blob shapes (3-4, semi-transparent at 0.1 opacity) drift slowly in the background at various positions.",
+      "typography": "Soft rounded sans-serif (DM Sans, Plus Jakarta Sans, or Nunito Sans) throughout. Hero headline: 48-56px, font-weight 600, line-height 1.2, letter-spacing -0.01em -- warm and approachable, never aggressive. Subtitle: 18px, font-weight 400, line-height 1.6, color at 60% opacity of main text. Body text: 16-17px, line-height 1.8 for maximum readability. All text feels like a calm conversation, not a sales pitch.",
+      "image_treatment": "Warm lifestyle photography with slightly desaturated colors (filter: saturate(0.85) brightness(1.05)). Soft focus at edges (via radial gradient mask fading to transparent). Images framed in rounded rectangles (32px radius) or organic blob mask shapes. Subject matter: nature, peaceful routines, soft textures (linen, plants, water). No harsh lighting, no high contrast. The photography feels like it was shot at golden hour through a soft-focus lens."
+    },
+    "section_pattern": {
+      "rhythm": "Flowing and wave-like. Sections do not have hard boundaries -- background gradients transition smoothly from one hue to the next (sage at top, shifting to lavender by middle, peach toward bottom). Section heights vary gently: 80vh, 60vh, 70vh. SVG wave dividers (subtle, 40-60px height) separate major content zones. The pacing feels like slow breathing: inhale (content), exhale (whitespace).",
+      "feature_display": "Frosted glass cards (backdrop-filter: blur(40px), background: rgba(255,255,255,0.4)) arranged in a 2-column or 1-column layout. Each card: 40px padding, 24px border-radius, a soft icon (line-weight 1.5px, rounded caps) at top, heading in 20px font-weight 600, description in 15px at 70% opacity. Cards float over the gradient background, casting very soft warm shadows. Max 6 feature cards.",
+      "testimonials": "Single testimonial centered: circular avatar (80px, centered), quote in 20px italic below (max-width 480px, centered), attribution in 14px, font-weight 500. Background: slightly shifted gradient hue. No card container for testimonials -- they breathe directly on the gradient. Quotation mark: a large serif character at 30% opacity behind the quote.",
+      "pricing": "2-3 pill-shaped tier cards in a horizontal row. Each card: gradient fill (sage-to-cream or lavender-to-peach), 32px border-radius, 40px padding. Tier name in 14px uppercase tracked text. Price in 40px, font-weight 700. Features listed with small circular checkmark icons (stroke, not fill). Highlighted tier has a subtle glow shadow (box-shadow: 0 0 40px rgba(168,130,200,0.2)). CTA buttons are pill-shaped with gradient fills matching the card."
+    },
+    "visual_texture": "Soft gradients and frosted glass exclusively. Background gradients use radial-gradient with wide spread (200% 200% at center). Surfaces have backdrop-filter: blur(40px) for glass effect. Shadows are warm-tinted: rgba(194,167,150,0.12) spread over 40px blur. No grain, no noise, no hard edges. Border on glass cards: 1px solid rgba(255,255,255,0.3). Everything feels soft, luminous, and slightly out of focus at the edges.",
+    "spacing_philosophy": "Extremely generous. Section padding: 120px top/bottom. Grid gaps: 32px. Card padding: 40px. Space between heading and body: 20px. Space between sections: 120-160px. Line-height: 1.8 for body text. Everything round: border-radius 24-32px on cards, 999px on buttons. Max content width: 900px. The whitespace is therapeutic -- nothing feels crowded or urgent.",
+    "color_approach": "Gradient-heavy with muted pastels. The page background is a continuous gradient shifting through sage (#f0fdf4), lavender (#faf5ff), and peach (#fff7ed) as the user scrolls. Text is warm dark (#1c1917) with secondary text at (#78716c). Accent is a muted coral (#fb923c at 80% opacity) used for CTAs and highlighted elements. All colors are desaturated and warm -- nothing vibrant, nothing cold. The palette feels like a watercolor wash.",
+    "footer": "Soft and minimal. Single centered column on the final gradient shade (peach). Brand name in 16px, font-weight 600. Three navigation links in 14px, spaced with dot separators. Newsletter signup: rounded input (border-radius: 999px) with pill submit button. Social icons: 4 minimal line icons in a row. Copyright in 13px at 50% opacity. Total height approximately 200px. Background continues the page gradient seamlessly.",
+    "navigation": "Fixed position, initially transparent over the hero gradient. On scroll past 100vh, background transitions to rgba(255,255,255,0.6) with backdrop-filter: blur(24px) over 400ms ease -- a frosted glass bar that lets the pastel gradient bleed through softly. Height: 60px. Border-radius: 0 0 24px 24px on the nav bar itself for soft bottom corners. Layout: text logo left in 16px DM Sans font-weight 600 in warm dark #1c1917, links right in 14px font-weight 500 #78716c. On hover, links transition color to #1c1917 over 300ms ease. No underlines, no borders. Padding: 0 40px. On mobile: a pill-shaped menu button (border-radius: 999px, background rgba(255,255,255,0.5), backdrop-filter: blur(20px)) replaces links, opening a bottom sheet that slides up from the bottom of the viewport with border-radius: 32px 32px 0 0, frosted glass background, containing centered stacked links at 20px, 40px apart. The navigation must feel weightless -- a whisper of glass floating at the top of the page.",
+    "responsive_behavior": "Two breakpoints: 768px and 480px. Above 768px: full experience with 2-3 column feature grid, hero image at 60% viewport width, 900px max-width container, 120px section spacing, blob background shapes at full scale. At 480-768px: feature grid collapses to 2 columns then 1 column, hero image widens to 85vw, headline drops from 56px to 40px, section spacing reduces to 80px, blob shapes scale down to 60% size and reduce to 2 (from 3-4). Below 480px: everything single-column, headline at 32px, body at 15px, card padding reduces from 40px to 24px, section spacing at 64px, blob shapes become static (no floating animation) to reduce motion on mobile. Pill-shaped buttons remain pill-shaped at every size. Border-radius on cards stays 24px. The gradient background flow from sage to lavender to peach persists identically at all breakpoints -- color continuity is the anchor. Line-height remains 1.8. The organic softness of every curve and every color must hold at phone scale.",
+    "micro_copy_tone": "Warm, gentle, and reassuring -- like a friend who speaks softly. CTA buttons: 'Start your journey', 'Feel the difference', 'Try it free', 'Learn more'. Navigation: 'About', 'Benefits', 'Stories', 'Pricing' -- simple, non-corporate words. Section eyebrow text: 14px in #78716c, sentence-case, tender -- 'Made with care', 'What people are saying', 'Find your plan'. Pricing CTAs: 'Begin free' for base, 'Most loved' as badge, 'Choose this' for selected tier. Empty states: 'Nothing here yet -- and that is okay.' Loading states: a softly pulsing organic blob shape. No urgency language (no 'Act now', 'Limited time'). No exclamation marks. The copy should lower your heart rate. Every word is chosen for its softness -- prefer 'discover' over 'unlock', 'begin' over 'start', 'story' over 'case study'.",
+    "section_transitions": "Sections blend into each other via continuous gradient color shifting -- the background radial-gradient transitions from sage to lavender to peach as the user scrolls, creating imperceptible transitions between content zones. Between major sections, a subtle SVG wave divider (40-60px height) in the next section's gradient tint provides an organic boundary. The wave shape uses a gentle cubic bezier curve (no sharp peaks), rendered as a single SVG path with fill matching the upcoming gradient tone. The wave element has a slight parallax (translateY at 0.1x scroll speed) for a floating feel. No hard lines, no borders, no abrupt color changes. Some section gaps use only whitespace (80-120px) with the gradient doing all the transitional work. The principle: if you can point to where one section ends and the next begins, the transition is too harsh.",
+    "interactive_states": "Buttons (pill-shaped, border-radius: 999px): default gradient fill (sage-to-cream or coral at 80% opacity). On hover: box-shadow expands from 0 4px 16px rgba(194,167,150,0.15) to 0 8px 32px rgba(194,167,150,0.25), transform translateY(-2px), background brightens slightly via filter: brightness(1.05), all over 350ms cubic-bezier(0.25,0.46,0.45,0.94). Focus-visible: 2px solid #fb923c outline offset 3px with border-radius matching the button. Active/pressed: translateY(0), box-shadow returns to rest state. Disabled: opacity 0.4, filter grayscale(0.5). Frosted glass cards: on hover, translateY(-4px), box-shadow deepens to 0 12px 48px rgba(194,167,150,0.18), border brightens to rgba(255,255,255,0.5), over 400ms ease. Links: color transitions from #78716c to #1c1917 over 300ms. No abrupt state changes anywhere -- every transition is slow and cushioned. Background blob shapes are not interactive and must have pointer-events: none.",
+    "anti_patterns": [
+      "Must NOT use sharp corners, hard edges, or 1px solid borders on any element",
+      "Must NOT use saturated, vibrant, or neon colors anywhere",
+      "Must NOT use dense multi-column text layouts or content blocks with more than 60 words visible at once"
+    ]
+  }
+}

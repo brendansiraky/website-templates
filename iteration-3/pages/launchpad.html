@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velox — Ship faster than you think</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    :root {
+      --dark-base: #09090b;
+      --dark-surface: #18181b;
+      --dark-border: #27272a;
+      --light-bg: #fafafa;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--dark-base);
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Shimmer headline */
+    .gradient-shimmer {
+      background: linear-gradient(135deg, var(--purple), var(--blue), var(--purple));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s ease infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Animated gradient border CTA */
+    .gradient-border-btn {
+      position: relative;
+      background: transparent;
+      color: #fff;
+      border: none;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 1;
+      transition: background 200ms ease-out, transform 100ms ease-out, box-shadow 200ms ease-out;
+    }
+
+    .gradient-border-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, var(--purple), var(--blue), var(--purple));
+      background-size: 200% 200%;
+      animation: shimmer 4s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .gradient-border-btn:hover {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      transform: scale(1);
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+    }
+
+    .gradient-border-btn:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+
+    .gradient-border-btn:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 4px;
+    }
+
+    .gradient-border-btn:disabled {
+      opacity: 0.3;
+    }
+
+    .gradient-border-btn:disabled::before {
+      animation: none;
+    }
+
+    /* Gradient fill button */
+    .gradient-fill-btn {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 200ms ease-out, transform 100ms ease-out;
+    }
+
+    .gradient-fill-btn:hover {
+      opacity: 0.9;
+    }
+
+    .gradient-fill-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Dark section */
+    .section-dark {
+      background: var(--dark-base);
+      color: #fff;
+    }
+
+    /* Light section */
+    .section-light {
+      background: var(--light-bg);
+      color: var(--dark-base);
+    }
+
+    /* Glow effects */
+    .glow-top {
+      position: relative;
+    }
+
+    .glow-top::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(139, 92, 246, 0.04), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    .nav-fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 64px;
+      padding: 0 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 300ms ease, border-color 300ms ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav-fixed.scrolled {
+      background: var(--dark-base);
+      border-bottom-color: var(--dark-border);
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      transition: color 200ms ease-out;
+    }
+
+    .nav-link:hover {
+      color: rgba(255,255,255,1);
+    }
+
+    .nav-cta {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 16px;
+      border-radius: 8px;
+      position: relative;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+    }
+
+    .nav-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Mobile menu */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #fff;
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--dark-base);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .mobile-overlay.open {
+      display: flex;
+    }
+
+    .mobile-overlay a {
+      font-size: 32px;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 400ms ease forwards;
+    }
+
+    .mobile-overlay a:nth-child(1) { animation-delay: 0ms; }
+    .mobile-overlay a:nth-child(2) { animation-delay: 80ms; }
+    .mobile-overlay a:nth-child(3) { animation-delay: 160ms; }
+    .mobile-overlay a:nth-child(4) { animation-delay: 240ms; }
+    .mobile-overlay a:nth-child(5) { animation-delay: 320ms; }
+
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mobile-close {
+      position: absolute;
+      top: 20px;
+      right: 5vw;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Product screenshot */
+    .product-shot {
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .product-shot.scale-in {
+      transform: scale(1);
+    }
+
+    /* Company logos */
+    .company-logo {
+      filter: grayscale(1);
+      opacity: 0.5;
+      transition: filter 300ms ease, opacity 300ms ease;
+    }
+
+    .company-logo:hover {
+      filter: grayscale(0);
+      opacity: 1;
+    }
+
+    /* Pricing */
+    .pricing-card {
+      background: var(--dark-surface);
+      border: 1px solid var(--dark-border);
+      border-radius: 16px;
+      padding: 32px;
+      position: relative;
+    }
+
+    .pricing-card.highlighted {
+      border-color: transparent;
+    }
+
+    .pricing-card.highlighted::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Scroll snap hint */
+    html {
+      scroll-snap-type: y proximity;
+    }
+
+    .snap-section {
+      scroll-snap-align: start;
+    }
+
+    /* Link hover to purple */
+    .link-hover {
+      transition: color 200ms ease;
+    }
+
+    .link-hover:hover {
+      color: var(--purple) !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .feature-grid-3 { grid-template-columns: 1fr 1fr !important; }
+      .asymmetric-split { flex-direction: column !important; }
+      .asymmetric-split > * { width: 100% !important; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-right .nav-link,
+      .nav-right .nav-cta { display: none; }
+      .hamburger { display: flex; }
+
+      .hero-headline { font-size: 38px !important; }
+      .feature-grid-3 { grid-template-columns: 1fr !important; gap: 40px !important; }
+      .pricing-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+      .metrics-bar { flex-direction: column !important; gap: 40px !important; }
+      .logo-bar { flex-wrap: wrap !important; justify-content: center !important; }
+      .section-pad { padding: 72px 24px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav-fixed" id="navbar">
+    <a href="#" class="nav-logo">Velox</a>
+    <div class="nav-right">
+      <a href="#features" class="nav-link">Product</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#proof" class="nav-link">Docs</a>
+      <a href="#cta-final" class="nav-cta">Get started</a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" id="mobileOverlay">
+    <button class="mobile-close" id="mobileClose" aria-label="Close menu">&times;</button>
+    <a href="#features" onclick="closeMobile()">Product</a>
+    <a href="#pricing" onclick="closeMobile()">Pricing</a>
+    <a href="#proof" onclick="closeMobile()">Docs</a>
+    <a href="#" onclick="closeMobile()">Blog</a>
+    <a href="#cta-final" onclick="closeMobile()">Get started</a>
+  </div>
+
+  <!-- Hero (dark, 100vh) -->
+  <section class="section-dark snap-section" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 5vw; position: relative; overflow: hidden;">
+    <!-- Background glow -->
+    <div style="position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 600px; background: radial-gradient(ellipse, rgba(139, 92, 246, 0.06), transparent 70%); pointer-events: none;"></div>
+
+    <div style="text-align: center; max-width: 900px; position: relative; z-index: 2;">
+      <h1 class="hero-headline gradient-shimmer" style="font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 24px;">
+        Ship faster than you think
+      </h1>
+      <p style="font-size: 18px; font-weight: 400; color: rgba(255,255,255,0.5); margin-bottom: 48px; max-width: 520px; margin-left: auto; margin-right: auto;">
+        The developer platform that turns ideas into production in minutes, not months.
+      </p>
+      <button class="gradient-border-btn">Get started</button>
+    </div>
+  </section>
+
+  <!-- Features (light section) -->
+  <section id="features" class="section-light snap-section glow-top section-pad" style="padding: 96px 5vw;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <div style="text-align: center; margin-bottom: 64px;">
+        <h2 class="reveal" style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px;">Built for speed</h2>
+        <p class="reveal" style="font-size: 16px; color: #6b7280; max-width: 480px; margin: 0 auto; line-height: 1.6;">
+          Everything you need to go from zero to production, with nothing you don't.
+        </p>
+      </div>
+
+      <div class="feature-grid-3 reveal" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px;" data-delay="100">
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Instant deploys</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">Push to main. Watch it go live. Zero config, zero waiting. Your code runs at the edge in under 200ms.</p>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Live preview</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">Every PR gets a unique preview URL. Share it with your team, test on real devices, merge with confidence.</p>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Security built in</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">SOC 2 compliant out of the box. SSL everywhere. DDoS protection included. You handle code, we handle defense.</p>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Framework agnostic</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">React, Vue, Svelte, Astro, plain HTML. Whatever you build with, Velox runs it. No lock-in, ever.</p>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Smart config</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">Velox detects your stack automatically. Override when you want. Sensible defaults for everything else.</p>
+        </div>
+        <div>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Team collaboration</h3>
+          <p style="font-size: 15px; color: #6b7280; line-height: 1.6;">Comments on previews, deploy approvals, audit logs. Your whole team ships together, not around each other.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product screenshot (dark section) -->
+  <section class="section-dark snap-section section-pad" style="padding: 120px 5vw; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 600px; background: radial-gradient(ellipse, rgba(59, 130, 246, 0.05), transparent 70%); pointer-events: none;"></div>
+    <div style="max-width: 1100px; margin: 0 auto; position: relative; z-index: 2;">
+      <div style="text-align: center; margin-bottom: 48px;">
+        <h2 class="reveal" style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">See it in action</h2>
+      </div>
+      <div class="reveal product-shot" style="width: 80%; max-width: 900px; margin: 0 auto; background: #fff; aspect-ratio: 16/10;">
+        <!-- Simulated product UI -->
+        <div style="padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px;">
+          <div style="width: 12px; height: 12px; border-radius: 50%; background: #ef4444;"></div>
+          <div style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></div>
+          <div style="width: 12px; height: 12px; border-radius: 50%; background: #22c55e;"></div>
+          <div style="margin-left: auto; font-size: 12px; color: #9ca3af; font-family: monospace;">velox.app/dashboard</div>
+        </div>
+        <div style="display: flex; height: calc(100% - 45px);">
+          <div style="width: 200px; background: #f9fafb; border-right: 1px solid #e5e7eb; padding: 20px 16px;">
+            <div style="font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px;">Projects</div>
+            <div style="padding: 8px 10px; background: #eef2ff; border-radius: 6px; font-size: 13px; color: #4f46e5; font-weight: 500; margin-bottom: 4px;">velox-app</div>
+            <div style="padding: 8px 10px; font-size: 13px; color: #6b7280; margin-bottom: 4px;">docs-site</div>
+            <div style="padding: 8px 10px; font-size: 13px; color: #6b7280;">marketing</div>
+          </div>
+          <div style="flex: 1; padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+              <div style="font-size: 16px; font-weight: 600; color: #111827;">Deployments</div>
+              <div style="font-size: 12px; padding: 4px 12px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; border-radius: 6px;">Deploy now</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+              <div style="background: #f9fafb; padding: 14px; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Deploys today</div>
+                <div style="font-size: 22px; font-weight: 700; color: #111827;">47</div>
+              </div>
+              <div style="background: #f9fafb; padding: 14px; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Avg. build time</div>
+                <div style="font-size: 22px; font-weight: 700; color: #111827;">4.2s</div>
+              </div>
+              <div style="background: #f9fafb; padding: 14px; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Uptime</div>
+                <div style="font-size: 22px; font-weight: 700; color: #22c55e;">99.99%</div>
+              </div>
+            </div>
+            <div style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+              <div style="display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 12px;">
+                <span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%; margin-right: 8px;"></span>
+                <span style="color: #111827; font-weight: 500;">Production</span>
+                <span style="margin-left: auto; color: #9ca3af; font-family: monospace;">a3f2c1d</span>
+                <span style="margin-left: 12px; color: #9ca3af;">2m ago</span>
+              </div>
+              <div style="display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 12px;">
+                <span style="width: 8px; height: 8px; background: #f59e0b; border-radius: 50%; margin-right: 8px;"></span>
+                <span style="color: #111827; font-weight: 500;">Preview</span>
+                <span style="margin-left: auto; color: #9ca3af; font-family: monospace;">b7e9f4a</span>
+                <span style="margin-left: 12px; color: #9ca3af;">5m ago</span>
+              </div>
+              <div style="display: flex; align-items: center; padding: 10px 14px; font-size: 12px;">
+                <span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%; margin-right: 8px;"></span>
+                <span style="color: #111827; font-weight: 500;">Staging</span>
+                <span style="margin-left: auto; color: #9ca3af; font-family: monospace;">e1d8c3b</span>
+                <span style="margin-left: 12px; color: #9ca3af;">12m ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social proof (light section) -->
+  <section id="proof" class="section-light snap-section section-pad" style="padding: 96px 5vw;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <div style="text-align: center; margin-bottom: 64px;">
+        <h2 class="reveal" style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px;">Trusted by teams</h2>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-bar reveal" style="display: flex; justify-content: center; gap: 80px; margin-bottom: 72px;" data-delay="100">
+        <div style="text-align: center;">
+          <div class="gradient-text" style="font-size: 48px; font-weight: 700; line-height: 1;" data-count="50">0</div>
+          <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-top: 8px;">Active Users (K+)</div>
+        </div>
+        <div style="text-align: center;">
+          <div class="gradient-text" style="font-size: 48px; font-weight: 700; line-height: 1;" data-count="12">0</div>
+          <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-top: 8px;">Deploys per second</div>
+        </div>
+        <div style="text-align: center;">
+          <div class="gradient-text" style="font-size: 48px; font-weight: 700; line-height: 1;" data-count="99">0</div>
+          <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-top: 8px;">Uptime (%)</div>
+        </div>
+        <div style="text-align: center;">
+          <div class="gradient-text" style="font-size: 48px; font-weight: 700; line-height: 1;" data-count="140">0</div>
+          <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-top: 8px;">Countries served</div>
+        </div>
+      </div>
+
+      <!-- Company logos -->
+      <div class="logo-bar reveal" style="display: flex; justify-content: center; align-items: center; gap: 48px; flex-wrap: wrap;" data-delay="200">
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Acme Co</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Stripe</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Linear</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Notion</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Figma</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Vercel</div>
+        <div class="company-logo" style="height: 32px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: #d1d5db; letter-spacing: -0.02em;">Railway</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing (dark section) -->
+  <section id="pricing" class="section-dark snap-section section-pad" style="padding: 96px 5vw; position: relative;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 600px; background: radial-gradient(ellipse, rgba(139, 92, 246, 0.04), transparent 70%); pointer-events: none;"></div>
+    <div style="max-width: 1100px; margin: 0 auto; position: relative; z-index: 2;">
+      <div style="text-align: center; margin-bottom: 64px;">
+        <h2 class="reveal" style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em;">Simple pricing</h2>
+      </div>
+
+      <div class="pricing-grid reveal" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; max-width: 900px; margin: 0 auto;">
+        <!-- Starter -->
+        <div class="pricing-card">
+          <p style="font-size: 14px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 12px;">Starter</p>
+          <p style="font-size: 48px; font-weight: 700; margin-bottom: 24px;">$0</p>
+          <ul style="list-style: none; padding: 0; margin-bottom: 32px;">
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              3 projects
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              100 deploys/month
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Community support
+            </li>
+          </ul>
+          <button class="gradient-fill-btn" style="width: 100%;">Start free</button>
+        </div>
+
+        <!-- Pro (highlighted) -->
+        <div class="pricing-card highlighted">
+          <p style="font-size: 14px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 12px;">Pro</p>
+          <p style="font-size: 48px; font-weight: 700; margin-bottom: 24px;">$29<span style="font-size: 16px; font-weight: 400; color: rgba(255,255,255,0.4);">/mo</span></p>
+          <ul style="list-style: none; padding: 0; margin-bottom: 32px;">
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Unlimited projects
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Unlimited deploys
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Custom domains
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Priority support
+            </li>
+          </ul>
+          <button class="gradient-fill-btn" style="width: 100%;">Get started</button>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="pricing-card">
+          <p style="font-size: 14px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 12px;">Enterprise</p>
+          <p style="font-size: 48px; font-weight: 700; margin-bottom: 24px;">Custom</p>
+          <ul style="list-style: none; padding: 0; margin-bottom: 32px;">
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Everything in Pro
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              SSO / SAML
+            </li>
+            <li style="font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Dedicated support
+            </li>
+          </ul>
+          <button class="gradient-border-btn" style="width: 100%; padding: 14px 28px; font-size: 14px;">Talk to us</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA (dark section) -->
+  <section id="cta-final" class="section-dark snap-section section-pad" style="padding: 120px 5vw; text-align: center;">
+    <div style="max-width: 700px; margin: 0 auto;">
+      <h2 class="reveal gradient-text" style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 24px;">
+        Ready to ship?
+      </h2>
+      <p class="reveal" style="font-size: 18px; color: rgba(255,255,255,0.5); margin-bottom: 48px;" data-delay="100">
+        Join thousands of developers who deploy with confidence.
+      </p>
+      <div class="reveal" data-delay="200">
+        <button class="gradient-border-btn" style="font-size: 16px; padding: 18px 40px;">Get started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (dark) -->
+  <footer class="section-dark" style="padding: 40px 5vw; border-top: 1px solid var(--dark-border);">
+    <div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 40px;">
+      <div>
+        <p style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Velox</p>
+        <p style="font-size: 14px; color: rgba(255,255,255,0.4);">Ship faster than you think.</p>
+      </div>
+      <div>
+        <p style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Product</p>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 8px;">Features</a>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 8px;">Pricing</a>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none;">Changelog</a>
+      </div>
+      <div>
+        <p style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Company</p>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 8px;">About</a>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 8px;">Blog</a>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none;">Careers</a>
+      </div>
+      <div>
+        <p style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Legal</p>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 8px;">Privacy</a>
+        <a href="#" class="link-hover" style="display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none;">Terms</a>
+      </div>
+    </div>
+    <div style="max-width: 1100px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--dark-border); display: flex; justify-content: space-between; align-items: center;">
+      <p style="font-size: 13px; color: rgba(255,255,255,0.3);">&copy; 2026 Velox, Inc.</p>
+      <div style="display: flex; gap: 16px;">
+        <a href="#" class="link-hover" style="font-size: 13px; color: rgba(255,255,255,0.3); text-decoration: none;">Privacy Policy</a>
+        <a href="#" class="link-hover" style="font-size: 13px; color: rgba(255,255,255,0.3); text-decoration: none;">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 80);
+    });
+
+    // Mobile menu
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const mobileClose = document.getElementById('mobileClose');
+
+    hamburgerBtn.addEventListener('click', () => mobileOverlay.classList.add('open'));
+    mobileClose.addEventListener('click', closeMobile);
+
+    function closeMobile() {
+      mobileOverlay.classList.remove('open');
+    }
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), parseInt(delay));
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => revealObs.observe(el));
+
+    // Count-up animation for metrics
+    const countEls = document.querySelectorAll('[data-count]');
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = parseInt(entry.target.dataset.count);
+          let current = 0;
+          const step = target / 60;
+          const suffix = entry.target.dataset.count === '99' ? '.97%' : (entry.target.dataset.count === '50' ? 'K+' : (entry.target.dataset.count === '12' ? '' : ''));
+
+          function tick() {
+            current += step;
+            if (current >= target) {
+              entry.target.textContent = target + suffix;
+              return;
+            }
+            entry.target.textContent = Math.floor(current) + suffix;
+            requestAnimationFrame(tick);
+          }
+          tick();
+          countObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    countEls.forEach(el => countObs.observe(el));
+  </script>
+</body>
+</html>

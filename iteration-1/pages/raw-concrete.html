@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STRKT — Strip Everything. Ship What Matters.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"Courier Prime"', '"Courier New"', 'Courier', 'monospace'],
+            sans: ['system-ui', 'Arial', 'sans-serif'],
+            serif: ['"Times New Roman"', 'Times', 'serif'],
+          },
+          colors: {
+            black: '#000000',
+            white: '#ffffff',
+            accent: '#ff0000',
+          },
+          borderRadius: {
+            DEFAULT: '0',
+            none: '0',
+            sm: '0',
+            md: '0',
+            lg: '0',
+            xl: '0',
+            full: '0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    ::selection {
+      background: #000;
+      color: #fff;
+    }
+
+    body {
+      font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+      background: #fff;
+      color: #000;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: none;
+    }
+
+    a {
+      color: #000;
+      text-decoration: underline;
+      transition: none !important;
+    }
+
+    a:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .border-all {
+      border: 2px solid #000;
+    }
+
+    .border-b-thick {
+      border-bottom: 2px solid #000;
+    }
+
+    .border-t-thick {
+      border-top: 2px solid #000;
+    }
+
+    .outline-cell {
+      outline: 1px solid #000;
+    }
+
+    .heading-sans {
+      font-family: system-ui, Arial, sans-serif;
+      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+    }
+
+    .text-mono {
+      font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+      line-height: 1.6;
+    }
+
+    .text-serif-clash {
+      font-family: 'Times New Roman', Times, serif;
+      font-style: italic;
+    }
+
+    table.pricing-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    table.pricing-table th,
+    table.pricing-table td {
+      border: 2px solid #000;
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    table.pricing-table th {
+      font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    table.pricing-table td {
+      font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="border-b-thick px-4 py-3 flex justify-between items-center">
+    <span class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">STRKT</span>
+    <div class="flex gap-6 text-sm text-mono uppercase" style="letter-spacing: 0.3em;">
+      <a href="#features">Features</a>
+      <a href="#testimonials">Proof</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="px-4 pt-10 pb-0">
+    <div class="border-all p-6 sm:p-10" style="min-height: 50vh; display: flex; align-items: flex-end;">
+      <h1 class="heading-sans text-5xl sm:text-7xl md:text-8xl lg:text-9xl" style="max-width: 100%;">
+        STRIP<br>
+        EVERY<span class="text-accent">.</span><br>
+        THING<span class="text-accent">.</span>
+      </h1>
+    </div>
+    <p class="text-mono text-sm sm:text-base mt-4 px-0" style="letter-spacing: 0.3em; text-transform: uppercase;">
+      The design tool that removes what you don't need. No templates. No presets. No hand-holding. Just the raw interface between your intent and the screen.
+    </p>
+    <p class="mt-6 mb-0">
+      <a href="#pricing" class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">Start building &rarr;</a>
+    </p>
+  </section>
+
+  <!-- MANIFESTO PULL QUOTE -->
+  <section class="px-4 py-10 sm:py-16">
+    <p class="text-serif-clash text-3xl sm:text-5xl text-center" style="max-width: 900px; margin: 0 auto;">
+      "Good design is not about addition. It is about the courage to subtract."
+    </p>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="border-b-thick mx-4"></div>
+
+  <!-- FEATURES (TABLE LAYOUT) -->
+  <section id="features" class="px-4 pt-12 pb-2">
+    <h2 class="heading-sans text-3xl sm:text-5xl mb-8">WHAT IT DOES</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-0">
+      <!-- Feature 1 -->
+      <div class="outline-cell p-3 sm:p-6 text-mono text-sm uppercase" style="letter-spacing: 0.3em; font-weight: 700;">
+        01 — SUBTRACT
+      </div>
+      <div class="outline-cell p-3 sm:p-6">
+        <p class="text-mono text-sm sm:text-base" style="font-family: system-ui, Arial, sans-serif; line-height: 1.6;">
+          Every project starts full. STRKT gives you a single command to strip layers — drop shadows, rounded corners, gradient fills, decorative SVGs. Gone. What remains is the structure you actually designed.
+        </p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="outline-cell p-3 sm:p-6 text-mono text-sm uppercase" style="letter-spacing: 0.3em; font-weight: 700;">
+        02 — EXPOSE
+      </div>
+      <div class="outline-cell p-3 sm:p-6">
+        <p class="text-mono text-sm sm:text-base" style="font-family: system-ui, Arial, sans-serif; line-height: 1.6;">
+          Visualize your grid. See every bounding box, every margin collision, every orphaned element. STRKT renders the invisible scaffolding of your layout as visible black lines. The skeleton is the design.
+        </p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="outline-cell p-3 sm:p-6 text-mono text-sm uppercase" style="letter-spacing: 0.3em; font-weight: 700;">
+        03 — CONSTRAIN
+      </div>
+      <div class="outline-cell p-3 sm:p-6">
+        <p class="text-mono text-sm sm:text-base" style="font-family: system-ui, Arial, sans-serif; line-height: 1.6;">
+          Lock your palette to two colors. Limit your typefaces to two families. Cap your border-radius at zero. Constraints are not limitations — they are decisions made in advance so you can focus on what matters.
+        </p>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="outline-cell p-3 sm:p-6 text-mono text-sm uppercase" style="letter-spacing: 0.3em; font-weight: 700;">
+        04 — AUDIT
+      </div>
+      <div class="outline-cell p-3 sm:p-6">
+        <p class="text-mono text-sm sm:text-base" style="font-family: system-ui, Arial, sans-serif; line-height: 1.6;">
+          Run a brutality report on any webpage or Figma file. STRKT counts your shadows, gradients, animations, and decorative elements, then gives you a score from 0 (pure) to 100 (bloated). Most sites score above 80.
+        </p>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="outline-cell p-3 sm:p-6 text-mono text-sm uppercase" style="letter-spacing: 0.3em; font-weight: 700;">
+        05 — SHIP
+      </div>
+      <div class="outline-cell p-3 sm:p-6">
+        <p class="text-mono text-sm sm:text-base" style="font-family: system-ui, Arial, sans-serif; line-height: 1.6;">
+          Export production-ready CSS, HTML, or Figma components with zero visual debt. No unused variables. No orphaned keyframes. No polite defaults. What you see is exactly what ships.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISALIGNED GRID SECTION -->
+  <section class="px-4 py-12">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-0">
+      <div class="outline-cell p-2" style="padding: 8px;">
+        <span class="heading-sans text-6xl sm:text-8xl">0</span>
+      </div>
+      <div class="outline-cell p-6 sm:p-12 flex items-end">
+        <p class="text-mono text-xs uppercase" style="letter-spacing: 0.3em;">Border-radius allowed</p>
+      </div>
+      <div class="outline-cell p-2 hidden sm:block" style="padding: 48px;">
+        <p class="text-mono text-xs uppercase" style="letter-spacing: 0.3em;">Pixels of shadow permitted</p>
+      </div>
+      <div class="outline-cell p-12 col-span-2 sm:col-span-1">
+        <span class="heading-sans text-4xl sm:text-6xl">2</span>
+        <p class="text-mono text-xs uppercase mt-2" style="letter-spacing: 0.3em;">Colors. Black and white. That is all.</p>
+      </div>
+      <div class="outline-cell p-2 sm:col-span-2" style="padding: 8px;">
+        <span class="heading-sans text-6xl sm:text-8xl" style="color: #ff0000;">X</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="border-b-thick mx-4"></div>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="px-4 pt-12 pb-2">
+    <h2 class="heading-sans text-3xl sm:text-5xl mb-8">PROOF</h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+      <!-- Testimonial 1 -->
+      <div class="border-all p-6 sm:p-12">
+        <p class="text-mono text-base sm:text-lg" style="line-height: 1.6;">
+          "I ran the audit on our marketing site and scored 94. Ninety-four. We had 47 unique box-shadow values. STRKT helped us delete 90% of our CSS and the site looked better for it."
+        </p>
+        <div class="border-t-thick mt-6 pt-4">
+          <span class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">MARA JENSEN</span>
+          <br>
+          <span class="text-mono text-xs uppercase" style="letter-spacing: 0.3em;">DESIGN LEAD, VOLTIC LABS</span>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="border-all p-6 sm:p-12 border-l-0 lg:border-l-0">
+        <p class="text-mono text-base sm:text-lg" style="line-height: 1.6;">
+          "Our team spent three months adding 'delight' to the interface. Micro-animations, parallax, glass morphism. Then we ran STRKT subtract and realized the product underneath was already good. We shipped the stripped version."
+        </p>
+        <div class="border-t-thick mt-6 pt-4">
+          <span class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">RYO TANAKA</span>
+          <br>
+          <span class="text-mono text-xs uppercase" style="letter-spacing: 0.3em;">CTO, BLACKFRAME STUDIO</span>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="border-all p-6 sm:p-12 border-t-0 lg:col-span-2">
+        <p class="text-mono text-base sm:text-lg" style="line-height: 1.6;">
+          "I use STRKT to start every project now. Before I add a single decorative element, I build the entire thing in STRKT constrain mode. Black, white, two typefaces, zero radius. If the design does not work under those constraints, no amount of polish will save it."
+        </p>
+        <div class="border-t-thick mt-6 pt-4">
+          <span class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">OSEI KWARTENG</span>
+          <br>
+          <span class="text-mono text-xs uppercase" style="letter-spacing: 0.3em;">INDEPENDENT DESIGNER</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="border-b-thick mx-4 mt-12"></div>
+
+  <!-- PRICING TABLE -->
+  <section id="pricing" class="px-4 pt-12 pb-12">
+    <h2 class="heading-sans text-3xl sm:text-5xl mb-8">PRICING</h2>
+
+    <!-- MOBILE PRICING: stacked bordered blocks -->
+    <div class="block md:hidden">
+      <!-- SOLO -->
+      <div class="border-all p-6 mb-0">
+        <h3 class="text-mono text-sm uppercase mb-4" style="letter-spacing: 0.3em; font-weight: 700;">SOLO</h3>
+        <ul class="text-mono text-sm space-y-2 mb-6" style="list-style: none; padding: 0;">
+          <li>Subtract command &mdash; X</li>
+          <li>Expose grid view &mdash; X</li>
+          <li>Constrain mode &mdash; X</li>
+          <li>Audit reports &mdash; 5/month</li>
+          <li>Export HTML/CSS &mdash; X</li>
+          <li>Figma plugin &mdash; &mdash;</li>
+          <li>Team seats &mdash; 1</li>
+          <li>Priority support &mdash; &mdash;</li>
+        </ul>
+        <p class="heading-sans text-3xl">$9<span class="text-mono text-sm">/MO</span></p>
+      </div>
+      <!-- STUDIO -->
+      <div class="border-all border-t-0 p-6 mb-0">
+        <h3 class="text-mono text-sm uppercase mb-4" style="letter-spacing: 0.3em; font-weight: 700;">STUDIO</h3>
+        <ul class="text-mono text-sm space-y-2 mb-6" style="list-style: none; padding: 0;">
+          <li>Subtract command &mdash; X</li>
+          <li>Expose grid view &mdash; X</li>
+          <li>Constrain mode &mdash; X</li>
+          <li>Audit reports &mdash; Unlimited</li>
+          <li>Export HTML/CSS &mdash; X</li>
+          <li>Figma plugin &mdash; X</li>
+          <li>Team seats &mdash; 10</li>
+          <li>Priority support &mdash; &mdash;</li>
+        </ul>
+        <p class="heading-sans text-3xl">$29<span class="text-mono text-sm">/MO</span></p>
+      </div>
+      <!-- AGENCY -->
+      <div class="border-all border-t-0 p-6">
+        <h3 class="text-mono text-sm uppercase mb-4" style="letter-spacing: 0.3em; font-weight: 700;">AGENCY</h3>
+        <ul class="text-mono text-sm space-y-2 mb-6" style="list-style: none; padding: 0;">
+          <li>Subtract command &mdash; X</li>
+          <li>Expose grid view &mdash; X</li>
+          <li>Constrain mode &mdash; X</li>
+          <li>Audit reports &mdash; Unlimited</li>
+          <li>Export HTML/CSS &mdash; X</li>
+          <li>Figma plugin &mdash; X</li>
+          <li>Team seats &mdash; Unlimited</li>
+          <li>Priority support &mdash; X</li>
+        </ul>
+        <p class="heading-sans text-3xl">$79<span class="text-mono text-sm">/MO</span></p>
+      </div>
+    </div>
+
+    <!-- DESKTOP PRICING: literal spreadsheet table -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th style="width: 30%;">FEATURE</th>
+            <th>SOLO</th>
+            <th>STUDIO</th>
+            <th>AGENCY</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Subtract command</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td>Expose grid view</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td>Constrain mode</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td>Audit reports</td>
+            <td>5/month</td>
+            <td>Unlimited</td>
+            <td>Unlimited</td>
+          </tr>
+          <tr>
+            <td>Export HTML/CSS</td>
+            <td>X</td>
+            <td>X</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td>Figma plugin</td>
+            <td>&mdash;</td>
+            <td>X</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td>Team seats</td>
+            <td>1</td>
+            <td>10</td>
+            <td>Unlimited</td>
+          </tr>
+          <tr>
+            <td>Priority support</td>
+            <td>&mdash;</td>
+            <td>&mdash;</td>
+            <td>X</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; text-transform: uppercase; letter-spacing: 0.3em;">PRICE</td>
+            <td style="font-family: system-ui, Arial, sans-serif; font-size: 32px; font-weight: 900;">$9<span style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 14px; font-weight: 400;">/MO</span></td>
+            <td style="font-family: system-ui, Arial, sans-serif; font-size: 32px; font-weight: 900;">$29<span style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 14px; font-weight: 400;">/MO</span></td>
+            <td style="font-family: system-ui, Arial, sans-serif; font-size: 32px; font-weight: 900;">$79<span style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 14px; font-weight: 400;">/MO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-mono text-sm mt-6 uppercase" style="letter-spacing: 0.3em;">
+      No free tier. If you need free, view source on this page. That is the product.
+    </p>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="border-b-thick mx-4"></div>
+
+  <!-- FINAL CTA -->
+  <section class="px-4 py-10 sm:py-20">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-0">
+      <div class="outline-cell p-6 sm:p-12 sm:col-span-2">
+        <h2 class="heading-sans text-4xl sm:text-6xl lg:text-7xl">STOP<br>DECORATING<span style="color: #ff0000;">.</span></h2>
+        <p class="text-mono text-sm mt-6 uppercase" style="letter-spacing: 0.3em;">START DESIGNING.</p>
+      </div>
+      <div class="outline-cell p-6 sm:p-12 flex items-end">
+        <a href="#pricing" class="text-mono text-sm uppercase" style="letter-spacing: 0.3em;">Get STRKT &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-all mx-4 mb-4 px-4 py-4 flex flex-wrap items-center justify-center gap-1 text-mono text-sm" style="min-height: 60px;">
+    <span class="uppercase" style="letter-spacing: 0.3em;">STRKT</span>
+    <span>|</span>
+    <span>hello@strkt.design</span>
+    <span>|</span>
+    <span>2026</span>
+  </footer>
+
+</body>
+</html>

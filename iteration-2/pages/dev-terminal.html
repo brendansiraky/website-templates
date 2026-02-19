@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conduit &mdash; The API Gateway for Modern Infrastructure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        surface: {
+          900: '#0a0a0a',
+          800: '#111111',
+          700: '#141414',
+          600: '#1a1a1a',
+          border: '#2a2a2a',
+        },
+        term: {
+          green: '#00ff41',
+          amber: '#f59e0b',
+          blue: '#60a5fa',
+          text: '#e2e8f0',
+          muted: '#94a3b8',
+          dim: '#64748b',
+        },
+      },
+    },
+  },
+}
+</script>
+<style>
+/* Blinking cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.cursor-blink {
+  animation: blink 0.8s step-end infinite;
+}
+
+/* Typing animation */
+.typing-line {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+}
+.typing-line.active {
+  animation: typing 1.5s steps(40, end) forwards;
+}
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Link hover */
+.term-link {
+  transition: color 0.15s ease;
+}
+.term-link:hover {
+  color: #00ff41;
+}
+.term-link:focus-visible {
+  outline: 1px dashed #00ff41;
+  outline-offset: 2px;
+}
+
+/* CTA button */
+.cta-btn {
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.cta-btn:hover {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+.cta-btn:active {
+  color: #ffffff;
+}
+.cta-btn:focus-visible {
+  outline: 1px dashed #00ff41;
+  outline-offset: 2px;
+}
+.cta-btn:disabled {
+  border-color: #2a2a2a;
+  color: #2a2a2a;
+  cursor: not-allowed;
+}
+
+/* Inline code hover */
+.inline-code {
+  transition: border-bottom-color 0.15s ease;
+  border-bottom: 1px solid transparent;
+}
+.inline-code:hover {
+  border-bottom-color: #2a2a2a;
+}
+
+/* Clip-path section dividers */
+.angle-top {
+  clip-path: polygon(0 30px, 100% 0, 100% 100%, 0 100%);
+}
+@media (max-width: 640px) {
+  .angle-top {
+    clip-path: polygon(0 15px, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Nav dropdown */
+.nav-dropdown {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 2px;
+  z-index: 100;
+}
+.nav-dropdown.open {
+  display: block;
+}
+
+/* Form input focus */
+input:focus {
+  border-color: #00ff41;
+  outline: none;
+}
+</style>
+</head>
+<body class="bg-surface-900 text-term-text font-sans antialiased">
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-surface-900 border-b border-surface-border h-12 flex items-center">
+  <div class="w-full max-w-[1200px] mx-auto px-6 md:px-12 flex items-center justify-between">
+    <a href="#" class="font-mono text-sm font-semibold text-term-text"><span class="text-term-green">&gt;</span> conduit</a>
+    <div class="hidden md:flex items-center gap-6">
+      <a href="#features" class="term-link font-mono text-xs text-term-muted">Docs</a>
+      <a href="#" class="term-link font-mono text-xs text-term-muted">API</a>
+      <a href="#" class="term-link font-mono text-xs text-term-muted">Changelog</a>
+      <a href="#" class="term-link font-mono text-xs text-term-muted">GitHub</a>
+      <a href="#" class="cta-btn font-mono text-xs text-term-green border border-term-green rounded-sm px-3 py-1.5">$ install</a>
+    </div>
+    <button id="navDots" class="md:hidden font-mono text-base text-term-muted tracking-wider" aria-label="Open menu">&middot;&middot;&middot;</button>
+    <div id="navDropdown" class="nav-dropdown md:hidden">
+      <a href="#features" class="block px-4 h-10 leading-10 font-mono text-xs text-term-muted term-link border-b border-surface-border">Docs</a>
+      <a href="#" class="block px-4 h-10 leading-10 font-mono text-xs text-term-muted term-link border-b border-surface-border">API</a>
+      <a href="#" class="block px-4 h-10 leading-10 font-mono text-xs text-term-muted term-link border-b border-surface-border">Changelog</a>
+      <a href="#" class="block px-4 h-10 leading-10 font-mono text-xs text-term-muted term-link border-b border-surface-border">GitHub</a>
+      <a href="#" class="block px-4 h-10 leading-10 font-mono text-xs text-term-green term-link">$ install</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="pt-12 bg-surface-900 min-h-[80vh] flex flex-col items-center justify-center px-6 md:px-12">
+  <p class="font-mono text-sm text-term-muted uppercase tracking-[0.1em] mb-8 text-center">api gateway for modern infrastructure</p>
+  <!-- Terminal Window -->
+  <div class="w-full max-w-[90%] md:max-w-[70%] border border-surface-border rounded-sm overflow-hidden">
+    <!-- Title bar -->
+    <div class="flex items-center gap-2 px-4 py-2.5 bg-surface-700 border-b border-surface-border">
+      <div class="flex gap-1.5">
+        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+      </div>
+      <span class="font-mono text-xs text-term-dim ml-2">terminal &mdash; conduit</span>
+    </div>
+    <!-- Terminal content -->
+    <div class="bg-surface-700 p-6 font-mono text-sm leading-relaxed min-h-[280px]">
+      <div id="termOutput" class="space-y-1">
+        <p><span class="text-term-green">$</span> <span class="text-term-text" id="typingCmd"></span><span class="cursor-blink text-term-green">&#x2588;</span></p>
+      </div>
+      <div id="termResult" class="hidden mt-4 space-y-1">
+        <p class="text-term-dim italic"># installing conduit-cli v3.2.1...</p>
+        <p class="text-term-text">&#x2714; Binary downloaded (12.4 MB)</p>
+        <p class="text-term-text">&#x2714; Config initialized at ~/.conduit/config.yml</p>
+        <p class="text-term-text">&#x2714; API key verified</p>
+        <p class="text-term-text">&nbsp;</p>
+        <p class="text-term-green">Ready. Run `conduit status` to see your endpoints.</p>
+      </div>
+    </div>
+  </div>
+  <div class="mt-8 text-center">
+    <a href="#" class="term-link font-mono text-sm text-term-muted">Read the docs &rarr;</a>
+  </div>
+</section>
+
+<!-- Section: Quickstart -->
+<section class="bg-surface-800 py-16 px-6 md:px-12">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="font-mono text-sm text-term-dim mb-8"># quickstart</p>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+      <div class="lg:col-span-2">
+        <p class="text-base text-term-text leading-relaxed mb-4">Conduit proxies, rate-limits, and observes your API traffic with zero application changes. Point your DNS, drop in a config, and you are live in under five minutes.</p>
+        <p class="text-base text-term-text leading-relaxed">No sidecars. No agents. No SDKs required. Conduit operates at the network edge, inspecting every request before it reaches your services.</p>
+      </div>
+      <div class="lg:col-span-3">
+        <!-- Terminal: config example -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-2 bg-surface-700 border-b border-surface-border">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <span class="font-mono text-xs text-term-dim ml-2">conduit.yml</span>
+          </div>
+          <div class="bg-surface-700 p-6 font-mono text-sm leading-relaxed">
+            <p><span class="text-term-dim"># conduit.yml</span></p>
+            <p><span class="text-term-amber">version</span><span class="text-term-text">: </span><span class="text-term-green">"3.2"</span></p>
+            <p><span class="text-term-amber">gateway</span><span class="text-term-text">:</span></p>
+            <p><span class="text-term-text">  </span><span class="text-term-amber">listen</span><span class="text-term-text">: </span><span class="text-term-green">"0.0.0.0:443"</span></p>
+            <p><span class="text-term-text">  </span><span class="text-term-amber">tls</span><span class="text-term-text">: </span><span class="text-term-green">auto</span></p>
+            <p><span class="text-term-amber">routes</span><span class="text-term-text">:</span></p>
+            <p><span class="text-term-text">  - </span><span class="text-term-amber">path</span><span class="text-term-text">: </span><span class="text-term-green">"/api/v1/*"</span></p>
+            <p><span class="text-term-text">    </span><span class="text-term-amber">upstream</span><span class="text-term-text">: </span><span class="text-term-green">"http://backend:8080"</span></p>
+            <p><span class="text-term-text">    </span><span class="text-term-amber">rate_limit</span><span class="text-term-text">: </span><span class="text-term-green">1000/min</span></p>
+            <p><span class="text-term-text">    </span><span class="text-term-amber">auth</span><span class="text-term-text">: </span><span class="text-term-green">jwt</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section: Features (angled divider) -->
+<section id="features" class="angle-top bg-surface-900 pt-20 pb-16 px-6 md:px-12">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="font-mono text-sm text-term-dim mb-10"># features</p>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+      <div class="lg:col-span-2">
+        <p class="text-base text-term-text leading-relaxed">Every feature in Conduit is exposed as both a CLI flag and a YAML config key. No hidden defaults, no magic.</p>
+      </div>
+      <div class="lg:col-span-3">
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-2 bg-surface-700 border-b border-surface-border">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <span class="font-mono text-xs text-term-dim ml-2">conduit --help</span>
+          </div>
+          <div class="bg-surface-700 p-6 font-mono text-sm leading-relaxed">
+            <p class="text-term-dim mb-4">Usage: conduit [command] [flags]</p>
+            <div class="space-y-3">
+              <div class="flex gap-4">
+                <span class="text-term-green w-36 flex-shrink-0">--rate-limit</span>
+                <span class="text-term-text">Per-route rate limiting with sliding window. Supports IP, API key, and JWT subject scoping.</span>
+              </div>
+              <div class="flex gap-4">
+                <span class="text-term-green w-36 flex-shrink-0">--auth</span>
+                <span class="text-term-text">JWT validation, API key auth, mTLS, and OAuth2 token introspection at the edge.</span>
+              </div>
+              <div class="flex gap-4">
+                <span class="text-term-green w-36 flex-shrink-0">--observe</span>
+                <span class="text-term-text">OpenTelemetry-native tracing, metrics, and structured logging for every request.</span>
+              </div>
+              <div class="flex gap-4">
+                <span class="text-term-green w-36 flex-shrink-0">--transform</span>
+                <span class="text-term-text">Request/response rewriting with JSONPath expressions. Header injection, body masking.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section: More features (prose + code) -->
+<section class="bg-surface-800 py-16 px-6 md:px-12">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="font-mono text-sm text-term-dim mb-10"># routing</p>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+      <div class="lg:col-span-2">
+        <p class="text-base text-term-text leading-relaxed mb-4">Path-based and header-based routing with regex support. Canary releases, blue-green deploys, and weighted traffic splitting built in.</p>
+        <p class="text-base text-term-text leading-relaxed">Route definitions are hot-reloaded. Edit <span class="inline-code font-mono text-term-green text-sm">conduit.yml</span> and changes propagate in under 100ms with zero downtime.</p>
+      </div>
+      <div class="lg:col-span-3">
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-2 bg-surface-700 border-b border-surface-border">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <span class="font-mono text-xs text-term-dim ml-2">conduit routes</span>
+          </div>
+          <div class="bg-surface-700 p-6 font-mono text-sm leading-relaxed">
+            <p><span class="text-term-green">$</span> conduit routes list</p>
+            <p class="text-term-text mt-3">
+              <span class="text-term-dim">PATH</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="text-term-dim">UPSTREAM</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="text-term-dim">STATUS</span>
+            </p>
+            <p>
+              /api/v1/*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backend:8080&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="text-term-green">active</span>
+            </p>
+            <p>
+              /api/v2/*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backend-v2:8080&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="text-term-amber">canary (10%)</span>
+            </p>
+            <p>
+              /webhooks/*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;webhook-svc:3000&nbsp;&nbsp;&nbsp;
+              <span class="text-term-green">active</span>
+            </p>
+            <p>
+              /health&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;internal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="text-term-green">active</span>
+            </p>
+            <p class="text-term-dim mt-3">4 routes configured. 0 errors.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section class="angle-top bg-surface-900 pt-20 pb-16 px-6 md:px-12">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="font-mono text-sm text-term-dim mb-10"># testimonial</p>
+    <div class="border border-dashed border-surface-border rounded-sm p-6 max-w-2xl">
+      <p class="font-mono text-base text-term-text italic leading-relaxed"><span class="text-term-green">&gt;</span> "We replaced our custom API gateway, three NGINX configs, and a rate-limiting microservice with a single conduit.yml. Deploy time went from 40 minutes to 90 seconds."</p>
+      <p class="font-mono text-sm text-term-dim mt-4"><span class="text-term-dim">#</span> Marcus Webb, Staff Engineer at Lattice</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="bg-surface-800 py-16 px-6 md:px-12">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="font-mono text-sm text-term-dim mb-10"># pricing</p>
+    <!-- ASCII-style table -->
+    <div class="overflow-x-auto">
+      <div class="font-mono text-sm min-w-[600px]">
+        <div class="border border-surface-border">
+          <!-- Header row -->
+          <div class="grid grid-cols-3 border-b border-surface-border">
+            <div class="p-4 border-r border-surface-border">
+              <span class="text-term-muted font-semibold">Open Source</span>
+            </div>
+            <div class="p-4 border-r border-term-amber">
+              <span class="text-term-amber font-semibold">Pro</span>
+            </div>
+            <div class="p-4">
+              <span class="text-term-muted font-semibold">Enterprise</span>
+            </div>
+          </div>
+          <!-- Price row -->
+          <div class="grid grid-cols-3 border-b border-surface-border">
+            <div class="p-4 border-r border-surface-border">
+              <span class="text-2xl text-term-green font-bold">$0</span>
+            </div>
+            <div class="p-4 border-r border-term-amber">
+              <span class="text-2xl text-term-green font-bold">$49</span><span class="text-term-dim">/mo</span>
+            </div>
+            <div class="p-4">
+              <span class="text-term-muted">Custom</span>
+            </div>
+          </div>
+          <!-- Features -->
+          <div class="grid grid-cols-3 border-b border-surface-border text-xs">
+            <div class="p-4 border-r border-surface-border text-term-text">[x] Rate limiting<br>[x] Auth (JWT)<br>[x] Routing<br>[ ] Dashboard<br>[ ] SSO</div>
+            <div class="p-4 border-r border-term-amber text-term-text">[x] Rate limiting<br>[x] Auth (all)<br>[x] Routing<br>[x] Dashboard<br>[ ] SSO</div>
+            <div class="p-4 text-term-text">[x] Rate limiting<br>[x] Auth (all)<br>[x] Routing<br>[x] Dashboard<br>[x] SSO + SAML</div>
+          </div>
+          <!-- CTA row -->
+          <div class="grid grid-cols-3">
+            <div class="p-4 border-r border-surface-border">
+              <a href="#" class="cta-btn font-mono text-xs text-term-green border border-term-green rounded-sm px-3 py-1.5 inline-block">npm install</a>
+            </div>
+            <div class="p-4 border-r border-term-amber">
+              <a href="#" class="cta-btn font-mono text-xs text-term-green border border-term-green rounded-sm px-3 py-1.5 inline-block">$ install</a>
+            </div>
+            <div class="p-4">
+              <a href="#" class="term-link font-mono text-xs text-term-muted">Contact us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-surface-900 border-t border-surface-border">
+  <div class="max-w-[1200px] mx-auto px-6 md:px-12 h-14 flex items-center justify-between">
+    <div class="font-mono text-xs text-term-muted">
+      <a href="#" class="term-link">Docs</a>
+      <span class="text-term-dim mx-2">|</span>
+      <a href="#" class="term-link">API</a>
+      <span class="text-term-dim mx-2">|</span>
+      <a href="#" class="term-link">GitHub</a>
+      <span class="text-term-dim mx-2">|</span>
+      <a href="#" class="term-link">Changelog</a>
+    </div>
+    <span class="font-mono text-xs text-term-dim">&copy; 2026 Conduit</span>
+  </div>
+</footer>
+
+<script>
+// Nav dropdown toggle
+document.getElementById('navDots').addEventListener('click', function() {
+  document.getElementById('navDropdown').classList.toggle('open');
+});
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#navDots') && !e.target.closest('#navDropdown')) {
+    document.getElementById('navDropdown').classList.remove('open');
+  }
+});
+
+// Typing animation
+var cmd = 'conduit install --global --verify';
+var cmdEl = document.getElementById('typingCmd');
+var resultEl = document.getElementById('termResult');
+var i = 0;
+function typeChar() {
+  if (i < cmd.length) {
+    cmdEl.textContent += cmd[i];
+    i++;
+    setTimeout(typeChar, 40);
+  } else {
+    setTimeout(function() {
+      resultEl.classList.remove('hidden');
+    }, 400);
+  }
+}
+setTimeout(typeChar, 800);
+</script>
+
+</body>
+</html>

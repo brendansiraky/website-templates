@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier &mdash; Crafted with Intention</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --cream-light: #faf7f2;
+    --warm-gray: #d4cfc8;
+    --warm-gray-dark: #b8b0a4;
+    --kraft: #b8a990;
+    --kraft-dark: #9e8e74;
+    --text-primary: #3d3830;
+    --text-secondary: #6b6358;
+    --paper-shadow: rgba(180, 170, 155, 0.15);
+    --paper-bg: #f5f0e8;
+    --footer-bg: #e8e4df;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    background: #e8e4df;
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Paper noise texture - CSS-only fine grain */
+  .paper-texture {
+    position: relative;
+  }
+  .paper-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Page section - each is a paper sheet */
+  .page-section {
+    position: relative;
+    background: var(--paper-bg);
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: -4px;
+    padding: 80px 10vw;
+    clip-path: polygon(0 8px, 3% 0, 100% 4px, 100% 100%, 0 100%);
+    box-shadow:
+      1px 1px 0 var(--paper-shadow),
+      2px 2px 0 var(--paper-shadow),
+      3px 3px 0 var(--paper-shadow),
+      4px 4px 0 var(--paper-shadow),
+      5px 5px 0 var(--paper-shadow);
+    opacity: 0;
+    transform: perspective(800px) rotateX(3deg);
+    transform-origin: bottom center;
+    transition: none;
+  }
+
+  .page-section.visible {
+    opacity: 1;
+    transform: perspective(800px) rotateX(0deg);
+    transition: opacity 800ms ease-out, transform 800ms ease-out;
+  }
+
+  .page-section > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Wide page for full-width feel */
+  @media (min-width: 641px) {
+    .page-section {
+      padding: 80px 64px;
+    }
+  }
+  @media (max-width: 640px) {
+    .page-section {
+      max-width: 100vw;
+      padding: 48px 24px;
+      box-shadow:
+        1px 1px 0 var(--paper-shadow),
+        2px 2px 0 var(--paper-shadow);
+    }
+  }
+
+  /* Navigation */
+  .nav-section {
+    clip-path: none;
+    margin-top: 0;
+    padding-top: 40px;
+    padding-bottom: 0;
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav-inner {
+    text-align: center;
+  }
+
+  .nav-logo {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .nav-rule {
+    width: 100%;
+    height: 1px;
+    background: var(--warm-gray);
+    margin-bottom: 16px;
+  }
+
+  .nav-links {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 400ms ease-out;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+  }
+
+  .nav-links a:hover {
+    text-decoration-color: var(--kraft);
+  }
+
+  .nav-mobile-toggle {
+    display: none;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    padding: 8px;
+  }
+
+  .nav-mobile-dropdown {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: var(--paper-bg);
+    box-shadow:
+      1px 1px 0 var(--paper-shadow),
+      2px 2px 0 var(--paper-shadow),
+      3px 3px 0 var(--paper-shadow);
+    margin-top: 12px;
+  }
+
+  .nav-mobile-dropdown.open {
+    display: flex;
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .nav-mobile-toggle { display: block; margin: 0 auto; }
+  }
+
+  /* Hero */
+  .hero-section {
+    clip-path: none;
+    margin-top: 0;
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-headline {
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+  }
+
+  .hero-rule {
+    width: 60px;
+    height: 1px;
+    background: var(--warm-gray);
+    margin: 0 auto 24px;
+  }
+
+  .hero-body {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    max-width: 420px;
+    margin: 0 auto 36px;
+  }
+
+  .hero-cta {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 8px 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 400ms ease-out;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .hero-cta:hover {
+    border-bottom-color: var(--kraft);
+  }
+
+  @media (max-width: 640px) {
+    .hero-headline { font-size: 30px; }
+    .hero-section { min-height: 70vh; }
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--kraft-dark);
+    margin-bottom: 32px;
+    font-weight: 500;
+  }
+
+  /* Thin rule separators */
+  .thin-rule {
+    width: 100%;
+    height: 1px;
+    background: var(--warm-gray);
+    margin: 40px 0;
+  }
+
+  /* Feature items */
+  .feature-item {
+    margin-bottom: 0;
+  }
+
+  .feature-item .feature-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--kraft-dark);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .feature-item .feature-desc {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  /* Testimonial inset card */
+  .testimonial-card {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 40px;
+    background: var(--cream-light);
+    transform: rotate(-0.5deg);
+    box-shadow:
+      1px 1px 0 var(--paper-shadow),
+      2px 2px 0 var(--paper-shadow),
+      3px 3px 0 var(--paper-shadow),
+      4px 4px 0 var(--paper-shadow),
+      5px 5px 0 var(--paper-shadow),
+      6px 6px 0 var(--paper-shadow);
+    transition: transform 400ms ease-out, box-shadow 400ms ease-out;
+  }
+
+  .testimonial-card:hover {
+    transform: rotate(-0.5deg) perspective(800px) rotateX(2deg);
+    box-shadow:
+      1px 1px 0 var(--paper-shadow),
+      2px 2px 0 var(--paper-shadow),
+      3px 3px 0 var(--paper-shadow),
+      4px 4px 0 var(--paper-shadow),
+      5px 5px 0 var(--paper-shadow),
+      6px 6px 0 var(--paper-shadow),
+      7px 7px 0 var(--paper-shadow);
+  }
+
+  .testimonial-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+  }
+
+  .testimonial-rule {
+    width: 40px;
+    height: 1px;
+    background: var(--warm-gray);
+    margin-bottom: 16px;
+  }
+
+  .testimonial-attribution {
+    font-size: 13px;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  @media (max-width: 640px) {
+    .testimonial-card {
+      max-width: 100%;
+    }
+  }
+
+  /* Pricing */
+  .pricing-tier {
+    padding: 32px 0;
+  }
+
+  .pricing-tier-name {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .pricing-tier-price {
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .pricing-tier-features {
+    list-style: disc;
+    padding-left: 20px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .pricing-tier-cta {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+    text-decoration: none;
+    padding: 8px 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 400ms ease-out;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .pricing-tier-cta:hover {
+    border-bottom-color: var(--kraft);
+  }
+
+  .pricing-tier.recommended {
+    border-left: 3px solid var(--kraft);
+    padding-left: 24px;
+  }
+
+  /* Footer */
+  .footer-section {
+    background: var(--footer-bg);
+    clip-path: none;
+    text-align: center;
+    padding: 64px 10vw 48px;
+    box-shadow:
+      0 -1px 0 var(--paper-shadow),
+      0 -2px 0 var(--paper-shadow),
+      0 -3px 0 var(--paper-shadow),
+      0 -4px 0 var(--paper-shadow);
+  }
+
+  @media (min-width: 641px) {
+    .footer-section { padding: 64px 64px 48px; }
+  }
+  @media (max-width: 640px) {
+    .footer-section { padding: 48px 24px 32px; }
+  }
+
+  .footer-logo {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+  }
+
+  .footer-kraft-rule {
+    width: 40px;
+    height: 1px;
+    background: var(--kraft);
+    margin: 0 auto 20px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    list-style: none;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: text-decoration-color 400ms ease-out;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 6px;
+  }
+
+  .footer-links a:hover {
+    text-decoration-color: var(--kraft);
+  }
+
+  .footer-colophon {
+    font-size: 12px;
+    color: var(--warm-gray-dark);
+    letter-spacing: 0.02em;
+  }
+
+  /* Focus states */
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--warm-gray);
+    outline-offset: 4px;
+  }
+
+  /* Active/pressed */
+  .hero-cta:active, .pricing-tier-cta:active {
+    background: #ede8e1;
+  }
+
+  /* Buttons disabled */
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation + Hero combined as the first page -->
+<div class="page-section nav-section paper-texture" style="z-index: 1;">
+  <nav class="nav-inner">
+    <div class="nav-logo">ATELIER</div>
+    <div class="nav-rule"></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-mobile-toggle" aria-label="Open menu" onclick="document.querySelector('.nav-mobile-dropdown').classList.toggle('open'); this.textContent = this.textContent.includes('+') ? '— Close' : '+ Menu';">+ Menu</button>
+    <div class="nav-mobile-dropdown">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<div class="page-section hero-section paper-texture" style="z-index: 2;">
+  <h1 class="hero-headline">Objects made<br>with intention</h1>
+  <div class="hero-rule"></div>
+  <p class="hero-body">We design and craft stationery, tools, and objects for people who appreciate the weight of well-made things. Each piece is considered from material to margin.</p>
+  <a href="#work" class="hero-cta">View the collection</a>
+</div>
+
+<!-- About / Our Approach section -->
+<div class="page-section paper-texture" id="about" style="z-index: 3;">
+  <div class="section-label">Our Approach</div>
+
+  <div class="feature-item">
+    <div class="feature-label">Material First</div>
+    <p class="feature-desc">Every project begins with the material itself. We select paper stocks, binding methods, and finishes before a single line is drawn. The medium shapes the message.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Considered Design</div>
+    <p class="feature-desc">Our layouts honour the white space between elements as much as the elements themselves. Margins, gutters, and leading are set with the same care as headlines.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Small Editions</div>
+    <p class="feature-desc">We produce in limited runs. This allows us to use techniques that do not scale: letterpress printing, hand-stitched binding, debossed covers, and hand-numbered pages.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Lasting Objects</div>
+    <p class="feature-desc">Nothing we make is disposable. Each notebook, journal, and portfolio is designed to be kept, filled, and returned to. The best stationery improves with age.</p>
+  </div>
+</div>
+
+<!-- Selected Work section -->
+<div class="page-section paper-texture" id="work" style="z-index: 4;">
+  <div class="section-label">Selected Work</div>
+
+  <div class="feature-item">
+    <div class="feature-label">Folio Series</div>
+    <p class="feature-desc">A twelve-piece collection of quarter-bound portfolios in cream buckram cloth. Unlined interior pages on 120gsm Munken Lynx. Debossed titling in warm gray. Each folio is numbered and signed.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Field Notebooks</div>
+    <p class="feature-desc">Saddle-stitched pocket notebooks printed on recycled kraft stock with soy-based inks. Dot grid interior. Weather-resistant cover treatment. Designed to be carried everywhere and used without hesitation.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Correspondence Set</div>
+    <p class="feature-desc">Letterpress-printed cards and envelopes on cotton paper. Available in warm white and natural. Matching wax seal and ribbon. For the letters that deserve to be opened slowly.</p>
+  </div>
+</div>
+
+<!-- Testimonial section -->
+<div class="page-section paper-texture" style="z-index: 5;">
+  <div class="section-label">Kind Words</div>
+  <div class="testimonial-card paper-texture">
+    <p class="testimonial-quote">&ldquo;There is something about holding one of their notebooks that makes you want to write more carefully. The paper invites your best handwriting, your most considered thoughts. I have never had that experience with any other stationery.&rdquo;</p>
+    <div class="testimonial-rule"></div>
+    <div class="testimonial-attribution">Anna Lindqvist, Architect</div>
+  </div>
+</div>
+
+<!-- Second testimonial -->
+<div class="page-section paper-texture" style="z-index: 6;">
+  <div class="testimonial-card paper-texture">
+    <p class="testimonial-quote">&ldquo;We commissioned the Folio Series for our studio library. Eighteen months later, they look better than the day they arrived. The buckram has softened, the pages have taken on a warmth from use. These are objects that age with grace.&rdquo;</p>
+    <div class="testimonial-rule"></div>
+    <div class="testimonial-attribution">Thomas Morel, Creative Director</div>
+  </div>
+</div>
+
+<!-- Process section -->
+<div class="page-section paper-texture" id="process" style="z-index: 7;">
+  <div class="section-label">Process</div>
+
+  <div class="feature-item">
+    <div class="feature-label">Consultation</div>
+    <p class="feature-desc">We begin with a conversation about your needs, your aesthetic preferences, and the purpose of the object. This stage is unhurried; we prefer to listen more than we speak.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Prototyping</div>
+    <p class="feature-desc">We produce physical prototypes in the actual materials, not digital mockups. You hold the object in your hands, feel the paper weight, test the binding. Revisions happen at this stage.</p>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="feature-item">
+    <div class="feature-label">Production</div>
+    <p class="feature-desc">Final pieces are produced in our studio using a combination of traditional craft and precise modern techniques. Each piece is inspected individually before it leaves our hands.</p>
+  </div>
+</div>
+
+<!-- Pricing section -->
+<div class="page-section paper-texture" id="contact" style="z-index: 8;">
+  <div class="section-label">Offerings</div>
+
+  <div class="pricing-tier">
+    <div class="pricing-tier-name">Essentials</div>
+    <div class="pricing-tier-price">&pound;45</div>
+    <ul class="pricing-tier-features">
+      <li>One field notebook, saddle-stitched</li>
+      <li>Dot grid, 80 pages, 100gsm</li>
+      <li>Choice of kraft or natural cover</li>
+      <li>Personalised debossing available</li>
+    </ul>
+    <a href="#" class="pricing-tier-cta">Choose this plan</a>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="pricing-tier recommended">
+    <div class="pricing-tier-name">Atelier Collection</div>
+    <div class="pricing-tier-price">&pound;180</div>
+    <ul class="pricing-tier-features">
+      <li>One quarter-bound folio</li>
+      <li>Three field notebooks</li>
+      <li>Correspondence set with wax seal</li>
+      <li>Buckram slipcase</li>
+      <li>Hand-numbered and signed</li>
+    </ul>
+    <a href="#" class="pricing-tier-cta">Choose this plan</a>
+  </div>
+
+  <div class="thin-rule"></div>
+
+  <div class="pricing-tier">
+    <div class="pricing-tier-name">Bespoke Commission</div>
+    <div class="pricing-tier-price">From &pound;500</div>
+    <ul class="pricing-tier-features">
+      <li>Full consultation and prototyping</li>
+      <li>Custom material selection</li>
+      <li>Unlimited revisions at prototype stage</li>
+      <li>Production of up to 100 units</li>
+      <li>Individual quality inspection</li>
+    </ul>
+    <a href="#" class="pricing-tier-cta">Begin</a>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="page-section footer-section paper-texture" style="z-index: 9;">
+  <div class="footer-logo">ATELIER</div>
+  <div class="footer-kraft-rule"></div>
+  <ul class="footer-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="footer-colophon">Set in DM Sans. Designed with care. &copy; 2026 Atelier.</div>
+</div>
+
+<script>
+// Intersection Observer for unfold animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.1,
+  rootMargin: '0px 0px -60px 0px'
+});
+
+document.querySelectorAll('.page-section:not(.nav-section):not(.hero-section)').forEach(section => {
+  observer.observe(section);
+});
+</script>
+
+</body>
+</html>

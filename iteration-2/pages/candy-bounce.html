@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Popply - Make work actually fun!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            'candy-yellow': '#ffd43b',
+            'candy-purple': '#a78bfa',
+            'candy-green': '#34d399',
+            'candy-pink': '#fb7185',
+          },
+          borderRadius: {
+            'candy': '24px',
+            'pill': '999px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #000;
+      overflow-x: hidden;
+    }
+
+    /* Neubrutalist card */
+    .candy-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 4px 4px 0 #000;
+      border: 2px solid #000;
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .candy-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 6px 6px 0 #000;
+    }
+
+    /* Neubrutalist button */
+    .candy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 #000;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 200ms ease;
+      min-height: 48px;
+    }
+
+    .candy-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 6px 6px 0 #000;
+    }
+
+    .candy-btn:active {
+      transform: scale(0.97) translateY(1px);
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    .candy-btn:focus {
+      outline: 3px solid #000;
+      outline-offset: 4px;
+    }
+
+    .candy-btn:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .candy-btn-yellow {
+      background: #ffd43b;
+      color: #000;
+    }
+
+    .candy-btn-yellow:hover {
+      background: #a78bfa;
+    }
+
+    .candy-btn-purple {
+      background: #a78bfa;
+      color: #000;
+    }
+
+    .candy-btn-purple:hover {
+      background: #ffd43b;
+    }
+
+    .candy-btn-green {
+      background: #34d399;
+      color: #000;
+    }
+
+    .candy-btn-green:hover {
+      background: #ffd43b;
+    }
+
+    .candy-btn-pink {
+      background: #fb7185;
+      color: #000;
+    }
+
+    .candy-btn-pink:hover {
+      background: #ffd43b;
+    }
+
+    /* Color pill highlight */
+    .color-pill {
+      display: inline-block;
+      background: #a78bfa;
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* Section backgrounds */
+    .section-yellow { background: #ffd43b; }
+    .section-purple { background: rgba(167, 139, 250, 0.2); }
+    .section-green { background: rgba(52, 211, 153, 0.2); }
+    .section-pink { background: rgba(251, 113, 133, 0.2); }
+
+    /* Section transition gradients */
+    .section-yellow-to-purple {
+      background: linear-gradient(to bottom, #ffd43b, rgba(167, 139, 250, 0.2));
+      height: 120px;
+    }
+
+    .section-purple-to-green {
+      background: linear-gradient(to bottom, rgba(167, 139, 250, 0.2), rgba(52, 211, 153, 0.2));
+      height: 120px;
+    }
+
+    .section-green-to-pink {
+      background: linear-gradient(to bottom, rgba(52, 211, 153, 0.2), rgba(251, 113, 133, 0.2));
+      height: 120px;
+    }
+
+    .section-pink-to-purple {
+      background: linear-gradient(to bottom, rgba(251, 113, 133, 0.2), rgba(167, 139, 250, 0.2));
+      height: 120px;
+    }
+
+    /* Scroll entrance animations */
+    .bounce-in {
+      opacity: 0;
+      transform: translateY(20px) rotate(-2deg);
+      transition: opacity 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bounce-in.visible {
+      opacity: 1;
+      transform: translateY(0) rotate(0deg);
+    }
+
+    .bounce-in-right {
+      opacity: 0;
+      transform: translateY(20px) rotate(2deg);
+      transition: opacity 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bounce-in-right.visible {
+      opacity: 1;
+      transform: translateY(0) rotate(0deg);
+    }
+
+    .stagger-1 { transition-delay: 100ms; }
+    .stagger-2 { transition-delay: 200ms; }
+    .stagger-3 { transition-delay: 300ms; }
+
+    /* Card tilt */
+    .tilt-left { transform: rotate(-1deg); }
+    .tilt-right { transform: rotate(1deg); }
+    .tilt-left-more { transform: rotate(-2deg); }
+    .tilt-right-more { transform: rotate(2deg); }
+
+    /* Wiggle animation for popular badge */
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .wiggle-badge {
+      animation: wiggle 2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    /* Float animation for hero illustration */
+    @keyframes float-bounce {
+      0%, 100% { transform: translateY(0) rotate(3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    .float-anim {
+      animation: float-bounce 3s ease-in-out infinite;
+    }
+
+    /* Nav */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+      border-radius: 24px;
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 #000;
+      margin: 12px 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      transition: background-color 400ms ease;
+    }
+
+    .nav-link-hover {
+      transition: background-color 150ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .nav-link-hover:hover {
+      background: #a78bfa;
+      transform: scale(1.05);
+    }
+
+    /* Mobile nav dropdown */
+    .mobile-nav-dropdown {
+      display: none;
+      position: absolute;
+      top: 72px;
+      left: 16px;
+      right: 16px;
+      background: #ffd43b;
+      border: 2px solid #000;
+      border-radius: 24px;
+      box-shadow: 4px 4px 0 #000;
+      padding: 12px;
+      z-index: 99;
+    }
+
+    .mobile-nav-dropdown.open {
+      display: block;
+    }
+
+    .mobile-nav-dropdown a {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #000;
+      text-decoration: none;
+      border-radius: 16px;
+    }
+
+    .mobile-nav-dropdown a:hover {
+      background: rgba(0,0,0,0.05);
+    }
+
+    /* Avatar stack */
+    .avatar-stack {
+      display: flex;
+    }
+
+    .avatar-stack .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      margin-left: -16px;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .avatar-stack .avatar:first-child {
+      margin-left: 0;
+    }
+
+    /* Links hover pill */
+    a.link-hover:hover {
+      background: #ffd43b;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    /* Form input */
+    input:focus {
+      outline: none;
+      border: 3px solid #000;
+      background: rgba(167, 139, 250, 0.1);
+    }
+
+    /* Responsive avatars */
+    @media (max-width: 480px) {
+      .avatar-stack .avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+      }
+    }
+
+    /* Polka dot pattern */
+    .polka-bg {
+      background-image: radial-gradient(circle, rgba(0,0,0,0.04) 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div class="section-yellow">
+    <nav class="nav-bar bg-candy-yellow relative" id="mainNav">
+      <span class="text-[22px] font-extrabold text-black">Popply</span>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center gap-2">
+        <a href="#features" class="nav-link-hover text-[15px] font-bold text-black no-underline">Features</a>
+        <a href="#pricing" class="nav-link-hover text-[15px] font-bold text-black no-underline">Pricing</a>
+        <a href="#fun" class="nav-link-hover text-[15px] font-bold text-black no-underline">The fun stuff</a>
+        <a href="#contact" class="nav-link-hover text-[15px] font-bold text-black no-underline">Say hi</a>
+        <button class="candy-btn candy-btn-purple ml-2 text-[14px]" style="padding: 8px 20px;">Try it free!</button>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button class="md:hidden bg-transparent border-none cursor-pointer p-2" onclick="document.getElementById('mobileNavDrop').classList.toggle('open')" aria-label="Menu">
+        <div class="flex flex-col gap-[5px]">
+          <span class="block w-[24px] h-[4px] bg-black rounded-full"></span>
+          <span class="block w-[24px] h-[4px] bg-black rounded-full"></span>
+          <span class="block w-[24px] h-[4px] bg-black rounded-full"></span>
+        </div>
+      </button>
+
+      <!-- Mobile dropdown -->
+      <div id="mobileNavDrop" class="mobile-nav-dropdown">
+        <a href="#features" onclick="closeMobileNav()">Features</a>
+        <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
+        <a href="#fun" onclick="closeMobileNav()">The fun stuff</a>
+        <a href="#contact" onclick="closeMobileNav()">Say hi</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="section-yellow" style="padding: 40px 0 0; min-height: 90vh;">
+      <div class="max-w-[1120px] mx-auto px-6 flex flex-col items-center text-center">
+
+        <h1 class="text-[36px] sm:text-[48px] lg:text-[64px] font-extrabold leading-[1.15] mt-12 bounce-in">
+          Make your team <span class="color-pill">actually</span> love their tools
+        </h1>
+
+        <p class="text-[18px] font-medium mt-6 max-w-[560px] bounce-in stagger-1">
+          Popply turns boring project management into something your team looks forward to opening every morning. Yes, really.
+        </p>
+
+        <div class="mt-8 bounce-in stagger-2">
+          <button class="candy-btn candy-btn-purple text-[18px]" style="padding: 16px 36px;">
+            Let's goooo!
+          </button>
+        </div>
+
+        <!-- Avatar social proof -->
+        <div class="flex flex-col items-center mt-10 bounce-in stagger-3">
+          <div class="avatar-stack">
+            <div class="avatar" style="background: #fb7185;">J</div>
+            <div class="avatar" style="background: #34d399;">M</div>
+            <div class="avatar" style="background: #a78bfa;">S</div>
+            <div class="avatar" style="background: #ffd43b;">A</div>
+            <div class="avatar" style="background: #fb7185;">K</div>
+          </div>
+          <p class="text-[14px] font-bold mt-3">12,000+ happy teams and counting</p>
+        </div>
+
+        <!-- Hero illustration (app mockup) -->
+        <div class="float-anim mt-10 mb-[-30px] relative z-10">
+          <div class="candy-card inline-block" style="transform: rotate(3deg); max-width: 420px; width: 100%;">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-3 h-3 rounded-full" style="background: #fb7185; border: 1.5px solid #000;"></div>
+              <div class="w-3 h-3 rounded-full" style="background: #ffd43b; border: 1.5px solid #000;"></div>
+              <div class="w-3 h-3 rounded-full" style="background: #34d399; border: 1.5px solid #000;"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <div class="w-5 h-5 rounded-lg bg-candy-green border border-black flex items-center justify-center text-[10px] font-bold">&#10003;</div>
+                <span class="text-[14px] font-bold line-through opacity-50">Design landing page</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-5 h-5 rounded-lg bg-candy-green border border-black flex items-center justify-center text-[10px] font-bold">&#10003;</div>
+                <span class="text-[14px] font-bold line-through opacity-50">Set up analytics</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-5 h-5 rounded-lg bg-candy-yellow border border-black"></div>
+                <span class="text-[14px] font-bold">Launch campaign</span>
+                <span class="text-[10px] font-bold bg-candy-pink px-2 py-0.5 rounded-full border border-black">Today!</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-5 h-5 rounded-lg bg-white border border-black"></div>
+                <span class="text-[14px] font-bold">Plan team offsite</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Transition -->
+  <div class="section-yellow-to-purple"></div>
+
+  <!-- Features Section -->
+  <section id="features" class="section-purple polka-bg" style="padding: 96px 0;">
+    <div class="max-w-[1120px] mx-auto px-6">
+
+      <div class="text-center mb-16 bounce-in">
+        <p class="text-[16px] font-bold">Here's the good part</p>
+        <h2 class="text-[32px] sm:text-[40px] font-extrabold mt-2">Everything you need, nothing you don't</h2>
+      </div>
+
+      <!-- Staggered 2-column layout -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Card 1 - offset left -->
+        <div class="candy-card tilt-left bounce-in" style="transform: rotate(-1deg);">
+          <div class="text-[48px] mb-3">&#127912;</div>
+          <h3 class="text-[20px] font-bold">Kanban boards that spark joy</h3>
+          <p class="text-[16px] font-medium mt-2">Drag, drop, celebrate. Every completed task triggers a tiny confetti burst because you deserve it.</p>
+        </div>
+
+        <!-- Card 2 - offset right, pushed down -->
+        <div class="candy-card tilt-right bounce-in-right stagger-1 md:mt-10" style="transform: rotate(1deg);">
+          <div class="text-[48px] mb-3">&#9889;</div>
+          <h3 class="text-[20px] font-bold">Real-time collaboration</h3>
+          <p class="text-[16px] font-medium mt-2">See your teammates type in real time. React with emoji. No more "who's working on this?"</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="candy-card tilt-right bounce-in" style="transform: rotate(1deg);">
+          <div class="text-[48px] mb-3">&#128202;</div>
+          <h3 class="text-[20px] font-bold">Dashboards that make sense</h3>
+          <p class="text-[16px] font-medium mt-2">No PhD in data science required. See what matters at a glance with our colorful, intuitive reports.</p>
+        </div>
+
+        <!-- Card 4 - offset -->
+        <div class="candy-card tilt-left bounce-in-right stagger-1 md:mt-10" style="transform: rotate(-1deg);">
+          <div class="text-[48px] mb-3">&#127881;</div>
+          <h3 class="text-[20px] font-bold">Team celebrations built in</h3>
+          <p class="text-[16px] font-medium mt-2">Hit a milestone? The whole team gets a notification with fireworks. Because wins should feel like wins.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transition -->
+  <div class="section-purple-to-green"></div>
+
+  <!-- Social Proof Section -->
+  <section id="fun" class="section-green polka-bg" style="padding: 96px 0;">
+    <div class="max-w-[1120px] mx-auto px-6">
+
+      <div class="text-center mb-16 bounce-in">
+        <p class="text-[16px] font-bold">Why people love us</p>
+        <h2 class="text-[32px] sm:text-[40px] font-extrabold mt-2">Okay but look at this</h2>
+      </div>
+
+      <!-- Testimonial -->
+      <div class="max-w-[640px] mx-auto text-center bounce-in">
+        <!-- Avatar stack -->
+        <div class="flex justify-center mb-6">
+          <div class="avatar-stack">
+            <div class="avatar" style="background: #ffd43b;">R</div>
+            <div class="avatar" style="background: #a78bfa;">L</div>
+            <div class="avatar" style="background: #34d399;">T</div>
+            <div class="avatar" style="background: #fb7185;">N</div>
+          </div>
+        </div>
+
+        <blockquote class="text-[20px] font-bold leading-relaxed">
+          "My team went from dreading Monday standups to actually fighting over who gets to update the board first. Popply is magic."
+        </blockquote>
+        <div class="mt-4">
+          <span class="text-[16px] font-bold">Rachel Torres</span>
+          <span class="inline-block ml-2 text-[13px] font-bold bg-candy-pink text-black px-3 py-1 rounded-full border border-black">Head of Product</span>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
+        <div class="candy-card text-center bounce-in" style="transform: rotate(-1deg);">
+          <div class="text-[32px] font-extrabold">12K+</div>
+          <p class="text-[14px] font-bold mt-1">Happy teams</p>
+        </div>
+        <div class="candy-card text-center bounce-in stagger-1" style="transform: rotate(1deg);">
+          <div class="text-[32px] font-extrabold">4.9/5</div>
+          <p class="text-[14px] font-bold mt-1">User rating</p>
+        </div>
+        <div class="candy-card text-center bounce-in stagger-2" style="transform: rotate(-1deg);">
+          <div class="text-[32px] font-extrabold">89%</div>
+          <p class="text-[14px] font-bold mt-1">Less meetings</p>
+        </div>
+        <div class="candy-card text-center bounce-in stagger-3" style="transform: rotate(1deg);">
+          <div class="text-[32px] font-extrabold">2x</div>
+          <p class="text-[14px] font-bold mt-1">Faster shipping</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transition -->
+  <div class="section-green-to-pink"></div>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="section-pink polka-bg" style="padding: 96px 0;">
+    <div class="max-w-[1120px] mx-auto px-6">
+
+      <div class="text-center mb-16 bounce-in">
+        <p class="text-[16px] font-bold">Simple pricing</p>
+        <h2 class="text-[32px] sm:text-[40px] font-extrabold mt-2">Pick your flavor</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <!-- Free -->
+        <div class="candy-card bounce-in" style="background: #ffd43b; transform: rotate(-1deg);">
+          <h3 class="text-[20px] font-bold">Starter</h3>
+          <div class="text-[48px] font-extrabold mt-2">$0</div>
+          <p class="text-[14px] font-bold opacity-70">/month forever</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Up to 5 team members
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> 3 project boards
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Basic celebrations
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Community support
+            </li>
+          </ul>
+          <button class="candy-btn candy-btn-purple w-full mt-8">Start for free!</button>
+        </div>
+
+        <!-- Popular -->
+        <div class="candy-card bounce-in stagger-1 relative" style="background: #a78bfa; transform: rotate(1deg);">
+          <div class="absolute -top-4 -right-2">
+            <span class="wiggle-badge inline-block bg-candy-pink text-black text-[12px] font-extrabold px-4 py-1.5 rounded-full border-2 border-black" style="box-shadow: 2px 2px 0 #000;">
+              Pick me! Pick me!
+            </span>
+          </div>
+          <h3 class="text-[20px] font-bold">Team</h3>
+          <div class="text-[48px] font-extrabold mt-2">$12</div>
+          <p class="text-[14px] font-bold opacity-70">/member/month</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Unlimited members
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Unlimited boards
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Advanced celebrations
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Analytics dashboard
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="text-candy-green font-bold text-[18px]">&#10003;</span> Priority support
+            </li>
+          </ul>
+          <button class="candy-btn candy-btn-yellow w-full mt-8">Heck yes, sign me up</button>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="candy-card bounce-in stagger-2" style="background: #34d399; transform: rotate(-1deg);">
+          <h3 class="text-[20px] font-bold">Enterprise</h3>
+          <div class="text-[48px] font-extrabold mt-2">Custom</div>
+          <p class="text-[14px] font-bold opacity-70">Let's talk!</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="font-bold text-[18px]">&#10003;</span> Everything in Team
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="font-bold text-[18px]">&#10003;</span> SSO & SAML
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="font-bold text-[18px]">&#10003;</span> Custom integrations
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="font-bold text-[18px]">&#10003;</span> Dedicated success manager
+            </li>
+            <li class="flex items-center gap-2 text-[15px] font-medium">
+              <span class="font-bold text-[18px]">&#10003;</span> 99.99% uptime SLA
+            </li>
+          </ul>
+          <button class="candy-btn candy-btn-pink w-full mt-8">Grab it now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transition -->
+  <div class="section-pink-to-purple"></div>
+
+  <!-- CTA Section -->
+  <section id="contact" class="section-purple polka-bg" style="padding: 96px 0;">
+    <div class="max-w-[1120px] mx-auto px-6 text-center">
+      <div class="bounce-in">
+        <h2 class="text-[32px] sm:text-[48px] font-extrabold">Ready to make work <span class="color-pill">fun</span>?</h2>
+        <p class="text-[18px] font-medium mt-4 max-w-[480px] mx-auto">
+          Join 12,000+ teams who actually enjoy their project management tool. Wild, right?
+        </p>
+        <div class="mt-8">
+          <button class="candy-btn candy-btn-yellow text-[18px]" style="padding: 16px 40px;">
+            Let's goooo!
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="section-purple" style="padding: 48px 0;">
+    <div class="max-w-[1120px] mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <span class="text-[32px] font-extrabold">Popply</span>
+          <p class="text-[14px] font-medium mt-2 opacity-70">Making work fun since 2024.</p>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-bold">Product</h4>
+          <ul class="mt-3 space-y-2">
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">Features</a></li>
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">Pricing</a></li>
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-bold">Company</h4>
+          <ul class="mt-3 space-y-2">
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">About</a></li>
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">Blog</a></li>
+            <li><a href="#" class="text-[14px] font-bold text-black no-underline hover:opacity-60">Careers</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[14px] font-bold">Connect</h4>
+          <div class="flex gap-3 mt-3">
+            <div class="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center font-bold text-[14px]" style="box-shadow: 3px 3px 0 #000; background: #ffd43b;">X</div>
+            <div class="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center font-bold text-[14px]" style="box-shadow: 3px 3px 0 #000; background: #fb7185;">in</div>
+            <div class="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center font-bold text-[14px]" style="box-shadow: 3px 3px 0 #000; background: #34d399;">gh</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-10 pt-4" style="border-top: 2px solid rgba(0,0,0,0.15);">
+        <p class="text-[14px] font-bold text-center opacity-60">&copy; 2026 Popply Inc. Made with a lot of caffeine and good vibes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll entrance observer
+    const bounceObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          bounceObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.bounce-in, .bounce-in-right').forEach(el => {
+      bounceObserver.observe(el);
+    });
+
+    // Close mobile nav
+    function closeMobileNav() {
+      document.getElementById('mobileNavDrop').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

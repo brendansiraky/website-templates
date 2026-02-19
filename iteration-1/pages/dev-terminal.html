@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pipekit — CLI-native deployment infrastructure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              base: '#0a0a0a',
+              raised: '#111111',
+              card: '#141414',
+              border: '#2a2a2a',
+              hover: '#1a1a1a',
+            },
+            txt: {
+              primary: '#e2e8f0',
+              secondary: '#94a3b8',
+              muted: '#64748b',
+            },
+            accent: {
+              green: '#00ff41',
+              amber: '#f59e0b',
+              blue: '#60a5fa',
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #0a0a0a;
+      --bg-raised: #111111;
+      --bg-card: #141414;
+      --border: #2a2a2a;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --green: #00ff41;
+      --amber: #f59e0b;
+      --blue: #60a5fa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .cursor-blink {
+      animation: blink 0.8s step-end infinite;
+    }
+
+    .typing-text {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: none;
+    }
+
+    a {
+      transition: color 0.15s;
+    }
+
+    button, .btn {
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+    }
+
+    .angled-divider {
+      clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 100%);
+    }
+
+    .angled-divider-reverse {
+      clip-path: polygon(0 3%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    /* Code block line height */
+    .code-block {
+      line-height: 20px;
+    }
+
+    /* ASCII table styling */
+    .ascii-table {
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.4;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- NAV -->
+  <!-- ============================================================ -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-surface-base border-b border-surface-border">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12 h-14 flex items-center justify-between">
+      <a href="#" class="font-mono text-sm text-accent-green tracking-wider font-bold">pipekit<span class="cursor-blink">█</span></a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="font-mono text-xs text-txt-secondary hover:text-txt-primary tracking-wide uppercase">Features</a>
+        <a href="#testimonials" class="font-mono text-xs text-txt-secondary hover:text-txt-primary tracking-wide uppercase">Testimonials</a>
+        <a href="#pricing" class="font-mono text-xs text-txt-secondary hover:text-txt-primary tracking-wide uppercase">Pricing</a>
+        <a href="#" class="font-mono text-xs text-surface-base bg-accent-green hover:bg-green-400 px-4 py-1.5 rounded-sm tracking-wide uppercase font-medium">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- HERO -->
+  <!-- ============================================================ -->
+  <section class="min-h-[80vh] flex flex-col items-center justify-center bg-surface-base pt-14 px-4">
+    <p class="font-mono text-[20px] text-txt-secondary uppercase tracking-[0.1em] mb-8 text-center">Deploy from your terminal. Not your browser.</p>
+
+    <!-- Terminal Window -->
+    <div class="w-full max-w-[900px] border border-surface-border rounded-sm overflow-hidden">
+      <!-- Title bar -->
+      <div class="bg-surface-card border-b border-surface-border px-4 py-2.5 flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#ff5f57]"></span>
+        <span class="w-3 h-3 rounded-full bg-[#febc2e]"></span>
+        <span class="w-3 h-3 rounded-full bg-[#28c840]"></span>
+        <span class="ml-3 font-mono text-xs text-txt-muted">~/projects/my-app</span>
+      </div>
+      <!-- Terminal body -->
+      <div class="bg-surface-card p-6 font-mono text-[15px] code-block min-h-[280px]">
+        <div id="terminal-output"></div>
+        <div id="terminal-cursor" class="inline">
+          <span class="text-accent-green">$</span>
+          <span id="typing-target" class="text-accent-green ml-2"></span><span class="cursor-blink text-accent-green">█</span>
+        </div>
+      </div>
+    </div>
+
+    <a href="#features" class="mt-8 font-mono text-sm text-txt-secondary hover:text-accent-green underline underline-offset-4 decoration-surface-border hover:decoration-accent-green">see how it works &darr;</a>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FEATURES -->
+  <!-- ============================================================ -->
+  <section id="features" class="angled-divider bg-surface-raised py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12">
+
+      <p class="font-mono text-xs text-txt-muted uppercase tracking-[0.1em] mb-2"># features</p>
+      <h2 class="font-mono text-2xl md:text-3xl text-txt-primary font-bold mb-12">pipekit --help</h2>
+
+      <!-- Feature grid: prose left, code right -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-8 mb-16">
+        <div class="max-w-[520px]">
+          <p class="text-txt-primary text-base leading-relaxed mb-6">
+            pipekit gives your team a single command to build, test, and ship containers to any cloud. No YAML sprawl. No clicking through dashboards. Just <code class="font-mono text-accent-green text-sm bg-surface-card px-1.5 py-0.5 border border-surface-border rounded-sm">pipe deploy</code> and watch your infrastructure converge.
+          </p>
+          <p class="text-txt-secondary text-base leading-relaxed">
+            Built for teams that treat infrastructure as code and prefer <code class="font-mono text-accent-green text-sm bg-surface-card px-1.5 py-0.5 border border-surface-border rounded-sm">git push</code> over pull requests in a web UI. Every action is auditable, scriptable, and composable.
+          </p>
+        </div>
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">pipekit --help</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block text-txt-primary">
+            <p class="text-txt-muted italic"># pipekit — CLI-native deployment infrastructure</p>
+            <p class="mt-3 text-txt-secondary">Usage: pipe &lt;command&gt; [options]</p>
+            <p class="mt-4 text-accent-amber font-medium">Commands:</p>
+            <p class="mt-1"><span class="text-accent-green">  deploy</span>       Ship to any cloud in seconds</p>
+            <p><span class="text-accent-green">  rollback</span>     Instant rollback to any prior state</p>
+            <p><span class="text-accent-green">  logs</span>         Tail live production logs</p>
+            <p><span class="text-accent-green">  env</span>          Manage secrets and config</p>
+            <p><span class="text-accent-green">  scale</span>        Autoscale rules from the CLI</p>
+            <p class="mt-4 text-accent-amber font-medium">Flags:</p>
+            <p class="mt-1"><span class="text-accent-blue">  --region</span>     Target region (us-east-1, eu-west-1, ...)</p>
+            <p><span class="text-accent-blue">  --dry-run</span>    Preview changes without applying</p>
+            <p><span class="text-accent-blue">  --watch</span>      Stream deployment status in real time</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature definition list -->
+      <div class="border border-surface-border rounded-sm overflow-hidden">
+        <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+          <span class="ml-2 font-mono text-xs text-txt-muted">pipe.config.yaml</span>
+        </div>
+        <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+          <p class="text-txt-muted italic"># Core platform capabilities</p>
+          <p class="mt-3"><span class="text-accent-green">zero_config_builds</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Auto-detect Dockerfile, buildpack, or static site"</span></p>
+          <p class="mt-1"><span class="text-accent-green">multi_cloud</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Deploy to AWS, GCP, or Azure with the same command"</span></p>
+          <p class="mt-1"><span class="text-accent-green">instant_rollback</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Every deploy is atomic — rollback in under 2 seconds"</span></p>
+          <p class="mt-1"><span class="text-accent-green">secrets_management</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Encrypted env vars synced across all environments"</span></p>
+          <p class="mt-4 text-txt-muted italic"># Developer experience</p>
+          <p class="mt-3"><span class="text-accent-green">live_logs</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Stream production logs to your terminal in real time"</span></p>
+          <p class="mt-1"><span class="text-accent-green">preview_deploys</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Every PR gets a unique preview URL automatically"</span></p>
+          <p class="mt-1"><span class="text-accent-green">ci_integration</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Drop one line into any CI pipeline — GitHub Actions, GitLab, CircleCI"</span></p>
+          <p class="mt-1"><span class="text-accent-green">team_permissions</span><span class="text-txt-secondary">:</span> <span class="text-txt-primary">"Role-based access control defined in code, not a dashboard"</span></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- HOW IT WORKS -->
+  <!-- ============================================================ -->
+  <section class="angled-divider-reverse bg-surface-base py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12">
+
+      <p class="font-mono text-xs text-txt-muted uppercase tracking-[0.1em] mb-2"># getting-started</p>
+      <h2 class="font-mono text-2xl md:text-3xl text-txt-primary font-bold mb-12">Three commands. That's it.</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">step 1</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># Install the CLI</p>
+            <p class="mt-2"><span class="text-accent-green">$</span> <span class="text-txt-primary">curl -fsSL https://pipekit.sh | sh</span></p>
+            <p class="mt-1 text-txt-secondary">Installed pipekit v3.2.0</p>
+            <p class="text-accent-green">Done in 1.4s</p>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">step 2</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># Connect your repo</p>
+            <p class="mt-2"><span class="text-accent-green">$</span> <span class="text-txt-primary">pipe init</span></p>
+            <p class="mt-1 text-txt-secondary">Detected: Node.js app</p>
+            <p class="text-txt-secondary">Created pipe.config.yaml</p>
+            <p class="text-accent-green">Ready to deploy</p>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">step 3</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># Ship it</p>
+            <p class="mt-2"><span class="text-accent-green">$</span> <span class="text-txt-primary">pipe deploy --region us-east-1</span></p>
+            <p class="mt-1 text-txt-secondary">Building... done (12s)</p>
+            <p class="text-txt-secondary">Deploying... done (3s)</p>
+            <p class="text-accent-green">Live at app.pipekit.sh</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- NUMBERS -->
+  <!-- ============================================================ -->
+  <section class="angled-divider bg-surface-raised py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="border border-dashed border-surface-border rounded-sm p-6">
+          <p class="font-mono text-3xl md:text-4xl text-accent-green font-bold">2.1s</p>
+          <p class="font-mono text-xs text-txt-muted mt-2 uppercase tracking-wider">Avg deploy time</p>
+        </div>
+        <div class="border border-dashed border-surface-border rounded-sm p-6">
+          <p class="font-mono text-3xl md:text-4xl text-accent-green font-bold">99.99%</p>
+          <p class="font-mono text-xs text-txt-muted mt-2 uppercase tracking-wider">Uptime SLA</p>
+        </div>
+        <div class="border border-dashed border-surface-border rounded-sm p-6">
+          <p class="font-mono text-3xl md:text-4xl text-accent-green font-bold">12k+</p>
+          <p class="font-mono text-xs text-txt-muted mt-2 uppercase tracking-wider">Teams shipping</p>
+        </div>
+        <div class="border border-dashed border-surface-border rounded-sm p-6">
+          <p class="font-mono text-3xl md:text-4xl text-accent-green font-bold">3</p>
+          <p class="font-mono text-xs text-txt-muted mt-2 uppercase tracking-wider">Clouds supported</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TESTIMONIALS -->
+  <!-- ============================================================ -->
+  <section id="testimonials" class="angled-divider-reverse bg-surface-base py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12">
+
+      <p class="font-mono text-xs text-txt-muted uppercase tracking-[0.1em] mb-2"># testimonials</p>
+      <h2 class="font-mono text-2xl md:text-3xl text-txt-primary font-bold mb-12">What developers are saying</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">"We replaced a 2,000-line CI config with a single pipe.config.yaml.</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">Deploys went from 12 minutes to under 15 seconds.</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">I genuinely didn't believe it until I saw it."</span></p>
+            <p class="mt-4 text-txt-muted"># Sarah Chen, Staff Engineer @ Lattice</p>
+          </div>
+        </div>
+        <!-- Testimonial 2 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">"The rollback story alone is worth the price of admission.</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">We had a bad deploy on a Friday at 5pm. One command,</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">two seconds, crisis averted. I went home on time."</span></p>
+            <p class="mt-4 text-txt-muted"># Marcus Rivera, SRE Lead @ Datadog</p>
+          </div>
+        </div>
+        <!-- Testimonial 3 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">"Finally, a deploy tool that doesn't require a PhD in</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">Kubernetes. Our junior devs ship to production on day one.</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">That was unthinkable before pipekit."</span></p>
+            <p class="mt-4 text-txt-muted"># Aisha Patel, VP Engineering @ Notion</p>
+          </div>
+        </div>
+        <!-- Testimonial 4 -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">"I wrote a shell script that deploys, monitors, and</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">auto-rolls back if error rates spike. Six lines of bash.</span></p>
+            <p><span class="text-accent-green">></span> <span class="text-txt-primary italic">Try doing that with your cloud console."</span></p>
+            <p class="mt-4 text-txt-muted"># Jake Morrison, Platform Eng @ Stripe</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- PRICING -->
+  <!-- ============================================================ -->
+  <section id="pricing" class="angled-divider bg-surface-raised py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12">
+
+      <p class="font-mono text-xs text-txt-muted uppercase tracking-[0.1em] mb-2"># pricing</p>
+      <h2 class="font-mono text-2xl md:text-3xl text-txt-primary font-bold mb-12">pipe plans --list</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Free -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">plan: starter</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># For solo developers</p>
+            <p class="mt-4 text-accent-green text-4xl font-bold">$0</p>
+            <p class="text-txt-muted text-xs">/month</p>
+            <div class="mt-6 space-y-2 text-txt-primary">
+              <p><span class="text-accent-green">[x]</span> 3 projects</p>
+              <p><span class="text-accent-green">[x]</span> 100 deploys/month</p>
+              <p><span class="text-accent-green">[x]</span> Community support</p>
+              <p><span class="text-accent-green">[x]</span> Single region</p>
+              <p><span class="text-txt-muted">[ ]</span> <span class="text-txt-muted">Team permissions</span></p>
+              <p><span class="text-txt-muted">[ ]</span> <span class="text-txt-muted">Custom domains</span></p>
+              <p><span class="text-txt-muted">[ ]</span> <span class="text-txt-muted">Priority support</span></p>
+            </div>
+            <a href="#" class="block mt-6 text-center border border-surface-border text-txt-secondary hover:text-txt-primary hover:border-txt-secondary px-4 py-2 rounded-sm text-xs uppercase tracking-wider">pipe signup --plan starter</a>
+          </div>
+        </div>
+
+        <!-- Pro (recommended) -->
+        <div class="border-2 border-accent-amber rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-accent-amber px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-accent-amber">plan: pro ★ recommended</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># For growing teams</p>
+            <p class="mt-4 text-accent-green text-4xl font-bold">$29</p>
+            <p class="text-txt-muted text-xs">/user/month</p>
+            <div class="mt-6 space-y-2 text-txt-primary">
+              <p><span class="text-accent-green">[x]</span> Unlimited projects</p>
+              <p><span class="text-accent-green">[x]</span> Unlimited deploys</p>
+              <p><span class="text-accent-green">[x]</span> Priority support</p>
+              <p><span class="text-accent-green">[x]</span> Multi-region</p>
+              <p><span class="text-accent-green">[x]</span> Team permissions</p>
+              <p><span class="text-accent-green">[x]</span> Custom domains</p>
+              <p><span class="text-txt-muted">[ ]</span> <span class="text-txt-muted">SSO / SAML</span></p>
+            </div>
+            <a href="#" class="block mt-6 text-center bg-accent-green text-surface-base hover:bg-green-400 px-4 py-2 rounded-sm text-xs uppercase tracking-wider font-medium">pipe signup --plan pro</a>
+          </div>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="border border-surface-border rounded-sm overflow-hidden">
+          <div class="bg-surface-card border-b border-surface-border px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono text-xs text-txt-muted">plan: enterprise</span>
+          </div>
+          <div class="bg-surface-card p-6 font-mono text-[14px] code-block">
+            <p class="text-txt-muted italic"># For organizations at scale</p>
+            <p class="mt-4 text-accent-green text-4xl font-bold">Custom</p>
+            <p class="text-txt-muted text-xs">contact sales</p>
+            <div class="mt-6 space-y-2 text-txt-primary">
+              <p><span class="text-accent-green">[x]</span> Everything in Pro</p>
+              <p><span class="text-accent-green">[x]</span> SSO / SAML</p>
+              <p><span class="text-accent-green">[x]</span> Dedicated support eng</p>
+              <p><span class="text-accent-green">[x]</span> SLA guarantee</p>
+              <p><span class="text-accent-green">[x]</span> Audit logs</p>
+              <p><span class="text-accent-green">[x]</span> VPC peering</p>
+              <p><span class="text-accent-green">[x]</span> On-prem option</p>
+            </div>
+            <a href="#" class="block mt-6 text-center border border-surface-border text-txt-secondary hover:text-txt-primary hover:border-txt-secondary px-4 py-2 rounded-sm text-xs uppercase tracking-wider">pipe contact --sales</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- CTA -->
+  <!-- ============================================================ -->
+  <section class="bg-surface-base py-16 md:py-[64px]">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12 text-center">
+      <div class="border border-surface-border rounded-sm bg-surface-card p-8 md:p-12 max-w-[700px] mx-auto">
+        <p class="font-mono text-xs text-txt-muted uppercase tracking-[0.1em] mb-4"># ready?</p>
+        <p class="font-mono text-lg md:text-xl text-txt-primary mb-6">Start deploying in 30 seconds.</p>
+        <div class="bg-surface-base border border-surface-border rounded-sm p-4 font-mono text-[15px] inline-block text-left mx-auto">
+          <span class="text-accent-green">$</span> <span class="text-txt-primary">curl -fsSL https://pipekit.sh | sh</span>
+        </div>
+        <div class="mt-8">
+          <a href="#" class="inline-block bg-accent-green text-surface-base hover:bg-green-400 px-6 py-2.5 rounded-sm font-mono text-sm uppercase tracking-wider font-medium">Get Started Free</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================================ -->
+  <footer class="bg-surface-base border-t border-surface-border">
+    <div class="max-w-[1200px] mx-auto px-6 md:px-12 h-[60px] flex items-center justify-between">
+      <p class="font-mono text-[13px] text-txt-muted">&copy; 2026 pipekit</p>
+      <div class="font-mono text-[13px] text-txt-secondary flex items-center flex-wrap gap-x-1">
+        <a href="#" class="hover:text-txt-primary">Docs</a>
+        <span class="text-txt-muted">|</span>
+        <a href="#" class="hover:text-txt-primary">GitHub</a>
+        <span class="text-txt-muted">|</span>
+        <a href="#" class="hover:text-txt-primary">Status</a>
+        <span class="text-txt-muted">|</span>
+        <a href="#" class="hover:text-txt-primary">Blog</a>
+        <span class="text-txt-muted">|</span>
+        <a href="#" class="hover:text-txt-primary">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- TYPING ANIMATION SCRIPT -->
+  <!-- ============================================================ -->
+  <script>
+    (function () {
+      const lines = [
+        { type: 'command', text: 'pipe deploy --region us-east-1 --watch' },
+        { type: 'blank' },
+        { type: 'comment', text: '# Detecting project configuration...' },
+        { type: 'output', text: 'Framework:    Next.js 15.1' },
+        { type: 'output', text: 'Build:        detected automatically' },
+        { type: 'output', text: 'Region:       us-east-1' },
+        { type: 'blank' },
+        { type: 'status', text: '● Building container...' },
+        { type: 'output', text: '  Layer 1/5: base image        cached' },
+        { type: 'output', text: '  Layer 2/5: dependencies      cached' },
+        { type: 'output', text: '  Layer 3/5: build artifacts    2.1s' },
+        { type: 'output', text: '  Layer 4/5: static assets      0.4s' },
+        { type: 'output', text: '  Layer 5/5: runtime config     0.1s' },
+        { type: 'blank' },
+        { type: 'status', text: '● Deploying to us-east-1...' },
+        { type: 'output', text: '  Health check:   ✓ passing' },
+        { type: 'output', text: '  Traffic shift:  100%' },
+        { type: 'blank' },
+        { type: 'success', text: '✓ Deployed in 3.2s → https://my-app.pipekit.sh' },
+      ];
+
+      const outputEl = document.getElementById('terminal-output');
+      const cursorEl = document.getElementById('terminal-cursor');
+      const typingTarget = document.getElementById('typing-target');
+      let lineIndex = 0;
+      let charIndex = 0;
+      let currentLineEl = null;
+
+      function getColorClass(type) {
+        switch (type) {
+          case 'command': return 'text-accent-green';
+          case 'comment': return 'text-txt-muted';
+          case 'status': return 'text-accent-amber';
+          case 'success': return 'text-accent-green';
+          default: return 'text-txt-primary';
+        }
+      }
+
+      function typeNextChar() {
+        if (lineIndex >= lines.length) {
+          // Done: show final prompt
+          typingTarget.textContent = '';
+          return;
+        }
+
+        const line = lines[lineIndex];
+
+        if (line.type === 'blank') {
+          const br = document.createElement('div');
+          br.className = 'h-[20px]';
+          outputEl.appendChild(br);
+          lineIndex++;
+          setTimeout(typeNextChar, 80);
+          return;
+        }
+
+        const fullText = line.text;
+        const prefix = line.type === 'command' ? '$ ' : '';
+
+        if (charIndex === 0) {
+          currentLineEl = document.createElement('p');
+          currentLineEl.className = getColorClass(line.type);
+          if (line.type === 'comment') currentLineEl.classList.add('italic');
+
+          if (line.type === 'command') {
+            // For command lines, type character by character
+            currentLineEl.innerHTML = '<span class="text-accent-green">$</span> ';
+            outputEl.appendChild(currentLineEl);
+            // Hide the cursor bar
+            cursorEl.style.display = 'none';
+          } else {
+            // For non-command lines, print instantly
+            currentLineEl.textContent = fullText;
+            outputEl.appendChild(currentLineEl);
+            lineIndex++;
+            charIndex = 0;
+
+            // Scroll terminal to bottom
+            outputEl.parentElement.scrollTop = outputEl.parentElement.scrollHeight;
+
+            const delay = line.type === 'success' ? 200 : (line.type === 'status' ? 300 : 50);
+            setTimeout(typeNextChar, delay);
+            return;
+          }
+        }
+
+        if (line.type === 'command') {
+          const commandText = fullText;
+          if (charIndex < commandText.length) {
+            currentLineEl.innerHTML = '<span class="text-accent-green">$</span> ' + commandText.substring(0, charIndex + 1) + '<span class="cursor-blink text-accent-green">█</span>';
+            charIndex++;
+            // Scroll terminal to bottom
+            outputEl.parentElement.scrollTop = outputEl.parentElement.scrollHeight;
+            setTimeout(typeNextChar, 40);
+          } else {
+            // Finished typing command, remove inline cursor
+            currentLineEl.innerHTML = '<span class="text-accent-green">$</span> ' + commandText;
+            lineIndex++;
+            charIndex = 0;
+            // Scroll terminal to bottom
+            outputEl.parentElement.scrollTop = outputEl.parentElement.scrollHeight;
+            setTimeout(typeNextChar, 400);
+          }
+          return;
+        }
+      }
+
+      // Start after a short delay
+      setTimeout(typeNextChar, 600);
+    })();
+  </script>
+
+</body>
+</html>

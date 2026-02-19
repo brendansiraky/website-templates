@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forme — Essentials, Refined</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Helvetica Neue', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            'off-white': '#f5f5f0',
+            'near-black': '#171717',
+            'mid-gray': '#737373',
+            'border-light': '#e5e5e5',
+            'hover-warm': '#fafaf8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Helvetica Neue', system-ui, sans-serif;
+      color: #171717;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === NAV === */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #171717;
+      text-decoration: none;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-right a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #737373;
+      text-decoration: none;
+      transition: color 150ms ease;
+    }
+    .nav-right a:hover { color: #171717; }
+    .nav-cta {
+      height: 36px;
+      padding: 0 16px;
+      background: #171717;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      font-size: 14px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: background-color 150ms ease;
+    }
+    .nav-cta:hover { background: #404040 !important; color: #fff !important; }
+    .nav-cta:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+    .nav-cta:active { background: #000000 !important; transform: scale(0.98); }
+    .cart-icon {
+      width: 20px;
+      height: 20px;
+      stroke: #737373;
+      fill: none;
+      stroke-width: 1.5;
+      transition: fill 200ms ease, stroke 200ms ease;
+      cursor: pointer;
+    }
+    .cart-icon:hover { fill: #171717; stroke: #171717; }
+
+    /* Mobile nav */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .mobile-menu-btn span {
+      display: block;
+      width: 20px;
+      height: 1.5px;
+      background: #171717;
+      margin: 4px 0;
+    }
+    .mobile-dropdown {
+      display: none;
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 49;
+    }
+    .mobile-dropdown.active { display: block; }
+    .mobile-dropdown a {
+      display: block;
+      padding: 0 24px;
+      height: 48px;
+      line-height: 48px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #171717;
+      text-decoration: none;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* === PRODUCT CARD === */
+    .product-card {
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover { transform: scale(1.03); }
+    .product-card-img {
+      aspect-ratio: 1/1;
+      background: #f5f5f0;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-card-img .alt-img {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .product-card:hover .alt-img { opacity: 1; }
+
+    /* === CAROUSEL === */
+    .carousel {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    .carousel::-webkit-scrollbar { height: 0; }
+    .carousel-item {
+      flex: 0 0 calc((100% - 32px) / 3.5);
+      min-width: 220px;
+      scroll-snap-align: start;
+    }
+
+    /* === STICKY CTA BAR === */
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-top: 1px solid #e5e5e5;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+    .sticky-cta.visible { transform: translateY(0); }
+    .sticky-cta-inner {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sticky-cta-btn {
+      height: 44px;
+      padding: 0 32px;
+      background: #171717;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+    .sticky-cta-btn:hover { background: #404040; }
+    .sticky-cta-btn:active { background: #000; transform: scale(0.98); }
+
+    /* === GRID === */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* === TESTIMONIAL === */
+    .testimonial-card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      padding: 24px;
+    }
+
+    /* === FORM === */
+    .newsletter-input {
+      border: 1px solid #e5e5e5;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #171717;
+      outline: none;
+      border-radius: 0;
+      transition: border-color 150ms ease;
+    }
+    .newsletter-input::placeholder { color: #a3a3a3; }
+    .newsletter-input:focus { border-color: #171717; border-width: 2px; padding: 9px 13px; }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .nav-right .desk-link { display: none; }
+      .mobile-menu-btn { display: block; }
+      .carousel-item { flex: 0 0 calc((100% - 16px) / 2.5); }
+      .lifestyle-break { height: 50vh !important; }
+    }
+    @media (max-width: 480px) {
+      .product-grid { grid-template-columns: 1fr; }
+      .carousel-item { flex: 0 0 calc(100% - 48px); }
+      .lifestyle-break { height: 40vh !important; }
+      .footer-grid { grid-template-columns: 1fr 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">Forme</a>
+      <div class="nav-right">
+        <a href="#shop" class="desk-link">Shop</a>
+        <a href="#about" class="desk-link">About</a>
+        <a href="#journal" class="desk-link">Journal</a>
+        <a href="#support" class="desk-link">Support</a>
+        <a href="#" class="nav-cta">Shop Now</a>
+        <svg class="cart-icon" viewBox="0 0 24 24">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="3" y1="6" x2="21" y2="6" stroke-linecap="round"/>
+          <path d="M16 10a4 4 0 01-8 0" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <button class="mobile-menu-btn" onclick="document.getElementById('mobileMenu').classList.toggle('active')" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <div class="mobile-dropdown" id="mobileMenu">
+    <a href="#shop">Shop</a>
+    <a href="#about">About</a>
+    <a href="#journal">Journal</a>
+    <a href="#support">Support</a>
+  </div>
+
+  <!-- HERO: Single hero product, 90vh -->
+  <section style="height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10vw;text-align:center;background:#fff;">
+    <p style="font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:#737373;margin-bottom:24px;">Forme</p>
+    <!-- Hero product placeholder -->
+    <div style="width:100%;max-width:480px;aspect-ratio:1/1;background:#f5f5f0;margin-bottom:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+      <svg viewBox="0 0 480 480" style="width:100%;height:100%;">
+        <rect width="480" height="480" fill="#f5f5f0"/>
+        <!-- Stylized product silhouette -->
+        <rect x="160" y="80" width="160" height="280" rx="8" fill="#e8e8e2"/>
+        <rect x="175" y="100" width="130" height="200" rx="4" fill="#ddd8d0"/>
+        <rect x="190" y="320" width="100" height="20" rx="2" fill="#ccc8c0"/>
+        <circle cx="240" cy="200" r="30" fill="none" stroke="#b8b4ac" stroke-width="1"/>
+        <text x="240" y="206" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="500" fill="#a09c94">F</text>
+        <!-- Soft shadow -->
+        <ellipse cx="240" cy="390" rx="80" ry="6" fill="rgba(0,0,0,0.04)"/>
+      </svg>
+    </div>
+    <h1 style="font-size:28px;font-weight:500;color:#171717;margin-bottom:12px;line-height:1.3;">Handcrafted. Minimal. Built to last.</h1>
+    <a href="#shop" style="display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 40px;background:#171717;color:#fff;font-size:14px;font-weight:600;border-radius:4px;text-decoration:none;transition:background-color 150ms ease;margin-top:8px;">Shop Now</a>
+  </section>
+
+  <!-- HORIZONTAL CAROUSEL -->
+  <section id="shop" style="padding:80px 0;">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <div class="carousel">
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="90" y="40" width="120" height="200" rx="6" fill="#e2ded6"/><ellipse cx="150" cy="260" rx="50" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="80" y="50" width="140" height="190" rx="6" fill="#dad6ce" transform="rotate(8 150 150)"/><ellipse cx="150" cy="260" rx="50" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Vessel</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Our best-selling everyday essential.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$48</p>
+          </div>
+        </div>
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><circle cx="150" cy="140" r="70" fill="none" stroke="#d4d0c8" stroke-width="8"/><rect x="120" y="210" width="60" height="10" rx="2" fill="#d4d0c8"/><ellipse cx="150" cy="260" rx="40" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><circle cx="150" cy="140" r="70" fill="none" stroke="#ccc8c0" stroke-width="8" transform="rotate(15 150 150)"/><ellipse cx="150" cy="260" rx="40" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Ring Light</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Ambient glow, reimagined.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$72</p>
+          </div>
+        </div>
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="75" y="60" width="150" height="180" rx="2" fill="#e8e4dc"/><rect x="95" y="80" width="110" height="140" rx="1" fill="#ddd8d0"/><ellipse cx="150" cy="260" rx="60" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="75" y="60" width="150" height="180" rx="2" fill="#e0dcd4" transform="rotate(-5 150 150)"/><ellipse cx="150" cy="260" rx="60" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Frame</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Display what matters.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$36</p>
+          </div>
+        </div>
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><path d="M100,220 Q150,40 200,220" fill="none" stroke="#d4d0c8" stroke-width="6"/><ellipse cx="150" cy="240" rx="30" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><path d="M110,220 Q150,50 190,220" fill="none" stroke="#ccc8c0" stroke-width="6" transform="rotate(10 150 150)"/><ellipse cx="150" cy="240" rx="30" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Arc</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Sculptural simplicity.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$64</p>
+          </div>
+        </div>
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="110" y="70" width="80" height="160" rx="40" fill="#e2ded6"/><ellipse cx="150" cy="250" rx="35" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="110" y="70" width="80" height="160" rx="40" fill="#d8d4cc" transform="rotate(-8 150 150)"/><ellipse cx="150" cy="250" rx="35" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Capsule</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Carry your world.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$52</p>
+          </div>
+        </div>
+        <div class="carousel-item product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="80" y="100" width="140" height="120" rx="4" fill="#e8e4dc"/><rect x="130" y="80" width="40" height="30" rx="2" fill="#ddd8d0"/><ellipse cx="150" cy="240" rx="55" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            <div class="alt-img" style="background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="80" y="100" width="140" height="120" rx="4" fill="#e0dcd4" transform="rotate(5 150 150)"/><ellipse cx="150" cy="240" rx="55" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+            </div>
+          </div>
+          <div style="padding:12px 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Tray</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Organize with intention.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$28</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIFESTYLE IMAGE BREAK -->
+  <section class="lifestyle-break" style="height:70vh;width:100%;overflow:hidden;">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#e8e4dc 0%,#d4d0c8 40%,#c8c4bc 70%,#bbb8b0 100%);display:flex;align-items:center;justify-content:center;">
+      <svg viewBox="0 0 1200 600" style="width:100%;height:100%;object-fit:cover;" preserveAspectRatio="xMidYMid slice">
+        <rect width="1200" height="600" fill="#e2ded6"/>
+        <!-- Lifestyle scene: arranged products on surface -->
+        <rect x="200" y="200" width="100" height="250" rx="4" fill="#d4d0c8"/>
+        <circle cx="500" cy="300" r="60" fill="none" stroke="#c0bcb4" stroke-width="4"/>
+        <rect x="700" y="180" width="120" height="280" rx="6" fill="#ccc8c0"/>
+        <rect x="900" y="250" width="80" height="200" rx="40" fill="#d8d4cc"/>
+        <!-- Surface line -->
+        <line x1="100" y1="460" x2="1100" y2="460" stroke="#b8b4ac" stroke-width="0.5"/>
+        <!-- Shadows -->
+        <ellipse cx="250" cy="460" rx="40" ry="4" fill="rgba(0,0,0,0.04)"/>
+        <ellipse cx="500" cy="460" rx="50" ry="4" fill="rgba(0,0,0,0.04)"/>
+        <ellipse cx="760" cy="460" rx="50" ry="4" fill="rgba(0,0,0,0.04)"/>
+        <ellipse cx="940" cy="460" rx="35" ry="4" fill="rgba(0,0,0,0.04)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- PRODUCT GRID -->
+  <section style="padding:80px 0;">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="90" y="40" width="120" height="200" rx="6" fill="#e2ded6"/><ellipse cx="150" cy="260" rx="50" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Vessel</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Our best-selling everyday essential.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$48</p>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><circle cx="150" cy="140" r="70" fill="none" stroke="#d4d0c8" stroke-width="8"/><rect x="120" y="210" width="60" height="10" rx="2" fill="#d4d0c8"/><ellipse cx="150" cy="260" rx="40" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Ring Light</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Ambient glow, reimagined.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$72</p>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="75" y="60" width="150" height="180" rx="2" fill="#e8e4dc"/><rect x="95" y="80" width="110" height="140" rx="1" fill="#ddd8d0"/><ellipse cx="150" cy="260" rx="60" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Frame</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Display what matters.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$36</p>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><path d="M100,220 Q150,40 200,220" fill="none" stroke="#d4d0c8" stroke-width="6"/><ellipse cx="150" cy="240" rx="30" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Arc</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Sculptural simplicity.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$64</p>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="110" y="70" width="80" height="160" rx="40" fill="#e2ded6"/><ellipse cx="150" cy="250" rx="35" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Capsule</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Carry your world.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$52</p>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-card-img">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="80" y="100" width="140" height="120" rx="4" fill="#e8e4dc"/><rect x="130" y="80" width="40" height="30" rx="2" fill="#ddd8d0"/><ellipse cx="150" cy="240" rx="55" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <div style="padding:12px 0 0;">
+            <p style="font-size:16px;font-weight:500;color:#171717;margin:0;">The Tray</p>
+            <p style="font-size:14px;color:#737373;margin:4px 0 0;">Organize with intention.</p>
+            <p style="font-size:18px;font-weight:600;color:#171717;margin:8px 0 0;">$28</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section style="padding:80px 0;background:#fff;">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div class="testimonial-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <div style="width:64px;height:64px;border-radius:50%;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#f5f5f0"/><circle cx="32" cy="26" r="10" fill="#d4d0c8"/><path d="M14,56 Q14,40 32,40 Q50,40 50,56" fill="#d4d0c8"/></svg>
+            </div>
+            <div style="width:40px;height:40px;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" fill="#f5f5f0"/><rect x="10" y="5" width="20" height="30" rx="2" fill="#e2ded6"/></svg>
+            </div>
+          </div>
+          <p style="font-size:16px;color:#171717;line-height:1.5;margin:0 0 12px;">The quality exceeded expectations. Every detail considered.</p>
+          <p style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#737373;margin:0;">Alex M.</p>
+        </div>
+        <div class="testimonial-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <div style="width:64px;height:64px;border-radius:50%;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#f5f5f0"/><circle cx="32" cy="26" r="10" fill="#d4d0c8"/><path d="M14,56 Q14,40 32,40 Q50,40 50,56" fill="#d4d0c8"/></svg>
+            </div>
+            <div style="width:40px;height:40px;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" fill="#f5f5f0"/><circle cx="20" cy="18" r="10" fill="none" stroke="#d4d0c8" stroke-width="2"/></svg>
+            </div>
+          </div>
+          <p style="font-size:16px;color:#171717;line-height:1.5;margin:0 0 12px;">Minimal packaging, beautiful product. Exactly right.</p>
+          <p style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#737373;margin:0;">Jordan K.</p>
+        </div>
+        <div class="testimonial-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <div style="width:64px;height:64px;border-radius:50%;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#f5f5f0"/><circle cx="32" cy="26" r="10" fill="#d4d0c8"/><path d="M14,56 Q14,40 32,40 Q50,40 50,56" fill="#d4d0c8"/></svg>
+            </div>
+            <div style="width:40px;height:40px;background:#f5f5f0;display:flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" fill="#f5f5f0"/><path d="M10,30 Q20,5 30,30" fill="none" stroke="#d4d0c8" stroke-width="2"/></svg>
+            </div>
+          </div>
+          <p style="font-size:16px;color:#171717;line-height:1.5;margin:0 0 12px;">Bought three as gifts. Everyone asked where they came from.</p>
+          <p style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#737373;margin:0;">Sam T.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT COMPARISON -->
+  <section style="padding:80px 0;background:#fff;" id="about">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div style="text-align:center;">
+          <div style="aspect-ratio:1/1;background:#f5f5f0;margin-bottom:16px;display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><rect x="90" y="40" width="120" height="200" rx="6" fill="#e2ded6"/><ellipse cx="150" cy="260" rx="50" ry="4" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <p style="font-size:16px;font-weight:500;color:#171717;margin:0 0 4px;">The Vessel</p>
+          <p style="font-size:14px;color:#737373;margin:0 0 8px;">Small / Medium / Large</p>
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #e5e5e5;cursor:pointer;">S</span>
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #171717;background:#171717;color:#fff;cursor:pointer;">M</span>
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #e5e5e5;cursor:pointer;">L</span>
+          </div>
+          <p style="font-size:24px;font-weight:600;color:#171717;margin:0;">$48</p>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio:1/1;background:#f5f5f0;margin-bottom:16px;display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><circle cx="150" cy="140" r="70" fill="none" stroke="#d4d0c8" stroke-width="8"/><rect x="120" y="210" width="60" height="10" rx="2" fill="#d4d0c8"/><ellipse cx="150" cy="260" rx="40" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <p style="font-size:16px;font-weight:500;color:#171717;margin:0 0 4px;">The Ring Light</p>
+          <p style="font-size:14px;color:#737373;margin:0 0 8px;">Warm / Cool</p>
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #171717;background:#171717;color:#fff;cursor:pointer;">Warm</span>
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #e5e5e5;cursor:pointer;">Cool</span>
+          </div>
+          <p style="font-size:24px;font-weight:600;color:#171717;margin:0;">$72</p>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio:1/1;background:#f5f5f0;margin-bottom:16px;display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 300 300" style="width:100%;height:100%;"><rect width="300" height="300" fill="#f5f5f0"/><path d="M100,220 Q150,40 200,220" fill="none" stroke="#d4d0c8" stroke-width="6"/><ellipse cx="150" cy="240" rx="30" ry="3" fill="rgba(0,0,0,0.03)"/></svg>
+          </div>
+          <p style="font-size:16px;font-weight:500;color:#171717;margin:0 0 4px;">The Arc</p>
+          <p style="font-size:14px;color:#737373;margin:0 0 8px;">Matte / Gloss</p>
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #171717;background:#171717;color:#fff;cursor:pointer;">Matte</span>
+            <span style="font-size:12px;padding:4px 12px;border:1px solid #e5e5e5;cursor:pointer;">Gloss</span>
+          </div>
+          <p style="font-size:24px;font-weight:600;color:#171717;margin:0;">$64</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background:#171717;color:#a3a3a3;padding:48px 0 24px;">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <div class="footer-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:40px;">
+        <div>
+          <h4 style="font-size:14px;font-weight:600;color:#fff;margin:0 0 16px;">Shop</h4>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">All Products</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">New Arrivals</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Best Sellers</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Gift Sets</a>
+        </div>
+        <div>
+          <h4 style="font-size:14px;font-weight:600;color:#fff;margin:0 0 16px;">About</h4>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Our Story</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Materials</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Sustainability</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Press</a>
+        </div>
+        <div>
+          <h4 style="font-size:14px;font-weight:600;color:#fff;margin:0 0 16px;">Support</h4>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">FAQ</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Shipping</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Returns</a>
+          <a href="#" style="display:block;font-size:13px;color:#a3a3a3;text-decoration:none;margin-bottom:8px;">Contact</a>
+        </div>
+        <div id="support">
+          <h4 style="font-size:14px;font-weight:600;color:#fff;margin:0 0 16px;">Newsletter</h4>
+          <p style="font-size:13px;color:#a3a3a3;margin:0 0 12px;">New releases and exclusives.</p>
+          <div style="display:flex;gap:0;">
+            <input type="email" class="newsletter-input" placeholder="Email address" style="flex:1;min-width:0;border-right:none;">
+            <button style="background:#fff;color:#171717;border:1px solid #e5e5e5;padding:0 16px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Join</button>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #333;padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;gap:16px;align-items:center;">
+          <!-- Payment icons (text placeholders) -->
+          <span style="font-size:11px;color:#555;font-family:monospace;">VISA</span>
+          <span style="font-size:11px;color:#555;font-family:monospace;">MC</span>
+          <span style="font-size:11px;color:#555;font-family:monospace;">AMEX</span>
+          <span style="font-size:11px;color:#555;font-family:monospace;">PAYPAL</span>
+        </div>
+        <p style="font-size:12px;color:#555;margin:0;">2026 Forme. All rights reserved.</p>
+        <div style="display:flex;gap:16px;">
+          <a href="#" style="font-size:12px;color:#555;text-decoration:none;">Privacy</a>
+          <a href="#" style="font-size:12px;color:#555;text-decoration:none;">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY CTA BAR -->
+  <div class="sticky-cta" id="stickyCta">
+    <div class="sticky-cta-inner">
+      <div>
+        <p style="font-size:14px;font-weight:500;color:#171717;margin:0;">Free shipping on orders over $75</p>
+      </div>
+      <button class="sticky-cta-btn">Shop Now</button>
+    </div>
+  </div>
+
+  <!-- Spacer for sticky CTA -->
+  <div style="height:68px;"></div>
+
+  <script>
+    // Sticky CTA bar appears on first scroll
+    let ctaShown = false;
+    window.addEventListener('scroll', () => {
+      if (!ctaShown && window.scrollY > 100) {
+        document.getElementById('stickyCta').classList.add('visible');
+        ctaShown = true;
+      }
+    }, { passive: true });
+  </script>
+
+</body>
+</html>

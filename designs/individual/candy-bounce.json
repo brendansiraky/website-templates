@@ -1,0 +1,68 @@
+{
+  "id": "candy-bounce",
+  "name": "Candy Bounce",
+  "one_liner": "An irrepressibly cheerful explosion of color and motion that makes enterprise software feel like opening a birthday present.",
+  "meta": {
+    "style_tags": [
+      "colourful",
+      "illustrative",
+      "use-of-animation",
+      "unusual-layout"
+    ],
+    "mood": [
+      "joyful",
+      "energetic",
+      "approachable"
+    ],
+    "energy": "high",
+    "density": "moderate",
+    "formality": "casual",
+    "tech_aesthetic": "low",
+    "best_for": [
+      "consumer mobile apps",
+      "EdTech platforms",
+      "social products"
+    ],
+    "avoid_for": [
+      "financial services",
+      "enterprise security"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Soft neubrutalism: saturated background colors (yellow, purple, green, pink) change per section, all containers have 24px border-radius and solid black 4px 4px 0 box-shadows, elements arrive with spring-eased rotation, and every interactive element bounces on hover. The page feels like a birthday party invitation \u2014 playful, colorful, and impossible to ignore. 3D illustrations and tilted app mockups replace conventional imagery.",
+    "css_techniques": [
+      "border-radius: 24px on all containers and cards",
+      "box-shadow: 4px 4px 0 #000 for neubrutalist offset depth on cards and buttons",
+      "animation with spring cubic-bezier(0.34, 1.56, 0.64, 1) for bounce entrances",
+      "transform: rotate(-2deg to 2deg) on cards and images for playful tilt",
+      "CSS @keyframes bounce triggered on scroll entry for element entrances"
+    ],
+    "animation_approach": "Every element has an entrance animation: fade-in + translateY(20px) + rotate(-2deg to 2deg) with spring easing cubic-bezier(0.34, 1.56, 0.64, 1) over 600ms, staggered 100ms between siblings. Hover: buttons scale(1.05) + translateY(-2px) with 200ms spring ease. The 'most popular' pricing badge wiggles (rotate -3deg to 3deg) on a 2s infinite loop. Nothing is static \u2014 every section has at least one animated element.",
+    "grid_philosophy": "Staggered 2-column layouts where cards alternate vertical offset (left card starts 40px higher than right). Grid gap: 32px. Cards intentionally break strict alignment with 1-3 degree rotation. Overall container: 1120px max-width. Some elements overlap their siblings by 20-30px using negative margins. The imperfection is deliberate \u2014 elements feel hand-placed rather than grid-snapped.",
+    "hero": {
+      "spatial_layout": "Center-stage: large 3D illustration or app mockup (400-500px wide) tilted 3 degrees, positioned center at 40% from top. Headline above the illustration, 56-64px bold. One word in the headline wrapped in a contrasting color pill (inline background-color with 8px padding, 999px border-radius). CTA button below: thick 2px black border, 4px 4px 0 black box-shadow, 24px border-radius. Entire hero: 90vh. Background: solid saturated yellow #ffd43b.",
+      "typography": "Bold rounded sans-serif (Nunito or Quicksand). Headline: 56-64px, font-weight 800, line-height 1.15, #000. Body: 18px, font-weight 500, line-height 1.6, #000. One keyword in headline highlighted with a contrasting color pill (e.g., purple #a78bfa background). Button text: 16px font-weight 700. Everything feels chunky, soft, and friendly.",
+      "image_treatment": "3D illustrations in bright saturated colors \u2014 characters, objects, app mockups. Never flat icons or photography. Device frames around app screenshots in matching saturated colors (not realistic chrome). Images tilted 2-3 degrees. Occasional overlapping circular avatar stacks for social proof (64px circles, -16px margin-left overlap, 3px white border)."
+    },
+    "section_pattern": {
+      "rhythm": "Each section has a completely different background color (section 1: #ffd43b yellow, section 2: #a78bfa purple at 20% opacity, section 3: #34d399 green at 20% opacity, section 4: #fb7185 pink at 20% opacity). Section height varies: 60vh to 100vh. Padding: 96px vertical. The color changes create an energetic rhythm \u2014 like flipping through colored pages.",
+      "feature_display": "Staggered 2-column card layout. Each card: white background, 24px padding, 24px border-radius, 4px 4px 0 #000 box-shadow, slightly rotated (-1 to 1 degree). Card content: 48px illustration/icon top, 20px bold title, 16px body description. Cards offset vertically by 40px in alternating columns. 3-4 cards per section.",
+      "testimonials": "Oversized avatar circles (80px) overlapping in a horizontal stack. Below: quote in 20px bold rounded sans, centered. Attribution: 16px with a colorful role badge (pill shape with saturated background). Card background matches section color at lighter tint.",
+      "pricing": "3 playful cards side by side. Each card: unique background color, 24px radius, black box-shadow. 'Most popular' badge: rotated -5 degrees, bright contrasting color, wiggles with CSS animation. Price: 48px bold. Feature list: checkmarks in matching accent color. CTA: full-width button at card bottom with bounce hover."
+    },
+    "visual_texture": "Neubrutalist offset shadows (4px 4px 0 #000) on every card and button \u2014 this is the signature texture. No gradients, no blur, no glass effects. Surfaces are flat solid colors with hard black shadow offsets. Occasional polka-dot or wavy-line background patterns at 5% opacity within sections. The bold shadow offset + bright colors + rounded corners = the visual language.",
+    "spacing_philosophy": "24px card internal padding. 32px grid gap. 96px section vertical padding. Border-radius: 24px on all containers, 12px minimum even on small elements, 999px on pills and CTAs. Element margins: 24px between card items. Everything feels padded, soft, and cushioned \u2014 like bubble wrap for UI elements.",
+    "color_approach": "Bold multicolor: 4-5 saturated colors each owning a section. Primary: #ffd43b yellow. Secondary: #a78bfa purple. Tertiary: #34d399 green. Quaternary: #fb7185 pink. Black #000 for shadows, borders, and text. White #fff for card backgrounds. Section backgrounds use one of the four colors at 20% opacity. Every section is visibly a different hue.",
+    "footer": "Full-width in the final section color (e.g., purple at 20%). 3 columns of links in 14px bold rounded sans, #000. Large brand name in 32px bold. Social icons as 40px circles with black borders and shadow offsets. Copyright in 14px. Playful \u2014 not a formal corporate footer. ~240px height.",
+    "navigation": "Sticky top nav with solid saturated background matching the current section color (starts as #ffd43b yellow on hero). 64px height, 24px border-radius on the entire bar with 4px 4px 0 #000 box-shadow floating 16px from edges using margin: 12px 16px 0. Logo left: brand name in 22px Nunito font-weight 800, #000. Links right: 15px font-weight 700, #000, 24px gap between links. Hover on links: background pill appears (contrasting section color, 999px border-radius, 8px 16px padding) with scale(1.05) bounce over 200ms spring ease. Mobile: hamburger icon as three 4px-tall black rounded bars. Mobile menu drops down as a full-width card below the nav bar with 24px border-radius, 4px 4px 0 #000 box-shadow, matching section background, links stacked at 48px row height. Nav transitions background color between sections using 400ms ease. Everything bouncy and rounded -- never a flat rectangle.",
+    "responsive_behavior": "Breakpoints: 1120px (desktop), 768px (tablet), 480px (mobile). Hero headline drops from 56-64px to 40px at 768px and 32px at 480px. Hero illustration shrinks from 400-500px to 280px at tablet, stacks below headline at mobile. Staggered 2-column card layouts collapse to single column at 768px, losing the vertical offset but keeping 1-2 degree rotation on cards. Grid gap shrinks from 32px to 20px at mobile. Section padding reduces from 96px to 56px at tablet, 40px at mobile. Pricing cards stack vertically at 768px with 24px gap. Border-radius stays 24px at all sizes -- never reduces. Box-shadows remain 4px 4px 0 #000 at all breakpoints. Bounce animations and spring easing remain on all devices -- the playfulness must never be sacrificed for mobile. Avatar stacks shrink from 64px to 48px circles. Minimum touch target: 48px on all interactive elements.",
+    "micro_copy_tone": "Irrepressibly cheerful and casual, like a friend who genuinely cannot contain their excitement. CTA buttons: 'Let's goooo!', 'Try it free!', 'Heck yes, sign me up', 'Grab it now'. Navigation links: 'Features', 'Pricing', 'The fun stuff', 'Say hi'. Section eyebrows: 'Here's the good part', 'Why people love us', 'Okay but look at this'. Empty states: 'Nothing here yet... but something awesome is coming!' Loading: 'Hang tight, magic happening...' Pricing CTA: 'Start for free!' or 'Pick me! Pick me!' for the popular plan. Error messages: 'Oops! That didn't work. Let's try again?' The copy is warm, high-energy, and uses exclamation marks liberally. No formal language, no corporate speak, no periods at the end of CTAs.",
+    "section_transitions": "Sections transition via background color change with no hard dividers. Each section's saturated background (yellow, purple 20%, green 20%, pink 20%) bleeds directly into the next with a 120px vertical overlap zone where both colors meet using a linear-gradient blend over 120px at the bottom of each section. No SVG waves, no hard borders, no visible separator elements. The color transitions feel like dipping a paintbrush into the next color. Additionally, the last element of each section slightly overlaps the next section by -30px margin-bottom, breaking the boundary and creating playful bleed. The rhythm of color-to-color change is the primary transition mechanism -- the whole page is a cascade of shifting candy hues.",
+    "interactive_states": "Buttons: hover triggers scale(1.05) + translateY(-2px) over 200ms cubic-bezier(0.34, 1.56, 0.64, 1) spring ease, background shifts to next palette color (yellow button -> purple on hover), box-shadow grows from 4px 4px 0 to 6px 6px 0 #000. Focus: 3px solid #000 outline with 4px outline-offset, matching the neubrutalist language. Active/pressed: scale(0.97) + translateY(1px), shadow shrinks to 2px 2px 0 #000, 100ms. Disabled: opacity 0.4, no shadow, no hover effect, cursor not-allowed. Cards: hover triggers translateY(-4px) + shadow grows to 6px 6px 0 over 200ms spring ease, slight rotation adjustment (+0.5deg). Links: hover adds a contrasting color pill background (8px padding, 999px radius) over 150ms. Form inputs: focus adds 3px solid #000 border with the current section's accent color as background tint at 10%. All transitions use the signature spring cubic-bezier(0.34, 1.56, 0.64, 1). Static decorative elements (illustrations, avatars, background patterns) must NOT have hover effects.",
+    "anti_patterns": [
+      "Must NOT use straight corners anywhere \u2014 minimum 12px border-radius on every element",
+      "Must NOT use muted, desaturated, or pastel-washed colors \u2014 all colors must be fully saturated",
+      "Must NOT have any section without at least one animated element \u2014 static sections are forbidden"
+    ]
+  }
+}

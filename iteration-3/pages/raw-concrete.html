@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIDSYNC // TOOL</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #000;
+      overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* === NO TRANSITIONS ANYWHERE === */
+    * { transition: none !important; }
+
+    /* === NO BORDER RADIUS ANYWHERE === */
+    * { border-radius: 0 !important; }
+
+    /* === NO SHADOWS ANYWHERE === */
+    * { box-shadow: none !important; }
+
+    /* === BORDERS === */
+    .bordered { border: 2px solid #000; }
+    .border-b { border-bottom: 2px solid #000; }
+    .border-t { border-top: 2px solid #000; }
+    .outline-cell { outline: 1px solid #000; }
+
+    /* === INTERACTIVE: instant color inversion === */
+    a, .clickable {
+      text-decoration: none;
+      color: #000;
+      cursor: pointer;
+    }
+    a:hover, .clickable:hover {
+      background: #000;
+      color: #fff;
+    }
+    a:focus-visible, .clickable:focus-visible {
+      outline: 2px solid #000;
+      outline-offset: 2px;
+    }
+    a:active, .clickable:active {
+      background: #fff;
+      color: #000;
+    }
+
+    /* Disabled */
+    .disabled {
+      text-decoration: line-through;
+      cursor: default;
+    }
+    .disabled:hover {
+      background: transparent;
+      color: #000;
+    }
+
+    /* === NAV === */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 48px;
+      background: #fff;
+      border-bottom: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+    .nav-logo {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: #000;
+      text-decoration: none;
+    }
+    .nav-logo:hover { background: #000; color: #fff; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-family: system-ui, Arial, sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+    .nav-links a {
+      padding: 0 12px;
+      height: 48px;
+      line-height: 48px;
+      display: inline-block;
+    }
+    .nav-sep {
+      color: #000;
+      user-select: none;
+    }
+
+    /* Mobile nav dropdown */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 48px;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 2px solid #000;
+      border-top: none;
+      z-index: 49;
+    }
+    .mobile-nav.active { display: block; }
+    .mobile-nav a {
+      display: block;
+      padding: 12px 16px;
+      font-family: system-ui, Arial, sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      border-bottom: 1px solid #000;
+    }
+    .mobile-nav a:last-child { border-bottom: none; }
+
+    /* === ACCENT === */
+    .accent { color: #ff0000; }
+    .accent-bg { background: #ff0000; color: #fff; }
+
+    /* === SECTIONS === */
+    .section { border-bottom: 2px solid #000; }
+
+    /* === TABLE === */
+    .raw-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .raw-table th,
+    .raw-table td {
+      border: 2px solid #000;
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .raw-table th {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-weight: normal;
+      background: #000;
+      color: #fff;
+    }
+
+    /* === RESPONSIVE === */
+    @media (min-width: 769px) {
+      .mob-only { display: none !important; }
+    }
+    @media (max-width: 768px) {
+      .desk-only { display: none !important; }
+      .hero-text { font-size: 56px !important; }
+      .raw-table-wrap { overflow-x: auto; }
+      .feature-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .section-crammed { padding: 8px !important; }
+      .section-breathe { padding: 32px 16px !important; }
+      .pricing-table-collapse th,
+      .pricing-table-collapse td {
+        display: block;
+        width: 100%;
+        border-left: none;
+        border-right: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <a href="#" class="nav-logo">GRIDSYNC</a>
+    <div class="nav-links desk-only">
+      <a href="#info">INFO</a>
+      <span class="nav-sep">|</span>
+      <a href="#work">WORK</a>
+      <span class="nav-sep">|</span>
+      <a href="#features">FEATURES</a>
+      <span class="nav-sep">|</span>
+      <a href="#pricing">PRICING</a>
+      <span class="nav-sep">|</span>
+      <a href="#contact">CONTACT</a>
+    </div>
+    <button class="mob-only clickable" onclick="document.getElementById('mobileNav').classList.toggle('active')" style="background:none;border:2px solid #000;padding:4px 12px;font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">MENU</button>
+  </nav>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#info" onclick="document.getElementById('mobileNav').classList.remove('active')">INFO</a>
+    <a href="#work" onclick="document.getElementById('mobileNav').classList.remove('active')">WORK</a>
+    <a href="#features" onclick="document.getElementById('mobileNav').classList.remove('active')">FEATURES</a>
+    <a href="#pricing" onclick="document.getElementById('mobileNav').classList.remove('active')">PRICING</a>
+    <a href="#contact" onclick="document.getElementById('mobileNav').classList.remove('active')">CONTACT</a>
+  </div>
+
+  <!-- Spacer for fixed nav -->
+  <div style="height:48px;"></div>
+
+  <!-- HERO -->
+  <section class="section" style="padding:40px 16px;">
+    <div class="bordered" style="padding:40px;">
+      <h1 class="hero-text" style="font-family:system-ui,Arial,sans-serif;font-size:96px;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;line-height:1.2;color:#000;">
+        THE TOOL<br>THAT DOES<br>NOT <span class="accent">PRETEND</span>
+      </h1>
+    </div>
+    <p style="font-family:'Courier New',monospace;font-size:16px;margin-top:16px;padding:0 4px;">
+      Sync your grid. Ship your work. No decorations.
+    </p>
+    <p style="margin-top:24px;padding:0 4px;">
+      <a href="#work" style="font-family:'Courier New',monospace;font-size:14px;text-decoration:underline;padding:4px;">ENTER_&gt;</a>
+    </p>
+  </section>
+
+  <!-- SECTION_01: INFO -->
+  <section class="section section-breathe" id="info" style="padding:48px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.3em;color:#000;margin-bottom:32px;">SECTION_01: INFO</p>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;" class="feature-grid">
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">STATUS</p>
+      </div>
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:system-ui,Arial,sans-serif;font-size:16px;">Active. Version 4.2.1. Last updated 2026-02-19. MIT licensed. No telemetry. No tracking. No analytics. What you see is what you get.</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;margin-top:0;" class="feature-grid">
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">PURPOSE</p>
+      </div>
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:system-ui,Arial,sans-serif;font-size:16px;">A grid synchronization tool for teams who build things. Connects your design tokens, spacing systems, and layout grids across platforms. Eliminates the gap between design and code.</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;margin-top:0;" class="feature-grid">
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">ORIGIN</p>
+      </div>
+      <div class="outline-cell" style="padding:16px;">
+        <p style="font-family:system-ui,Arial,sans-serif;font-size:16px;">Built by two people who were tired of pixel-pushing alignment tickets. Started as an internal tool. Now used by 12,000 teams. Still two people.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION_02: WORK / TESTIMONIAL -->
+  <section class="section section-crammed" id="work" style="padding:8px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.3em;color:#000;margin-bottom:8px;">SECTION_02: REF</p>
+    <div class="bordered" style="padding:24px;">
+      <p style="font-family:'Courier New',monospace;font-size:18px;line-height:1.6;">"We deleted our Figma-to-code plugin the day we installed Gridsync. It just works. No opinions, no magic, no surprises."</p>
+      <div class="border-t" style="margin-top:24px;padding-top:16px;">
+        <p style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">K. VOSS, LEAD ENGINEER, BASECAMP</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Big gap before next section (deliberate inconsistency) -->
+  <div style="height:40px;border-bottom:2px solid #000;"></div>
+
+  <!-- SECTION_03: FEATURES -->
+  <section class="section section-breathe" id="features" style="padding:48px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.3em;color:#000;margin-bottom:32px;">SECTION_03: FEATURES</p>
+    <div class="raw-table-wrap">
+      <table class="raw-table">
+        <thead>
+          <tr>
+            <th style="width:40px;">#</th>
+            <th style="width:200px;">FEATURE</th>
+            <th>DESCRIPTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">01</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">GRID_SYNC</td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Define your grid once. Every platform inherits it. Figma, CSS, SwiftUI, Compose. One source of truth. Zero config drift.</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">02</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">TOKEN_PIPE</td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Design tokens flow from source to implementation in real time. Change a spacing value and watch it propagate. No build step required.</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">03</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">DIFF_VIEW</td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Visual diff between design intent and implementation reality. Pixel-level comparison. Highlights every deviation. No false positives.</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">04</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">CLI_FIRST</td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Everything accessible from the terminal. <span style="font-family:'Courier New',monospace;">gridsync push</span>, <span style="font-family:'Courier New',monospace;">gridsync diff</span>, <span style="font-family:'Courier New',monospace;">gridsync validate</span>. Scriptable. CI-friendly. No GUI required.</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">05</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">BREAKPOINT_MAP</td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Define responsive behavior as data, not media queries. Your grid adapts. Your tokens scale. Your layout responds. All from one configuration file.</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;">06</td>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;"><span class="accent">AUDIT_LOG</span></td>
+            <td style="font-family:system-ui,Arial,sans-serif;">Every change tracked. Every sync logged. Who changed what, when, and why. Full history. Rollback to any state. Accountability built in.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Crammed transition -->
+  <div class="border-b" style="height:0;"></div>
+
+  <!-- SECTION_04: PRICING -->
+  <section class="section section-breathe" id="pricing" style="padding:48px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.3em;color:#000;margin-bottom:32px;">REF: PRICING_TABLE</p>
+    <div class="raw-table-wrap">
+      <table class="raw-table pricing-table-collapse">
+        <thead>
+          <tr>
+            <th style="background:#fff;color:#000;border:2px solid #000;"></th>
+            <th>SOLO</th>
+            <th>TEAM</th>
+            <th>ORG</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">GRID_SYNC</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">TOKEN_PIPE</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">DIFF_VIEW</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">---</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">CLI_FIRST</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">BREAKPOINT_MAP</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">---</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">AUDIT_LOG</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">---</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">---</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">X</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;">SEATS</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">1</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">UP TO 10</td>
+            <td style="font-family:'Courier New',monospace;text-align:center;">UNLIMITED</td>
+          </tr>
+          <tr style="background:#000;color:#fff;">
+            <td style="font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:0.1em;font-weight:bold;border-color:#fff;">PRICE</td>
+            <td style="font-family:system-ui,Arial,sans-serif;font-size:32px;font-weight:bold;text-align:center;border-color:#fff;">$0</td>
+            <td style="font-family:system-ui,Arial,sans-serif;font-size:32px;font-weight:bold;text-align:center;border-color:#fff;">$29</td>
+            <td style="font-family:system-ui,Arial,sans-serif;font-size:32px;font-weight:bold;text-align:center;border-color:#fff;">$99</td>
+          </tr>
+          <tr>
+            <td style="border:2px solid #000;"></td>
+            <td style="text-align:center;border:2px solid #000;"><a href="#" style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;padding:8px 16px;display:inline-block;">SELECT</a></td>
+            <td style="text-align:center;border:2px solid #000;"><a href="#" style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;padding:8px 16px;display:inline-block;">SELECT</a></td>
+            <td style="text-align:center;border:2px solid #000;"><a href="#" style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;padding:8px 16px;display:inline-block;">SELECT</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Hard transition: no space -->
+
+  <!-- SECTION_05: SECOND TESTIMONIAL -->
+  <section class="section section-crammed" style="padding:8px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.3em;color:#000;margin-bottom:8px;">SECTION_05: REF</p>
+    <div class="bordered" style="padding:24px;">
+      <p style="font-family:'Courier New',monospace;font-size:18px;line-height:1.6;">"No onboarding. No tutorial. Installed it, ran <span style="background:#000;color:#fff;padding:0 4px;">gridsync init</span>, and everything worked. That is rare."</p>
+      <div class="border-t" style="margin-top:24px;padding-top:16px;">
+        <p style="font-family:'Courier New',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.2em;">R. TANAKA, DESIGN SYSTEMS, LINEAR</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 40px breathing space -->
+  <div style="height:40px;border-bottom:2px solid #000;"></div>
+
+  <!-- SECTION_06: DITHERED IMAGE / VISUAL BREAK -->
+  <section class="section" style="padding:0 16px;">
+    <div class="bordered" style="overflow:hidden;">
+      <svg viewBox="0 0 1200 300" style="width:100%;height:auto;display:block;">
+        <rect width="1200" height="300" fill="#fff"/>
+        <!-- Dithered pattern effect -->
+        <g fill="#000">
+          <!-- Row pattern creating a dithered gradient effect -->
+          <g opacity="0.8">
+            <!-- Dense dots left side -->
+            <circle cx="20" cy="20" r="2"/><circle cx="40" cy="20" r="2"/><circle cx="60" cy="20" r="2"/><circle cx="80" cy="20" r="2"/>
+            <circle cx="20" cy="40" r="2"/><circle cx="40" cy="40" r="2"/><circle cx="60" cy="40" r="2"/>
+            <circle cx="20" cy="60" r="2"/><circle cx="40" cy="60" r="2"/><circle cx="60" cy="60" r="2"/><circle cx="80" cy="60" r="2"/>
+            <circle cx="20" cy="80" r="2"/><circle cx="40" cy="80" r="2"/>
+            <circle cx="20" cy="100" r="2"/><circle cx="40" cy="100" r="2"/><circle cx="60" cy="100" r="2"/>
+            <circle cx="20" cy="120" r="2"/><circle cx="40" cy="120" r="2"/><circle cx="60" cy="120" r="2"/><circle cx="80" cy="120" r="2"/>
+          </g>
+          <!-- Medium dots center -->
+          <g opacity="0.5">
+            <circle cx="300" cy="80" r="2"/><circle cx="340" cy="80" r="2"/><circle cx="380" cy="80" r="2"/>
+            <circle cx="320" cy="120" r="2"/><circle cx="360" cy="120" r="2"/>
+            <circle cx="300" cy="160" r="2"/><circle cx="340" cy="160" r="2"/><circle cx="380" cy="160" r="2"/>
+            <circle cx="320" cy="200" r="2"/><circle cx="360" cy="200" r="2"/>
+            <circle cx="500" cy="100" r="2"/><circle cx="540" cy="100" r="2"/>
+            <circle cx="520" cy="140" r="2"/><circle cx="560" cy="140" r="2"/>
+            <circle cx="500" cy="180" r="2"/><circle cx="540" cy="180" r="2"/>
+          </g>
+          <!-- Sparse dots right side -->
+          <g opacity="0.3">
+            <circle cx="800" cy="100" r="2"/><circle cx="860" cy="140" r="2"/>
+            <circle cx="900" cy="80" r="2"/><circle cx="960" cy="160" r="2"/>
+            <circle cx="1000" cy="120" r="2"/><circle cx="1060" cy="100" r="2"/>
+            <circle cx="1100" cy="180" r="2"/><circle cx="1140" cy="140" r="2"/>
+          </g>
+        </g>
+        <!-- Large text overlay -->
+        <text x="600" y="180" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="120" font-weight="900" fill="#000" opacity="0.08" text-transform="uppercase">GRIDSYNC</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- No space (crammed) -->
+
+  <!-- SECTION_07: NUMBERS (irregular grid) -->
+  <section class="section" style="padding:0 16px;">
+    <div style="display:grid;grid-template-columns:3fr 1fr 2fr;gap:0;">
+      <div class="outline-cell" style="padding:48px 16px;text-align:center;">
+        <p style="font-family:system-ui,Arial,sans-serif;font-size:48px;font-weight:900;margin-bottom:8px;">12K</p>
+        <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.2em;">TEAMS</p>
+      </div>
+      <div class="outline-cell" style="padding:48px 8px;text-align:center;">
+        <p style="font-family:'Times New Roman',serif;font-style:italic;font-size:48px;margin-bottom:8px;">0</p>
+        <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.2em;">BUGS</p>
+      </div>
+      <div class="outline-cell" style="padding:48px 16px;text-align:center;">
+        <p style="font-family:system-ui,Arial,sans-serif;font-size:48px;font-weight:900;margin-bottom:8px;"><span class="accent">2</span></p>
+        <p style="font-family:'Courier New',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.2em;">PEOPLE</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 40px breathing space -->
+  <div style="height:40px;border-bottom:2px solid #000;"></div>
+
+  <!-- SECTION_08: CTA -->
+  <section class="section" style="padding:48px 16px;">
+    <div class="bordered" style="padding:40px;text-align:center;">
+      <p style="font-family:system-ui,Arial,sans-serif;font-size:48px;font-weight:900;text-transform:uppercase;margin-bottom:16px;">STOP ALIGNING PIXELS MANUALLY</p>
+      <p style="font-family:'Courier New',monospace;font-size:14px;margin-bottom:32px;">Install in 30 seconds. No signup. No credit card.</p>
+      <p>
+        <a href="#" style="font-family:'Courier New',monospace;font-size:16px;text-transform:uppercase;letter-spacing:0.3em;padding:12px 32px;border:2px solid #000;display:inline-block;">GO</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bordered" style="margin:0 16px 16px;padding:16px 16px;">
+    <p style="font-family:'Courier New',monospace;font-size:14px;">
+      GRIDSYNC <span style="color:#000;">|</span> hello@gridsync.tool <span style="color:#000;">|</span> 2026
+    </p>
+  </footer>
+
+  <div id="contact" style="height:16px;"></div>
+
+</body>
+</html>

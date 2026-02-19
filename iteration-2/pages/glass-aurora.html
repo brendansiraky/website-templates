@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luminar — AI-Powered Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rotateAurora {
+      from { --angle: 0deg; }
+      to { --angle: 360deg; }
+    }
+
+    body {
+      background: conic-gradient(from var(--angle), #7c3aed, #06b6d4, #ec4899, #7c3aed);
+      background-attachment: fixed;
+      animation: rotateAurora 25s linear infinite;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-elevated {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      transition: transform 300ms ease, backdrop-filter 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background 300ms ease;
+    }
+
+    .glass-nav.scrolled {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-footer {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transition: all 300ms ease-out;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-glass:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.5);
+      outline-offset: 2px;
+    }
+
+    .btn-glass:active {
+      transform: translateY(0);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-glass:disabled {
+      opacity: 0.3;
+      backdrop-filter: none;
+      cursor: not-allowed;
+    }
+
+    .gradient-border {
+      background: conic-gradient(from var(--angle), #7c3aed, #06b6d4, #ec4899, #7c3aed);
+      animation: rotateAurora 25s linear infinite;
+      border-radius: 22px;
+      padding: 2px;
+    }
+
+    .gradient-border-inner {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 20px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .fade-up.visible {
+      animation: fadeUp 700ms ease-out forwards;
+    }
+
+    .section-divider {
+      width: 200px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 0 auto;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.7);
+      transition: color 250ms ease;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      color: #ffffff;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+      padding-bottom: 2px;
+    }
+
+    .mobile-overlay {
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 480px) {
+      .glass, .glass-elevated, .glass-card {
+        border-radius: 16px;
+      }
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body class="text-white overflow-x-hidden">
+
+  <!-- Navigation -->
+  <nav id="mainNav" class="glass-nav fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-6 md:px-12">
+    <a href="#" class="text-lg font-semibold text-white tracking-tight">Luminar</a>
+    <div class="hidden md:flex items-center ml-auto gap-7">
+      <a href="#features" class="nav-link text-sm font-medium">Product</a>
+      <a href="#features" class="nav-link text-sm font-medium">Features</a>
+      <a href="#pricing" class="nav-link text-sm font-medium">Pricing</a>
+      <a href="#" class="nav-link text-sm font-medium">Docs</a>
+      <a href="#hero-cta" class="btn-glass px-5 py-2 text-sm font-medium">Get started</a>
+    </div>
+    <button id="menuBtn" class="md:hidden ml-auto text-white" aria-label="Open menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="8" x2="20" y2="8"/>
+        <line x1="4" y1="16" x2="20" y2="16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenu" class="fixed inset-0 z-[60] mobile-overlay flex flex-col items-center justify-center gap-12 hidden">
+    <button id="closeMenu" class="absolute top-5 right-6 text-white text-2xl" aria-label="Close menu">&times;</button>
+    <a href="#features" class="text-2xl text-white font-medium mobile-menu-link">Product</a>
+    <a href="#features" class="text-2xl text-white font-medium mobile-menu-link">Features</a>
+    <a href="#pricing" class="text-2xl text-white font-medium mobile-menu-link">Pricing</a>
+    <a href="#" class="text-2xl text-white font-medium mobile-menu-link">Docs</a>
+    <a href="#hero-cta" class="btn-glass px-8 py-3 text-lg font-medium">Get started</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex items-center justify-center px-4 pt-16">
+    <div class="glass-elevated w-full max-w-[700px] p-8 md:p-12 text-center fade-up" style="min-height: 50vh; display: flex; flex-direction: column; justify-content: center;">
+      <p class="text-xs uppercase tracking-[0.05em] text-white/50 mb-6 font-medium">Built for scale</p>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-semibold leading-tight tracking-[-0.02em] mb-6">
+        Intelligence that moves at the speed of your data
+      </h1>
+      <p class="text-base md:text-lg text-white/70 mb-10 max-w-lg mx-auto">
+        Luminar transforms raw signals into actionable insights with AI-native analytics designed for modern teams.
+      </p>
+      <div id="hero-cta">
+        <a href="#pricing" class="btn-glass inline-block px-8 py-3 text-sm font-medium">Try it free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="py-12 md:py-[50px]">
+    <div class="section-divider"></div>
+  </div>
+
+  <!-- Features Section -->
+  <section id="features" class="max-w-[1100px] mx-auto px-4 md:px-8 fade-up">
+    <p class="text-xs uppercase tracking-[0.05em] text-white/50 mb-4 font-medium text-center">What you get</p>
+    <h2 class="text-2xl md:text-3xl font-semibold text-center mb-12 tracking-[-0.02em]">Everything you need, nothing you don't</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+      <!-- Feature Card 1 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        <h3 class="text-xl font-bold mb-3">Real-time processing</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">Stream millions of events per second with sub-millisecond latency. No batching, no delays.</p>
+      </div>
+      <!-- Feature Card 2 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z"/></svg>
+        <h3 class="text-xl font-bold mb-3">AI-native insights</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">Machine learning models detect anomalies and surface patterns before they become problems.</p>
+      </div>
+      <!-- Feature Card 3 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <h3 class="text-xl font-bold mb-3">Custom dashboards</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">Build and share interactive dashboards in minutes. Drag, drop, and deploy to your entire team.</p>
+      </div>
+      <!-- Feature Card 4 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+        <h3 class="text-xl font-bold mb-3">Enterprise security</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">SOC 2 Type II certified with end-to-end encryption, SSO, and role-based access controls.</p>
+      </div>
+      <!-- Feature Card 5 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+        <h3 class="text-xl font-bold mb-3">200+ integrations</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">Connect every data source in your stack. From Snowflake to Stripe, your data flows in automatically.</p>
+      </div>
+      <!-- Feature Card 6 -->
+      <div class="glass-card p-8">
+        <svg class="w-6 h-6 mb-5 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+        <h3 class="text-xl font-bold mb-3">Team collaboration</h3>
+        <p class="text-[15px] text-white/70 leading-relaxed">Share reports, set alerts, and annotate charts. Everyone stays aligned with a single source of truth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="py-12 md:py-[50px]">
+    <div class="section-divider"></div>
+  </div>
+
+  <!-- Testimonial Section -->
+  <section class="flex items-center justify-center px-4 fade-up">
+    <div class="glass-elevated w-full max-w-[80vw] md:max-w-[900px] p-8 md:p-12 text-center" style="min-height: 200px; display: flex; flex-direction: column; justify-content: center;">
+      <p class="text-xs uppercase tracking-[0.05em] text-white/50 mb-8 font-medium">Trusted by teams</p>
+      <blockquote class="text-xl md:text-[28px] leading-relaxed text-white italic mb-8 max-w-2xl mx-auto">
+        "Luminar replaced three tools in our analytics stack. The real-time pipeline alone saved our engineering team 20 hours a week."
+      </blockquote>
+      <p class="text-sm text-white/60">Sarah Chen, VP of Engineering at Meridian Health</p>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="py-12 md:py-[50px]">
+    <div class="section-divider"></div>
+  </div>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="max-w-[1100px] mx-auto px-4 md:px-8 fade-up">
+    <p class="text-xs uppercase tracking-[0.05em] text-white/50 mb-4 font-medium text-center">Simple pricing</p>
+    <h2 class="text-2xl md:text-3xl font-semibold text-center mb-12 tracking-[-0.02em]">Pick the plan that fits</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+      <!-- Starter -->
+      <div class="glass-card p-8">
+        <p class="text-sm uppercase tracking-[0.05em] text-white/50 mb-4 font-medium">Starter</p>
+        <p class="text-[40px] font-bold mb-2">$0</p>
+        <p class="text-sm text-white/50 mb-8">per month</p>
+        <ul class="space-y-3 mb-10">
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> 10k events per day</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> 3 dashboards</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> 7-day data retention</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Community support</li>
+        </ul>
+        <a href="#" class="btn-glass block text-center px-6 py-3 text-sm font-medium">Start free</a>
+      </div>
+      <!-- Pro (Featured) -->
+      <div class="gradient-border">
+        <div class="gradient-border-inner p-8">
+          <p class="text-sm uppercase tracking-[0.05em] text-white/50 mb-4 font-medium">Pro</p>
+          <p class="text-[40px] font-bold mb-2">$49</p>
+          <p class="text-sm text-white/50 mb-8">per month</p>
+          <ul class="space-y-3 mb-10">
+            <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Unlimited events</li>
+            <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Unlimited dashboards</li>
+            <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> 90-day data retention</li>
+            <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> AI anomaly detection</li>
+            <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Priority support</li>
+          </ul>
+          <a href="#" class="btn-glass block text-center px-6 py-3 text-sm font-medium" style="background: rgba(255,255,255,0.2);">Go Pro</a>
+        </div>
+      </div>
+      <!-- Enterprise -->
+      <div class="glass-card p-8">
+        <p class="text-sm uppercase tracking-[0.05em] text-white/50 mb-4 font-medium">Enterprise</p>
+        <p class="text-[40px] font-bold mb-2">Custom</p>
+        <p class="text-sm text-white/50 mb-8">tailored to you</p>
+        <ul class="space-y-3 mb-10">
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Everything in Pro</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Unlimited retention</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> SSO and SAML</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Dedicated account team</li>
+          <li class="text-[15px] text-white/70 flex items-center gap-2"><span class="text-white/50">&#10003;</span> Custom SLA</li>
+        </ul>
+        <a href="#" class="btn-glass block text-center px-6 py-3 text-sm font-medium">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="py-12 md:py-[50px]">
+    <div class="section-divider"></div>
+  </div>
+
+  <!-- CTA Section -->
+  <section class="flex items-center justify-center px-4 pb-24 fade-up">
+    <div class="glass p-8 md:p-12 text-center max-w-xl">
+      <h2 class="text-2xl md:text-3xl font-semibold mb-4 tracking-[-0.02em]">See it in action</h2>
+      <p class="text-base text-white/70 mb-8">Start analyzing your data in under two minutes. No credit card required.</p>
+      <a href="#" class="btn-glass inline-block px-8 py-3 text-sm font-medium">Launch app</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="glass-footer py-6 px-6 md:px-12">
+    <div class="max-w-[1100px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <span class="text-white/60 text-sm font-semibold">Luminar</span>
+      <div class="flex items-center gap-2 text-sm text-white/60">
+        <a href="#" class="hover:text-white transition-colors duration-250">Product</a>
+        <span>&middot;</span>
+        <a href="#" class="hover:text-white transition-colors duration-250">Pricing</a>
+        <span>&middot;</span>
+        <a href="#" class="hover:text-white transition-colors duration-250">Docs</a>
+        <span>&middot;</span>
+        <a href="#" class="hover:text-white transition-colors duration-250">Privacy</a>
+        <span>&middot;</span>
+        <a href="#" class="hover:text-white transition-colors duration-250">Terms</a>
+      </div>
+      <span class="text-white/40 text-xs">&copy; 2026 Luminar Inc.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-triggered fade-up animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Nav scroll effect
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const closeMenu = document.getElementById('closeMenu');
+
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.remove('hidden');
+    });
+
+    closeMenu.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.mobile-menu-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

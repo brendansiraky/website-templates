@@ -1,0 +1,68 @@
+{
+  "id": "trust-grid",
+  "name": "Trust Grid",
+  "one_liner": "A navy-and-white corporate fortress that communicates stability, compliance, and zero surprises.",
+  "meta": {
+    "style_tags": [
+      "corporate",
+      "grid-layout",
+      "minimal",
+      "monochrome"
+    ],
+    "mood": [
+      "dependable",
+      "professional",
+      "measured"
+    ],
+    "energy": "low",
+    "density": "dense",
+    "formality": "high",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "enterprise SaaS",
+      "compliance tools",
+      "government tech"
+    ],
+    "avoid_for": [
+      "creative tools",
+      "youth-oriented products"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "Corporate institutional: navy #1e3a5f and white in strict alternation, 12-column grid with military-grade alignment, 1px horizontal rule dividers between every section, and the most conservative typography scale of any design (max heading 40px). The page reads like an annual report crossed with an enterprise portal \u2014 deliberate, measured, and predictable. Professional headshots and clean line icons. Zero personality, maximum credibility.",
+    "css_techniques": [
+      "CSS Grid 12-column with strict alignment and no column-breaking elements",
+      "border-bottom: 1px solid rgba(30,58,95,0.15) as section dividers between every section",
+      "font-weight: 400 and 600 only \u2014 no bold extremes, no thin weights",
+      "container queries for responsive table and metric layouts",
+      "transition: all 0.2s ease for subtle hover color changes (only animation)"
+    ],
+    "animation_approach": "Hover state color changes only \u2014 no scroll animations, no entrance effects, no parallax, no counters. Links: color transition 0.2s ease. Buttons: background-color transition 0.2s ease. That is the complete animation inventory. The absence of motion communicates stability and seriousness. If something moves unexpectedly, the design has failed.",
+    "grid_philosophy": "Military-grade 12-column grid. Every element aligns to column edges. Max content width: 1120px centered. 3-column feature grids use columns 1-4, 5-8, 9-12 precisely. No element spans an unusual number of columns. 24px column gap. The grid is the most rigid of all 20 designs \u2014 nothing breaks rank. Even images and icons align to column starts.",
+    "hero": {
+      "spatial_layout": "Left-aligned headline spanning columns 1-7 (max 12 words). Subheading below: 2 lines max, 18px, #64748b. Two CTAs side by side: primary (navy filled, white text) and secondary (navy outlined, navy text). Right side (columns 8-12): subtle abstract geometric grid pattern or line illustration, not a photograph. Below hero (40px gap): single-row logo bar of 5-6 enterprise client logos in grayscale, separated by 48px. Hero height: 75vh.",
+      "typography": "Neutral sans-serif (Inter or Helvetica Neue). Headline: 40px, font-weight 600, line-height 1.25, #1e3a5f. Subheading: 18px, font-weight 400, line-height 1.5, #64748b. Body: 16px, font-weight 400, line-height 1.6, #1e293b. The most conservative type scale of all designs \u2014 no heading exceeds 40px, no body goes below 14px.",
+      "image_treatment": "No hero photography. Abstract geometric patterns (thin navy lines forming a grid or network visualization) as a subtle right-side visual. Enterprise client logos in grayscale (filter: grayscale(1) opacity(0.6)). Section images: professional headshots (formal, corporate), clean line icons (24x24, stroke style, navy color). No illustrations, no 3D, no lifestyle photos."
+    },
+    "section_pattern": {
+      "rhythm": "Strict alternating white (#ffffff) and gray-50 (#f8fafc) backgrounds. 1px horizontal rule divider (rgba(30,58,95,0.15)) between EVERY section \u2014 no exceptions. Uniform 64px section padding. Predictable, metronome rhythm. No section height variation \u2014 content determines height but padding is always 64px top and bottom.",
+      "feature_display": "3-column grid: icon (24x24 navy stroke icon) + heading (18px, font-weight 600) + paragraph (16px, 3 lines max). Never cards with shadows or backgrounds \u2014 features sit directly on the section background. Columns align precisely to the 12-column grid (4 cols each). 24px gap between icon and text, 48px between feature columns.",
+      "testimonials": "Text quote with company logo, no photos. Quote: 18px, font-weight 400, italic, #1e293b. Attribution: 14px, font-weight 600, with company logo (grayscale, 80px wide) to the left. No cards, no avatars. Thin 1px top border on the testimonial section. Centered within max-width 800px.",
+      "pricing": "Table-like layout: 3 columns, header row (plan name), feature rows with checkmarks, price row at bottom. Recommended plan: #2563eb top border (3px), blue-50 background. No cards with shadows. Borders: 1px #e2e8f0. Conservative and scannable, like a comparison spreadsheet."
+    },
+    "visual_texture": "Zero texture. No shadows, no gradients, no grain, no patterns (except the subtle geometric hero illustration). Depth comes only from alternating white/gray-50 backgrounds and 1px horizontal rules. The 1px navy-at-15%-opacity divider between every section is the signature visual element. Surfaces are completely flat.",
+    "spacing_philosophy": "16px base unit. 64px section padding (top and bottom). 24px grid gaps. 48px between heading and content block. Max content width: 1120px. Consistent and predictable \u2014 no spacing surprises. Every value is a multiple of 8. The spacing system communicates reliability through its absolute consistency.",
+    "color_approach": "Navy monochrome. Primary: #1e3a5f (navy) for headings and filled CTAs. Background: alternating #ffffff and #f8fafc. Text: #1e293b primary, #64748b secondary. Accent: #2563eb (blue) for links and CTA hovers only \u2014 never for decoration. Dividers: rgba(30,58,95,0.15). Absolutely no warm colors. The palette would work printed on a formal letterhead.",
+    "footer": "4-column link grid (Product, Solutions, Company, Legal) in 14px #64748b on white background. 1px navy-at-15%-opacity top border. Copyright and legal links bottom row. No social icons prominence. Height: ~280px. Feels like the bottom of an annual report page \u2014 formal, complete, unremarkable.",
+    "navigation": "Fixed top bar, 60px height, white background (#ffffff) with 1px solid rgba(30,58,95,0.15) bottom border \u2014 the same 1px navy-at-15% rule used everywhere on the page. Logo: text wordmark in 16px font-weight 600 #1e3a5f (navy), Inter or Helvetica Neue \u2014 no icon, no mark, just the company name. Nav links right-aligned: 14px font-weight 400 #64748b, 32px horizontal spacing. Hover: color transitions to #1e3a5f over 0.2s ease. No underlines, no backgrounds, no active indicators beyond color. Two CTAs far-right: secondary (14px font-weight 500 #1e3a5f, no border, no background \u2014 just text) and primary (14px font-weight 600, #1e3a5f background, white text, 8px 20px padding, border-radius 4px). Mobile: standard hamburger (three 1.5px lines, 18px wide, #1e3a5f) opens a full-width dropdown on white background, links stacked at 48px row height in 15px #64748b, 1px rgba(30,58,95,0.15) bottom border on each row. The nav is formal and recessive \u2014 it does not call attention to itself.",
+    "responsive_behavior": "Three breakpoints: 1120px (full 12-column grid), 768px (8-column tablet), 480px (single column). At 768px: 3-column feature grid becomes 2-column (third feature drops to next row, centered). Hero right-side geometric illustration is hidden (display: none) \u2014 headline and CTAs become centered, full-width. Logo bar wraps to 2 rows if needed. Pricing table columns go from 3 to 2 (with swipe or stacking for the third). Testimonial remains single-column centered. At 480px: everything is single-column. Feature items stack vertically with 48px between each. Pricing stacks to single column. Hero headline scales from 40px to 28px. Body text stays 16px. Section padding drops from 64px to 40px at 768px, 32px at 480px. Grid gaps drop from 24px to 16px. What stays constant: 1px horizontal rule dividers between every section (the signature element), alternating white/#f8fafc backgrounds, navy #1e3a5f as primary color, #64748b secondary text, conservative typography scale, 4px max border-radius. The military-grade alignment relaxes on mobile but the formality and restraint remain absolute.",
+    "micro_copy_tone": "Formal, measured, enterprise-grade. CTA buttons: 'Request a demo', 'Contact sales', 'Start free trial', 'View documentation'. Navigation links: 'Product', 'Solutions', 'Enterprise', 'Resources', 'Company'. Section eyebrows: 'Why [Company]', 'Trusted by', 'Capabilities', 'Security & Compliance' \u2014 title case, 13px font-weight 600 #64748b, no uppercase, no decorative prefixes. Empty states: 'No results found', 'Select a plan to continue'. Pricing CTAs: 'Get started' (standard), 'Contact sales' (enterprise). Loading: simple text 'Loading...' in #64748b, no animated spinners. Voice is third-person corporate: 'Organizations rely on\u2026', 'Purpose-built for\u2026', 'Designed to meet the needs of\u2026'. No contractions, no slang, no first-person. Reads like a whitepaper executive summary. The copy would not look out of place on a government procurement page.",
+    "section_transitions": "Every section boundary has a 1px solid rgba(30,58,95,0.15) horizontal rule \u2014 no exceptions, no variation. This is the single most defining visual element of the design. The rule spans the full viewport width (not constrained to max-width). Background alternates between #ffffff and #f8fafc at every section, with the 1px rule always marking the exact boundary. No gradients, no SVG shapes, no overlapping, no negative margins. No scroll-snap. Padding is always 64px above and below the rule. The transitions are deliberately boring \u2014 predictable rhythm communicates institutional reliability. Every section boundary looks identical because consistency is the point.",
+    "interactive_states": "Buttons (primary): hover transitions background from #1e3a5f to #2563eb (blue) over 0.2s ease \u2014 the only time blue appears prominently. Focus-visible: 2px solid #2563eb outline with 2px offset. Active/pressed: background #1e40af. Disabled: background #e2e8f0, text #94a3b8, cursor not-allowed. Buttons (secondary/text): hover transitions color from #1e3a5f to #2563eb over 0.2s. Feature icons: no hover effect \u2014 static, informational. Cards/tiles: do not exist (features sit directly on section background). Links: hover color transitions to #2563eb over 0.2s, no underline change. Focus-visible on links: 2px solid #2563eb outline with 1px offset. Form inputs: 1px #e2e8f0 border, focus changes to 1px solid #2563eb with box-shadow 0 0 0 3px rgba(37,99,235,0.1), placeholder #94a3b8. Pricing recommended column: no hover \u2014 the 2px blue top border and blue-50 tint are static. No transforms (translateY, scale) on any element. No shadows on hover. All interaction is communicated through color change only \u2014 movement would undermine the stability message.",
+    "anti_patterns": [
+      "Must NOT use any animation beyond hover state color transitions \u2014 no scroll, entrance, or loading animations",
+      "Must NOT use rounded corners larger than 4px \u2014 all border-radius capped at 4px",
+      "Must NOT use any playful elements: no illustrations, no emojis, no bright/saturated colors, no casual language"
+    ]
+  }
+}

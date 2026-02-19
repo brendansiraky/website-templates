@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura &mdash; Architectural Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        paper: '#faf8f5',
+        charcoal: '#1a1a1a',
+        rule: '#e5e0d8',
+      },
+    },
+  },
+}
+</script>
+<style>
+:root {
+  --paper: #faf8f5;
+  --charcoal: #1a1a1a;
+  --rule: #e5e0d8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  background-color: var(--paper);
+}
+@media (max-width: 640px) {
+  html { scroll-snap-type: none; }
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--charcoal);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.snap-section {
+  scroll-snap-align: start;
+}
+
+/* Scroll indicator */
+@keyframes scrollLine {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(16px); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+.scroll-indicator {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.scroll-indicator::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 40px;
+  background-color: var(--paper);
+  animation: scrollLine 2s ease infinite;
+}
+
+/* Fade in on scroll */
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.fade-in.visible {
+  opacity: 1;
+}
+
+/* Link underline reveal */
+.link-reveal {
+  color: var(--charcoal);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.4s ease;
+}
+.link-reveal:hover {
+  text-decoration-color: var(--charcoal);
+}
+.link-reveal:focus-visible {
+  outline: 1px dotted var(--charcoal);
+  outline-offset: 4px;
+}
+.link-reveal:active {
+  opacity: 0.7;
+}
+
+/* Nav */
+.nav-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 5vw;
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+}
+.nav-fixed.scrolled {
+  background: var(--paper);
+  border-bottom-color: var(--rule);
+}
+.nav-logo {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--charcoal);
+  text-decoration: none;
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+}
+.nav-link {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--charcoal);
+}
+.nav-hero .nav-logo,
+.nav-hero .nav-link {
+  color: var(--paper);
+}
+
+/* Mobile menu overlay */
+.mobile-menu-trigger {
+  display: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--charcoal);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.nav-hero .mobile-menu-trigger {
+  color: var(--paper);
+}
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  z-index: 200;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+}
+.mobile-overlay.open { display: flex; }
+.mobile-overlay a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  color: var(--charcoal);
+  text-decoration: none;
+}
+.mobile-overlay-close {
+  position: absolute;
+  top: 24px;
+  right: 5vw;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--charcoal);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Text column */
+.text-column {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 5vw;
+}
+
+/* Hero image overlay */
+.hero-section {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  /* Editorial photo simulated with CSS gradient for self-contained file */
+  background:
+    linear-gradient(135deg, rgba(40,40,40,0.85) 0%, rgba(80,75,70,0.7) 30%, rgba(60,55,50,0.8) 60%, rgba(30,28,26,0.9) 100%),
+    linear-gradient(45deg, #2a2825 0%, #4a4540 50%, #1a1815 100%);
+  background-size: cover;
+  filter: saturate(0.7) contrast(1.1);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 0 5vw;
+}
+
+/* Editorial image sections */
+.editorial-image {
+  width: 100vw;
+  min-height: 80vh;
+  position: relative;
+  overflow: hidden;
+}
+.editorial-image-bg {
+  position: absolute;
+  inset: 0;
+  filter: saturate(0.7) contrast(1.1);
+}
+
+/* Feature rule */
+.feature-rule {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .text-column { max-width: 560px; }
+  .hero-headline { font-size: 56px !important; }
+}
+@media (max-width: 639px) {
+  .nav-links { display: none; }
+  .mobile-menu-trigger { display: block; }
+  .text-column {
+    max-width: none;
+    width: 90vw;
+    padding: 0;
+    margin: 0 auto;
+  }
+  .hero-headline { font-size: 40px !important; }
+  .hero-subtitle { font-size: 13px !important; }
+  .section-text-pad { padding: 64px 0 !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav-fixed nav-hero" id="mainNav">
+  <a href="#" class="nav-logo">Aura</a>
+  <div class="nav-links">
+    <a href="#work" class="nav-link link-reveal">Work</a>
+    <a href="#about" class="nav-link link-reveal">About</a>
+    <a href="#contact" class="nav-link link-reveal">Contact</a>
+  </div>
+  <button class="mobile-menu-trigger" onclick="document.getElementById('mobileOverlay').classList.add('open')">Menu</button>
+</nav>
+
+<!-- Mobile Overlay -->
+<div id="mobileOverlay" class="mobile-overlay">
+  <button class="mobile-overlay-close" onclick="document.getElementById('mobileOverlay').classList.remove('open')">Close</button>
+  <a href="#work" onclick="document.getElementById('mobileOverlay').classList.remove('open')">Work</a>
+  <a href="#about" onclick="document.getElementById('mobileOverlay').classList.remove('open')">About</a>
+  <a href="#contact" onclick="document.getElementById('mobileOverlay').classList.remove('open')">Contact</a>
+</div>
+
+<!-- Hero -->
+<section class="hero-section snap-section">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1 class="hero-headline" style="font-family:'Cormorant Garamond',serif;font-size:88px;font-weight:400;line-height:1.05;color:var(--paper);margin-bottom:32px;">Architecture of<br>Quiet Intention</h1>
+    <p class="hero-subtitle" style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;color:var(--paper);font-weight:300;opacity:0.8;">Selected Projects 2019 &mdash; 2026</p>
+  </div>
+  <div class="scroll-indicator"></div>
+</section>
+
+<!-- Text Section: Approach -->
+<section class="snap-section section-text-pad" style="padding:160px 0 120px;" id="about">
+  <div class="text-column fade-in">
+    <p style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;font-weight:400;color:var(--charcoal);margin-bottom:48px;">The Approach</p>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);">
+      We believe that architecture should disappear into the life it shelters. Our practice begins with listening &mdash; to the land, to the light, to the silence between words. Every project is a conversation between material and meaning, resolved through restraint.
+    </p>
+  </div>
+</section>
+
+<!-- Full-bleed Image 1 -->
+<section class="editorial-image snap-section">
+  <div class="editorial-image-bg" style="background:linear-gradient(160deg, #3a3530 0%, #5a5448 30%, #2a2520 60%, #4a4540 100%);"></div>
+</section>
+
+<!-- Text Section: Features -->
+<section class="snap-section section-text-pad" style="padding:160px 0 120px;" id="work">
+  <div class="text-column">
+    <p class="fade-in" style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;font-weight:400;color:var(--charcoal);margin-bottom:64px;">Selected Work</p>
+
+    <div class="fade-in" style="margin-bottom:48px;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);">
+        Coastal residence in concrete and glass. A dwelling that frames the horizon as its primary material, where interior and exterior merge at the threshold of tide.
+      </p>
+    </div>
+    <hr class="feature-rule">
+    <div class="fade-in" style="margin:48px 0;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);">
+        Cultural center for a mountain village. Raw timber and rammed earth walls echo the geology of the site. A single oculus admits a column of light that traces the seasons.
+      </p>
+    </div>
+    <hr class="feature-rule">
+    <div class="fade-in" style="margin:48px 0;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);">
+        Private gallery for a contemporary art collection. White volumes of varying proportion connected by narrow passages. The architecture recedes so the art can breathe.
+      </p>
+    </div>
+    <hr class="feature-rule">
+    <div class="fade-in" style="margin:48px 0;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);">
+        Meditation pavilion in black steel. A single room with no furniture, no fixtures &mdash; only the sound of water falling from the roof edge into a shallow reflecting pool.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Full-bleed Image 2 -->
+<section class="editorial-image snap-section">
+  <div class="editorial-image-bg" style="background:linear-gradient(200deg, #4a4844 0%, #2a2825 40%, #5a5550 70%, #1a1815 100%);"></div>
+</section>
+
+<!-- Testimonial -->
+<section class="snap-section section-text-pad" style="padding:160px 0;">
+  <div class="text-column fade-in" style="text-align:center;">
+    <p style="font-family:'Cormorant Garamond',serif;font-size:32px;font-style:italic;line-height:1.5;color:var(--charcoal);margin-bottom:32px;">
+      "They understood what we could not articulate. The house feels as though it has always been here &mdash; as though the land had been waiting for it."
+    </p>
+    <p style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;font-weight:400;color:var(--charcoal);font-variant:small-caps;">
+      &mdash; Elara &amp; Tobias Wren, Coastal Residence
+    </p>
+  </div>
+</section>
+
+<!-- Full-bleed Image 3 -->
+<section class="editorial-image snap-section" style="min-height:70vh;">
+  <div class="editorial-image-bg" style="background:linear-gradient(170deg, #2a2520 0%, #3a3835 30%, #4a4540 60%, #252220 100%);"></div>
+</section>
+
+<!-- Pricing / Inquiry -->
+<section class="snap-section section-text-pad" style="padding:160px 0 120px;" id="contact">
+  <div class="text-column fade-in" style="text-align:center;">
+    <p style="font-size:14px;text-transform:uppercase;letter-spacing:0.15em;font-weight:400;color:var(--charcoal);margin-bottom:48px;">Engagement</p>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);margin-bottom:8px;">
+      Residential projects begin at $180,000.
+    </p>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);margin-bottom:8px;">
+      Commercial commissions begin at $450,000.
+    </p>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.8;color:var(--charcoal);margin-top:32px;">
+      <a href="#" class="link-reveal">Inquire</a>
+    </p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="snap-section" style="border-top:1px solid var(--rule);padding:0 5vw;height:80px;display:flex;align-items:center;justify-content:space-between;">
+  <span style="font-size:14px;color:var(--charcoal);font-weight:400;">Aura</span>
+  <div style="display:flex;gap:24px;">
+    <a href="#" class="link-reveal" style="font-size:14px;">Work</a>
+    <a href="#" class="link-reveal" style="font-size:14px;">About</a>
+    <a href="#" class="link-reveal" style="font-size:14px;">Contact</a>
+  </div>
+  <span style="font-size:14px;color:var(--charcoal);font-weight:300;">&copy; 2026</span>
+</footer>
+
+<script>
+// Nav background on scroll
+const nav = document.getElementById('mainNav');
+const heroSection = document.querySelector('.hero-section');
+
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      nav.classList.add('nav-hero');
+      nav.classList.remove('scrolled');
+    } else {
+      nav.classList.remove('nav-hero');
+      nav.classList.add('scrolled');
+    }
+  });
+}, { threshold: 0.1 });
+
+navObserver.observe(heroSection);
+
+// Fade-in on scroll
+const fadeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      fadeObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-in').forEach(el => {
+  fadeObserver.observe(el);
+});
+</script>
+</body>
+</html>

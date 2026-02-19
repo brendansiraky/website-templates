@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridline — Operations Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            panel: '#ffffff',
+            surface: '#f9fafb',
+            border: '#e5e7eb',
+            sidebar: '#111827',
+            primary: '#6366f1',
+            'primary-hover': '#4f46e5',
+            'primary-active': '#4338ca',
+            'text-primary': '#111827',
+            'text-secondary': '#6b7280',
+            'text-muted': '#9ca3af',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f9fafb;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Counting animation */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    .status-dot {
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* SVG chart draw */
+    @keyframes drawLine {
+      from { stroke-dashoffset: 300; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .chart-line {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLine 1.5s ease-out forwards;
+    }
+
+    @keyframes drawLine2 {
+      from { stroke-dashoffset: 250; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .chart-line-2 {
+      stroke-dasharray: 250;
+      stroke-dashoffset: 250;
+      animation: drawLine2 2s ease-out 0.3s forwards;
+    }
+
+    /* Skeleton shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* Count up animation */
+    .count-up {
+      opacity: 0;
+      animation: fadeCount 0.5s ease-out forwards;
+    }
+
+    @keyframes fadeCount {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    /* Navigation */
+    .app-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .app-nav-logo {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      text-decoration: none;
+    }
+
+    .app-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .app-nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.15s ease;
+      position: relative;
+    }
+
+    .app-nav-link:hover {
+      color: #6366f1;
+    }
+
+    .app-nav-link.active {
+      color: #6366f1;
+    }
+
+    .app-nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #6366f1;
+    }
+
+    .app-nav-cta {
+      font-size: 13px;
+      font-weight: 600;
+      background: #6366f1;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .app-nav-cta:hover {
+      background: #4f46e5;
+    }
+
+    .app-nav-cta:active {
+      background: #4338ca;
+      transform: translateY(1px);
+    }
+
+    .app-nav-cta:focus-visible {
+      outline: 2px solid #6366f1;
+      outline-offset: 2px;
+    }
+
+    /* Panel chrome */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Dashboard mockup */
+    .dashboard-mockup {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* Section divider */
+    .section-rule {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 0;
+    }
+
+    /* Toggle switch */
+    .toggle-track {
+      width: 40px;
+      height: 20px;
+      border-radius: 10px;
+      background: #d1d5db;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-track.active {
+      background: #6366f1;
+    }
+
+    .toggle-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .toggle-track.active .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    /* Mobile sidebar */
+    .mobile-sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100vh;
+      background: #111827;
+      z-index: 200;
+      padding: 16px 0;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+
+    .mobile-sidebar.open {
+      transform: translateX(0);
+    }
+
+    .mobile-sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 199;
+    }
+
+    .mobile-sidebar a {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 20px;
+      font-size: 14px;
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .mobile-sidebar a:hover {
+      color: #f9fafb;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard-sidebar { display: none !important; }
+      .dashboard-metrics-grid { grid-template-columns: 1fr 1fr !important; }
+      .feature-split { flex-direction: column !important; }
+      .feature-split > * { width: 100% !important; }
+      .pricing-cols { grid-template-columns: 1fr 1fr !important; }
+      .app-nav-links .app-nav-link { display: none; }
+      .mobile-menu-btn { display: block; }
+      .section-space { padding: 32px 16px !important; }
+    }
+
+    @media (max-width: 480px) {
+      .dashboard-metrics-grid { grid-template-columns: 1fr !important; }
+      .dashboard-deploy-row { font-size: 11px !important; }
+      .pricing-cols { grid-template-columns: 1fr !important; }
+      .section-space { padding: 24px 12px !important; }
+      .testimonial-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation (App-style) -->
+  <nav class="app-nav">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="4" cy="4" r="2" fill="#6b7280"/>
+          <circle cx="14" cy="4" r="2" fill="#6b7280"/>
+          <circle cx="4" cy="14" r="2" fill="#6b7280"/>
+          <circle cx="14" cy="14" r="2" fill="#6b7280"/>
+        </svg>
+      </button>
+      <a href="#" class="app-nav-logo">Gridline</a>
+    </div>
+    <div class="app-nav-links">
+      <a href="#overview" class="app-nav-link active">Overview</a>
+      <a href="#features" class="app-nav-link">Features</a>
+      <a href="#pricing" class="app-nav-link">Pricing</a>
+      <a href="#" class="app-nav-link">Docs</a>
+      <a href="#" class="app-nav-cta">Open Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- Mobile sidebar -->
+  <div class="mobile-sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="mobile-sidebar" id="mobileSidebar">
+    <div style="padding: 12px 20px 24px; border-bottom: 1px solid #374151;">
+      <span style="font-size: 15px; font-weight: 600; color: #f9fafb;">Gridline</span>
+    </div>
+    <a href="#overview" onclick="closeSidebar()">Overview</a>
+    <a href="#features" onclick="closeSidebar()">Features</a>
+    <a href="#pricing" onclick="closeSidebar()">Pricing</a>
+    <a href="#" onclick="closeSidebar()">Docs</a>
+    <a href="#" onclick="closeSidebar()" style="color: #6366f1;">Open Dashboard</a>
+  </div>
+
+  <!-- Hero: Dashboard Mockup -->
+  <section id="overview" style="padding: 72px 24px 0; max-width: 1280px; margin: 0 auto;">
+    <!-- Marketing headline floating above -->
+    <div style="text-align: center; margin-bottom: 32px;">
+      <h1 style="font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 8px;">Your operations, at a glance</h1>
+      <p style="font-size: 15px; color: #6b7280; line-height: 1.5; max-width: 440px; margin: 0 auto 20px;">
+        Gridline gives your team a real-time view of everything that matters. No setup, no learning curve.
+      </p>
+      <a href="#" class="app-nav-cta" style="display: inline-block; padding: 10px 24px; font-size: 14px;">Start free trial</a>
+    </div>
+
+    <!-- Dashboard mockup -->
+    <div class="dashboard-mockup" style="max-width: 1024px; margin: 0 auto;">
+      <!-- Dashboard header bar -->
+      <div style="height: 40px; background: #111827; display: flex; align-items: center; padding: 0 16px; gap: 8px;">
+        <div style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></div>
+        <div style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b;"></div>
+        <div style="width: 10px; height: 10px; border-radius: 50%; background: #22c55e;"></div>
+        <span style="margin-left: auto; font-size: 11px; color: #9ca3af; font-family: monospace;">gridline.app/dashboard</span>
+      </div>
+
+      <div style="display: flex; min-height: 420px;">
+        <!-- Sidebar -->
+        <div class="dashboard-sidebar" style="width: 200px; background: #111827; border-right: 1px solid #374151; padding: 16px 12px; flex-shrink: 0;">
+          <div style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 8px; margin-bottom: 12px;">Workspace</div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: rgba(99, 102, 241, 0.15); border-radius: 6px; margin-bottom: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+            <span style="font-size: 13px; color: #6366f1; font-weight: 500;">Overview</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span style="font-size: 13px; color: #9ca3af;">Analytics</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span style="font-size: 13px; color: #9ca3af;">Team</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <span style="font-size: 13px; color: #9ca3af;">Settings</span>
+          </div>
+
+          <div style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 8px; margin: 20px 0 12px;">Integrations</div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px;">
+            <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+            <span style="font-size: 12px; color: #9ca3af;">Slack</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px;">
+            <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot" style="animation-delay: 0.5s;"></div>
+            <span style="font-size: 12px; color: #9ca3af;">GitHub</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px;">
+            <div style="width: 6px; height: 6px; border-radius: 50%; background: #fbbf24;" class="status-dot" style="animation-delay: 1s;"></div>
+            <span style="font-size: 12px; color: #9ca3af;">Jira</span>
+          </div>
+        </div>
+
+        <!-- Main content area -->
+        <div style="flex: 1; padding: 20px; background: #f9fafb;">
+          <!-- Metric cards row -->
+          <div class="dashboard-metrics-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+            <div class="panel" style="padding: 14px;">
+              <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Active users</div>
+              <div style="font-size: 22px; font-weight: 700;" data-count="2847">0</div>
+              <div style="font-size: 11px; color: #34d399; margin-top: 2px;">+12.4%</div>
+            </div>
+            <div class="panel" style="padding: 14px;">
+              <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Requests/min</div>
+              <div style="font-size: 22px; font-weight: 700;" data-count="14200">0</div>
+              <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+                <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+                <span style="font-size: 11px; color: #34d399;">Healthy</span>
+              </div>
+            </div>
+            <div class="panel" style="padding: 14px;">
+              <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">P95 latency</div>
+              <div style="font-size: 22px; font-weight: 700;" data-count="42">0<span style="font-size: 14px; font-weight: 400; color: #9ca3af;">ms</span></div>
+              <div style="font-size: 11px; color: #34d399; margin-top: 2px;">-8.2%</div>
+            </div>
+            <div class="panel" style="padding: 14px;">
+              <div style="font-size: 11px; color: #9ca3af; margin-bottom: 4px;">Error rate</div>
+              <div style="font-size: 22px; font-weight: 700;">0.02<span style="font-size: 14px; font-weight: 400; color: #9ca3af;">%</span></div>
+              <div style="font-size: 11px; color: #34d399; margin-top: 2px;">Within SLA</div>
+            </div>
+          </div>
+
+          <!-- Chart area -->
+          <div class="panel" style="padding: 16px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <span style="font-size: 13px; font-weight: 600;">Traffic Overview</span>
+              <div style="display: flex; gap: 12px;">
+                <span style="font-size: 11px; color: #60a5fa; display: flex; align-items: center; gap: 4px;">
+                  <span style="width: 8px; height: 2px; background: #60a5fa; display: inline-block;"></span> Requests
+                </span>
+                <span style="font-size: 11px; color: #34d399; display: flex; align-items: center; gap: 4px;">
+                  <span style="width: 8px; height: 2px; background: #34d399; display: inline-block;"></span> Responses
+                </span>
+              </div>
+            </div>
+            <svg viewBox="0 0 400 120" style="width: 100%; height: auto;">
+              <!-- Grid lines -->
+              <line x1="0" y1="30" x2="400" y2="30" stroke="#f3f4f6" stroke-width="1"/>
+              <line x1="0" y1="60" x2="400" y2="60" stroke="#f3f4f6" stroke-width="1"/>
+              <line x1="0" y1="90" x2="400" y2="90" stroke="#f3f4f6" stroke-width="1"/>
+              <!-- Requests line -->
+              <polyline class="chart-line" points="0,90 40,85 80,70 120,75 160,50 200,55 240,35 280,40 320,25 360,30 400,20" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Responses line -->
+              <polyline class="chart-line-2" points="0,95 40,90 80,78 120,80 160,58 200,62 240,42 280,48 320,32 360,38 400,28" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Axis labels -->
+              <text x="0" y="115" fill="#9ca3af" font-size="9" font-family="Inter">00:00</text>
+              <text x="96" y="115" fill="#9ca3af" font-size="9" font-family="Inter">06:00</text>
+              <text x="196" y="115" fill="#9ca3af" font-size="9" font-family="Inter">12:00</text>
+              <text x="296" y="115" fill="#9ca3af" font-size="9" font-family="Inter">18:00</text>
+              <text x="376" y="115" fill="#9ca3af" font-size="9" font-family="Inter">Now</text>
+            </svg>
+          </div>
+
+          <!-- Activity feed -->
+          <div class="panel" style="padding: 0;">
+            <div style="padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; font-weight: 600;">Recent Activity</div>
+            <div style="display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid #e5e7eb; font-size: 12px;">
+              <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399; margin-right: 10px;" class="status-dot"></div>
+              <span style="color: #111827; font-weight: 500;">Deploy successful</span>
+              <span style="margin-left: auto; color: #9ca3af; font-family: monospace; font-size: 11px;">v2.14.0</span>
+              <span style="margin-left: 12px; color: #9ca3af; font-size: 11px;">2m ago</span>
+            </div>
+            <div style="display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid #e5e7eb; font-size: 12px;">
+              <div style="width: 6px; height: 6px; border-radius: 50%; background: #60a5fa; margin-right: 10px;"></div>
+              <span style="color: #111827; font-weight: 500;">New team member added</span>
+              <span style="margin-left: auto; color: #9ca3af; font-size: 11px;">14m ago</span>
+            </div>
+            <div style="display: flex; align-items: center; padding: 10px 16px; font-size: 12px;">
+              <div style="width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; margin-right: 10px;"></div>
+              <span style="color: #111827; font-weight: 500;">SSL cert renewal scheduled</span>
+              <span style="margin-left: auto; color: #9ca3af; font-size: 11px;">1h ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule" style="max-width: 1280px; margin: 48px auto 0;">
+
+  <!-- Feature Zoom Panels -->
+  <section id="features" class="section-space" style="padding: 48px 24px; max-width: 1280px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 40px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6b7280;">Features</span>
+    </div>
+
+    <!-- Feature 1: Analytics -->
+    <div class="feature-split" style="display: flex; gap: 48px; align-items: center; margin-bottom: 48px;">
+      <div style="width: 60%;">
+        <div class="panel" style="padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <span style="font-size: 13px; font-weight: 600;">Real-time Analytics</span>
+            <span style="font-size: 11px; color: #9ca3af;">Last 24h</span>
+          </div>
+          <svg viewBox="0 0 400 140" style="width: 100%;">
+            <!-- Area fill -->
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,120 0,90 50,80 100,65 150,70 200,45 250,50 300,30 350,35 400,20 400,120" fill="url(#areaGrad)"/>
+            <polyline points="0,90 50,80 100,65 150,70 200,45 250,50 300,30 350,35 400,20" fill="none" stroke="#6366f1" stroke-width="2"/>
+            <!-- Dot on latest point -->
+            <circle cx="400" cy="20" r="4" fill="#6366f1"/>
+            <circle cx="400" cy="20" r="8" fill="#6366f1" opacity="0.2"/>
+            <text x="10" y="138" fill="#9ca3af" font-size="9" font-family="Inter">Mon</text>
+            <text x="110" y="138" fill="#9ca3af" font-size="9" font-family="Inter">Wed</text>
+            <text x="210" y="138" fill="#9ca3af" font-size="9" font-family="Inter">Fri</text>
+            <text x="310" y="138" fill="#9ca3af" font-size="9" font-family="Inter">Sun</text>
+          </svg>
+        </div>
+      </div>
+      <div style="width: 40%;">
+        <h3 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">Real-time analytics</h3>
+        <p style="font-size: 15px; color: #6b7280; line-height: 1.5; margin-bottom: 16px;">
+          Monitor every metric as it happens. No sampling, no delays. See exactly what your users experience.
+        </p>
+        <ul style="list-style: none; font-size: 14px; color: #6b7280;">
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Sub-second data refresh
+          </li>
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Custom dashboard views
+          </li>
+          <li style="display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Exportable reports
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="section-rule">
+
+    <!-- Feature 2: Alerting -->
+    <div class="feature-split" style="display: flex; gap: 48px; align-items: center; margin: 48px 0; flex-direction: row-reverse;">
+      <div style="width: 60%;">
+        <div class="panel" style="padding: 20px;">
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 16px;">Alert Rules</div>
+          <div style="border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+                <span style="font-size: 13px; font-weight: 500;">Error rate > 1%</span>
+              </div>
+              <span style="font-size: 11px; color: #9ca3af;">Slack #ops</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+                <span style="font-size: 13px; font-weight: 500;">P95 latency > 200ms</span>
+              </div>
+              <span style="font-size: 11px; color: #9ca3af;">PagerDuty</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e5e7eb;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 6px; height: 6px; border-radius: 50%; background: #fbbf24;"></div>
+                <span style="font-size: 13px; font-weight: 500;">CPU usage > 80%</span>
+              </div>
+              <span style="font-size: 11px; color: #9ca3af;">Email</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+                <span style="font-size: 13px; font-weight: 500;">Disk usage > 90%</span>
+              </div>
+              <span style="font-size: 11px; color: #9ca3af;">Slack #infra</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="width: 40%;">
+        <h3 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">Smart alerting</h3>
+        <p style="font-size: 15px; color: #6b7280; line-height: 1.5; margin-bottom: 16px;">
+          Define thresholds, choose channels, and let Gridline handle the rest. No more alert fatigue.
+        </p>
+        <ul style="list-style: none; font-size: 14px; color: #6b7280;">
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Anomaly detection
+          </li>
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Multi-channel routing
+          </li>
+          <li style="display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Incident timelines
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="section-rule">
+
+    <!-- Feature 3: Team Management -->
+    <div class="feature-split" style="display: flex; gap: 48px; align-items: center; margin: 48px 0;">
+      <div style="width: 60%;">
+        <div class="panel" style="padding: 20px;">
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 16px;">Team Members</div>
+          <div style="border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 8px 14px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">
+              <span>Member</span><span>Role</span><span>Status</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 13px;">
+              <span style="font-weight: 500;">Alex Chen</span>
+              <span style="color: #6b7280;">Admin</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></span><span style="color: #6b7280; font-size: 12px;">Online</span></span>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; font-size: 13px;">
+              <span style="font-weight: 500;">Sarah Kim</span>
+              <span style="color: #6b7280;">Editor</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></span><span style="color: #6b7280; font-size: 12px;">Online</span></span>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; padding: 10px 14px; font-size: 13px;">
+              <span style="font-weight: 500;">James Patel</span>
+              <span style="color: #6b7280;">Viewer</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #9ca3af;"></span><span style="color: #6b7280; font-size: 12px;">Away</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="width: 40%;">
+        <h3 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">Team management</h3>
+        <p style="font-size: 15px; color: #6b7280; line-height: 1.5; margin-bottom: 16px;">
+          Invite teammates, assign roles, and control access. Everyone sees exactly what they need.
+        </p>
+        <ul style="list-style: none; font-size: 14px; color: #6b7280;">
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Role-based access
+          </li>
+          <li style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            SSO integration
+          </li>
+          <li style="display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Audit log
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule" style="max-width: 1280px; margin: 0 auto;">
+
+  <!-- Integrations -->
+  <section class="section-space" style="padding: 48px 24px; max-width: 1280px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 32px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6b7280;">Integrations</span>
+    </div>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 40px; flex-wrap: wrap;">
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">Slack</span>
+      </div>
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">GitHub</span>
+      </div>
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">PagerDuty</span>
+      </div>
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">Datadog</span>
+      </div>
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">AWS</span>
+      </div>
+      <div class="panel" style="padding: 12px 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;" class="status-dot"></div>
+        <span style="font-size: 13px; font-weight: 500;">Vercel</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule" style="max-width: 1280px; margin: 0 auto;">
+
+  <!-- Testimonials (dashboard-style metric cards) -->
+  <section class="section-space" style="padding: 48px 24px; max-width: 1280px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 32px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6b7280;">Trusted by</span>
+    </div>
+    <div class="testimonial-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 960px; margin: 0 auto;">
+      <div class="panel" style="padding: 16px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 12px;">Acme Corp</div>
+        <p style="font-size: 14px; line-height: 1.5; color: #374151; margin-bottom: 12px;">"Gridline replaced three separate tools for us. The unified view changed how we operate."</p>
+        <div style="font-size: 13px; color: #9ca3af;">Jordan Lee, SRE Lead</div>
+      </div>
+      <div class="panel" style="padding: 16px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 12px;">Lattice</div>
+        <p style="font-size: 14px; line-height: 1.5; color: #374151; margin-bottom: 12px;">"Our incident response time dropped from 12 minutes to under 2. The alerting alone is worth it."</p>
+        <div style="font-size: 13px; color: #9ca3af;">Priya Sharma, VP Eng</div>
+      </div>
+      <div class="panel" style="padding: 16px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 12px;">Conduit</div>
+        <p style="font-size: 14px; line-height: 1.5; color: #374151; margin-bottom: 12px;">"We onboarded 40 engineers in a week. Everyone could navigate Gridline from day one."</p>
+        <div style="font-size: 13px; color: #9ca3af;">Marcus Webb, CTO</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule" style="max-width: 1280px; margin: 0 auto;">
+
+  <!-- Pricing (settings panel style) -->
+  <section id="pricing" class="section-space" style="padding: 48px 24px; max-width: 1280px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; max-width: 960px; margin-left: auto; margin-right: auto; margin-bottom: 32px;">
+      <span style="font-size: 13px; font-weight: 500; color: #6b7280;">Pricing</span>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 13px; color: #6b7280;">Monthly</span>
+        <div class="toggle-track active" id="billingToggle">
+          <div class="toggle-knob"></div>
+        </div>
+        <span style="font-size: 13px; color: #6366f1; font-weight: 500;">Annual</span>
+      </div>
+    </div>
+
+    <div class="pricing-cols" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 960px; margin: 0 auto;">
+      <!-- Free -->
+      <div class="panel" style="padding: 24px;">
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Free</div>
+        <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">$0</div>
+        <ul style="list-style: none; margin-bottom: 24px;">
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            3 dashboards
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            7-day retention
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span style="color: #9ca3af;">Custom alerts</span>
+          </li>
+          <li style="font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span style="color: #9ca3af;">SSO</span>
+          </li>
+        </ul>
+        <button style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; font-size: 14px; font-weight: 600; color: #111827; cursor: pointer; transition: background 0.15s ease;">Get started</button>
+      </div>
+
+      <!-- Pro (highlighted) -->
+      <div class="panel" style="padding: 24px; border-top: 2px solid #6366f1; background: #f5f3ff;">
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Pro</div>
+        <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">$49<span style="font-size: 14px; font-weight: 400; color: #6b7280;">/mo</span></div>
+        <ul style="list-style: none; margin-bottom: 24px;">
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Unlimited dashboards
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            90-day retention
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Custom alerts
+          </li>
+          <li style="font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span style="color: #9ca3af;">SSO</span>
+          </li>
+        </ul>
+        <button class="app-nav-cta" style="width: 100%; padding: 10px; font-size: 14px; border-radius: 6px;">Upgrade</button>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="panel" style="padding: 24px;">
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Enterprise</div>
+        <div style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Custom</div>
+        <ul style="list-style: none; margin-bottom: 24px;">
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Everything in Pro
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Unlimited retention
+          </li>
+          <li style="font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            SSO / SAML
+          </li>
+          <li style="font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Dedicated support
+          </li>
+        </ul>
+        <button style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; font-size: 14px; font-weight: 600; color: #111827; cursor: pointer;">Talk to sales</button>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule" style="max-width: 1280px; margin: 0 auto;">
+
+  <!-- CTA section with faded dashboard background -->
+  <section style="padding: 64px 24px; text-align: center; position: relative; overflow: hidden;">
+    <div style="position: absolute; inset: 0; background: linear-gradient(180deg, #f9fafb, rgba(249,250,251,0.92)); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+      <h2 style="font-size: 28px; font-weight: 600; margin-bottom: 12px;">See your operations clearly</h2>
+      <p style="font-size: 15px; color: #6b7280; margin-bottom: 24px;">Start your free trial. No credit card required.</p>
+      <a href="#" class="app-nav-cta" style="display: inline-block; padding: 12px 28px; font-size: 14px;">Open Dashboard</a>
+    </div>
+  </section>
+
+  <!-- Footer (app footer bar) -->
+  <footer style="background: #111827; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid #374151;">
+    <span style="font-size: 14px; font-weight: 500; color: #f9fafb;">Gridline</span>
+    <div style="display: flex; gap: 24px;">
+      <a href="#" style="font-size: 14px; color: #9ca3af; text-decoration: none; transition: color 0.15s ease;">Docs</a>
+      <a href="#" style="font-size: 14px; color: #9ca3af; text-decoration: none; transition: color 0.15s ease;">Status</a>
+      <a href="#" style="font-size: 14px; color: #9ca3af; text-decoration: none; transition: color 0.15s ease;">Support</a>
+    </div>
+    <span style="font-size: 13px; color: #6b7280;">&copy; 2026 Gridline</span>
+  </footer>
+
+  <script>
+    // Count-up animation
+    const countEls = document.querySelectorAll('[data-count]');
+
+    function animateCount(el) {
+      const target = parseInt(el.dataset.count);
+      const duration = 2000;
+      const start = performance.now();
+      const suffix = el.querySelector('span') ? el.querySelector('span').outerHTML : '';
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(target * eased);
+
+        if (suffix) {
+          el.innerHTML = current.toLocaleString() + suffix;
+        } else {
+          el.textContent = current.toLocaleString();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          if (suffix) {
+            el.innerHTML = target.toLocaleString() + suffix;
+          } else {
+            el.textContent = target.toLocaleString();
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCount(entry.target);
+          countObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    countEls.forEach(el => countObs.observe(el));
+
+    // Billing toggle
+    const toggle = document.getElementById('billingToggle');
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('active');
+    });
+
+    // Mobile sidebar
+    const sidebarBtn = document.getElementById('mobileSidebarBtn');
+    const sidebar = document.getElementById('mobileSidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    sidebarBtn.addEventListener('click', () => {
+      sidebar.style.display = 'block';
+      sidebarOverlay.style.display = 'block';
+      requestAnimationFrame(() => sidebar.classList.add('open'));
+    });
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      setTimeout(() => {
+        sidebar.style.display = 'none';
+        sidebarOverlay.style.display = 'none';
+      }, 250);
+    }
+
+    sidebarOverlay.addEventListener('click', closeSidebar);
+  </script>
+</body>
+</html>

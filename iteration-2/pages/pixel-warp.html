@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Warp — INITIALIZE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            'pw-dark': '#0a001a',
+            'pw-card': '#12002a',
+            'pw-chrome': '#333366',
+            'pw-magenta': '#ff00ff',
+            'pw-cyan': '#00ffff',
+            'pw-green': '#39ff14',
+            'pw-text': '#f0f0f0',
+            'pw-muted': '#a0a0a0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Scan-line overlay */
+    .scanlines::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    /* Grid dot pattern */
+    .grid-dots {
+      background-image: radial-gradient(circle, #333366 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @media (max-width: 480px) {
+      .grid-dots {
+        background-size: 24px 24px;
+      }
+    }
+
+    /* Chrome text gradient */
+    .chrome-text {
+      background: linear-gradient(135deg, #c0c0c0 0%, #ffffff 40%, #a0a0a0 60%, #ffffff 80%, #c0c0c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Neon glow text */
+    .neon-magenta {
+      text-shadow: 0 0 10px #ff00ff, 0 0 30px #ff00ff, 0 0 60px rgba(255,0,255,0.4);
+    }
+    .neon-cyan {
+      text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+    }
+    .neon-green {
+      text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14;
+    }
+    @media (max-width: 480px) {
+      .neon-magenta {
+        text-shadow: 0 0 8px #ff00ff, 0 0 20px rgba(255,0,255,0.4);
+      }
+    }
+
+    /* Neon flicker */
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      33% { opacity: 0.85; }
+      66% { opacity: 1; }
+      80% { opacity: 0.9; }
+    }
+    .flicker {
+      animation: flicker 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Hue rotate cycle */
+    @keyframes hueRotate {
+      from { filter: hue-rotate(0deg); }
+      to { filter: hue-rotate(360deg); }
+    }
+    .hue-cycle {
+      animation: hueRotate 8s linear infinite;
+    }
+
+    /* Floating geometry rotation */
+    @keyframes floatRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .float-geo {
+      animation: floatRotate 20s linear infinite;
+    }
+
+    /* Slide in from sides */
+    @keyframes slideLeft {
+      from { opacity: 0; transform: translateX(-60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide-left { animation: slideLeft 0.4s ease-out forwards; opacity: 0; }
+    .slide-right { animation: slideRight 0.4s ease-out forwards; opacity: 0; }
+
+    /* Glitch effect on hover */
+    .glitch-hover:hover {
+      animation: glitch 0.1s linear;
+    }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      25% { transform: translate(2px, -1px); }
+      50% { transform: translate(-1px, 2px); }
+      75% { transform: translate(1px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    /* Section rule flicker */
+    @keyframes ruleFlicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Button interactive states */
+    .btn-pw {
+      transition: box-shadow 200ms ease, background-color 200ms ease;
+    }
+    .btn-pw:hover {
+      background-color: rgba(255, 0, 255, 0.15);
+    }
+    .btn-pw:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0 0 4px currentColor;
+      transition: all 50ms;
+    }
+    .btn-pw:focus {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .btn-pw:disabled {
+      border-color: #333366;
+      color: #333366;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Card hover glow */
+    .card-pw {
+      transition: box-shadow 300ms ease;
+    }
+    .card-pw:hover {
+      box-shadow: 0 0 20px var(--glow-color, #ff00ff);
+    }
+
+    /* Link hover */
+    .link-pw {
+      transition: color 200ms ease, text-shadow 200ms ease;
+    }
+
+    /* Window chrome */
+    .window-chrome {
+      border-radius: 4px 4px 0 0;
+    }
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: box-shadow 300ms ease;
+    }
+
+    /* Mobile nav */
+    .mobile-nav-overlay {
+      display: none;
+    }
+    .mobile-nav-overlay.active {
+      display: flex;
+    }
+
+    /* Nav scroll behavior */
+    .nav-scrolled {
+      background: rgba(10, 0, 26, 0.95) !important;
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-pw-dark text-pw-text scanlines grid-dots">
+
+  <!-- NAVIGATION -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-[950] h-14 flex items-center justify-between px-6 border-b border-pw-magenta" style="box-shadow: 0 1px 8px rgba(255,0,255,0.25); background: #0a001a;">
+    <a href="#" class="font-orbitron text-lg font-bold chrome-text tracking-wider">PIXEL WARP</a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#features" class="link-pw font-mono text-[13px] text-pw-muted uppercase tracking-[0.06em] hover:text-pw-magenta hover:neon-magenta">SYSTEMS</a>
+      <a href="#showcase" class="link-pw font-mono text-[13px] text-pw-muted uppercase tracking-[0.06em] hover:text-pw-cyan hover:neon-cyan">TRANSMISSIONS</a>
+      <a href="#pricing" class="link-pw font-mono text-[13px] text-pw-muted uppercase tracking-[0.06em] hover:text-pw-green hover:neon-green">PRICING.EXE</a>
+      <a href="#contact" class="link-pw font-mono text-[13px] text-pw-muted uppercase tracking-[0.06em] hover:text-pw-magenta hover:neon-magenta">CONTACT://</a>
+    </div>
+    <button class="md:hidden flex flex-col gap-[5px]" onclick="document.getElementById('mobileMenu').classList.toggle('active')" aria-label="Menu">
+      <span class="block w-5 h-[2px] bg-pw-magenta" style="box-shadow: 0 0 6px #ff00ff;"></span>
+      <span class="block w-5 h-[2px] bg-pw-magenta" style="box-shadow: 0 0 6px #ff00ff;"></span>
+      <span class="block w-5 h-[2px] bg-pw-magenta" style="box-shadow: 0 0 6px #ff00ff;"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Nav Overlay -->
+  <div id="mobileMenu" class="mobile-nav-overlay fixed inset-0 z-[960] bg-pw-dark flex-col items-center justify-center gap-8" style="background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px), #0a001a;">
+    <button class="absolute top-4 right-6 font-mono text-pw-magenta text-xl" onclick="document.getElementById('mobileMenu').classList.remove('active')">&#x2715;</button>
+    <a href="#" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="font-mono text-2xl text-pw-magenta neon-magenta tracking-wider">HOME://</a>
+    <a href="#features" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="font-mono text-2xl text-pw-cyan neon-cyan tracking-wider">SYSTEMS</a>
+    <a href="#showcase" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="font-mono text-2xl text-pw-green neon-green tracking-wider">TRANSMISSIONS</a>
+    <a href="#pricing" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="font-mono text-2xl text-pw-magenta neon-magenta tracking-wider">PRICING.EXE</a>
+    <a href="#contact" onclick="document.getElementById('mobileMenu').classList.remove('active')" class="font-mono text-2xl text-pw-cyan neon-cyan tracking-wider">CONTACT://</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="relative min-h-screen flex items-start overflow-hidden pt-14">
+    <!-- Floating geometry -->
+    <div class="float-geo absolute top-[10%] right-[15%] w-20 h-20 border-2 border-pw-magenta opacity-30" style="box-shadow: 0 0 10px #ff00ff40;"></div>
+    <div class="float-geo absolute top-[60%] right-[8%] w-12 h-12 border-2 border-pw-cyan opacity-20 rounded-full" style="animation-duration: 25s; box-shadow: 0 0 10px #00ffff40;"></div>
+    <div class="float-geo absolute top-[30%] left-[60%] w-16 h-16 border-2 border-pw-green opacity-20" style="animation-duration: 30s; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); box-shadow: 0 0 10px #39ff1440;"></div>
+    <div class="float-geo absolute bottom-[20%] left-[70%] w-24 h-24 border-2 border-pw-magenta opacity-15" style="animation-duration: 18s;"></div>
+    <div class="float-geo hidden md:block absolute top-[20%] right-[40%] w-10 h-10 border-2 border-pw-cyan opacity-25 rounded-full" style="animation-duration: 22s;"></div>
+
+    <!-- Hero content -->
+    <div class="relative z-10 w-full px-6 md:px-0 md:ml-[15%] mt-[35vh] max-w-xl">
+      <p class="font-mono text-[13px] text-pw-muted uppercase tracking-[0.06em] mb-4">// WELCOME TO THE GRID</p>
+      <h1 class="font-orbitron text-[clamp(32px,6vw,72px)] font-bold leading-[1.1] chrome-text flicker">
+        WARP YOUR<br>REALITY
+      </h1>
+      <p class="text-pw-text text-base mt-6 max-w-md leading-relaxed">
+        The creative platform that bridges the gap between imagination and execution. Build, deploy, and transform your digital projects at light speed.
+      </p>
+      <div class="mt-8 flex items-center gap-4">
+        <button class="btn-pw glitch-hover font-mono text-[13px] uppercase tracking-[0.06em] text-pw-magenta border-2 border-pw-magenta px-6 py-3" style="box-shadow: 0 0 8px rgba(255,0,255,0.3);">
+          JACK IN
+        </button>
+        <span class="font-mono text-[12px] text-pw-muted">FREE TIER AVAILABLE</span>
+      </div>
+    </div>
+
+    <!-- Right side: retro window mockup -->
+    <div class="hidden lg:block absolute top-[20vh] right-[8%] w-[35vw] max-w-lg">
+      <div class="window-chrome bg-pw-chrome px-3 py-2 flex items-center gap-2">
+        <div class="window-dots flex gap-1.5">
+          <span class="bg-pw-magenta" style="box-shadow: 0 0 4px #ff00ff;"></span>
+          <span class="bg-pw-cyan" style="box-shadow: 0 0 4px #00ffff;"></span>
+          <span class="bg-pw-green" style="box-shadow: 0 0 4px #39ff14;"></span>
+        </div>
+        <span class="font-mono text-[11px] text-pw-muted ml-2">pixel-warp.exe</span>
+      </div>
+      <div class="bg-pw-card border-2 border-pw-magenta p-6" style="box-shadow: 0 0 20px rgba(255,0,255,0.2);">
+        <div class="space-y-2">
+          <p class="font-mono text-[13px] text-pw-green">&gt; initializing pixel_warp v3.2.1...</p>
+          <p class="font-mono text-[13px] text-pw-cyan">&gt; loading modules [████████████] 100%</p>
+          <p class="font-mono text-[13px] text-pw-magenta">&gt; connecting to grid...</p>
+          <p class="font-mono text-[13px] text-pw-text">&gt; status: ONLINE</p>
+          <p class="font-mono text-[13px] text-pw-green">&gt; ready for input_</p>
+        </div>
+        <div class="mt-6 grid grid-cols-3 gap-3">
+          <div class="aspect-square bg-pw-dark border border-pw-magenta flex items-center justify-center" style="box-shadow: inset 0 0 10px rgba(255,0,255,0.15);">
+            <span class="text-pw-magenta text-2xl">&#9670;</span>
+          </div>
+          <div class="aspect-square bg-pw-dark border border-pw-cyan flex items-center justify-center" style="box-shadow: inset 0 0 10px rgba(0,255,255,0.15);">
+            <span class="text-pw-cyan text-2xl">&#9651;</span>
+          </div>
+          <div class="aspect-square bg-pw-dark border border-pw-green flex items-center justify-center" style="box-shadow: inset 0 0 10px rgba(57,255,20,0.15);">
+            <span class="text-pw-green text-2xl">&#9711;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider: magenta -> cyan -->
+  <div class="flex justify-center py-10">
+    <div class="w-[80%] h-px bg-pw-cyan" style="box-shadow: 0 0 12px #00ffff;"></div>
+  </div>
+
+  <!-- FEATURES: // FEATURES -->
+  <section id="features" class="relative px-6 md:px-12 lg:px-[15%] py-20 md:py-20">
+    <p class="font-mono text-[13px] text-pw-cyan uppercase tracking-[0.06em] mb-8 neon-cyan">// FEATURES</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-[55%_40%] gap-6">
+      <!-- Feature 1 -->
+      <div class="card-pw slide-left bg-pw-card border-2 border-pw-cyan p-8" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.2); border-top: 3px solid #00ffff;">
+        <span class="text-pw-cyan text-3xl mb-4 block">&#9670;</span>
+        <h3 class="font-orbitron text-[22px] font-bold text-pw-text neon-cyan mb-3">WARP ENGINE</h3>
+        <p class="text-[15px] text-[#d0d0d0] leading-relaxed">Transform your codebase at quantum speed. Our proprietary build pipeline processes changes in microseconds, not minutes.</p>
+      </div>
+      <!-- Feature 2 -->
+      <div class="card-pw slide-right bg-pw-card border-2 border-pw-cyan p-8 md:mt-12" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.2); border-top: 3px solid #00ffff;">
+        <span class="text-pw-cyan text-3xl mb-4 block">&#9651;</span>
+        <h3 class="font-orbitron text-[22px] font-bold text-pw-text neon-cyan mb-3">GRID SYNC</h3>
+        <p class="text-[15px] text-[#d0d0d0] leading-relaxed">Real-time collaboration across infinite dimensions. Every teammate sees every change the moment it happens.</p>
+      </div>
+      <!-- Feature 3 with window chrome -->
+      <div class="slide-left" style="animation-delay: 100ms;">
+        <div class="window-chrome bg-pw-chrome px-3 py-2 flex items-center gap-2">
+          <div class="window-dots flex gap-1.5">
+            <span class="bg-pw-magenta" style="box-shadow: 0 0 4px #ff00ff;"></span>
+            <span class="bg-pw-cyan" style="box-shadow: 0 0 4px #00ffff;"></span>
+            <span class="bg-pw-green" style="box-shadow: 0 0 4px #39ff14;"></span>
+          </div>
+          <span class="font-mono text-[11px] text-pw-muted ml-2">neural-map.sys</span>
+        </div>
+        <div class="card-pw bg-pw-card border-2 border-t-0 border-pw-cyan p-8" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.2);">
+          <span class="text-pw-cyan text-3xl mb-4 block">&#9711;</span>
+          <h3 class="font-orbitron text-[22px] font-bold text-pw-text neon-cyan mb-3">NEURAL MAP</h3>
+          <p class="text-[15px] text-[#d0d0d0] leading-relaxed">AI-powered code analysis that understands your intent. Not just autocomplete. Full comprehension.</p>
+        </div>
+      </div>
+      <!-- Feature 4 -->
+      <div class="card-pw slide-right bg-pw-card border-2 border-pw-cyan p-8 md:mt-12" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.2); border-top: 3px solid #00ffff; animation-delay: 100ms;">
+        <span class="text-pw-cyan text-3xl mb-4 block">&#11044;</span>
+        <h3 class="font-orbitron text-[22px] font-bold text-pw-text neon-cyan mb-3">VOID DEPLOY</h3>
+        <p class="text-[15px] text-[#d0d0d0] leading-relaxed">Ship to production with zero downtime. Deployments vanish into the void and materialize at edge nodes worldwide.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider: cyan -> green -->
+  <div class="flex justify-center py-10">
+    <div class="w-[80%] h-px bg-pw-green" style="box-shadow: 0 0 12px #39ff14;"></div>
+  </div>
+
+  <!-- SHOWCASE: horizontal scroll strip -->
+  <section id="showcase" class="relative py-16 md:py-20">
+    <p class="font-mono text-[13px] text-pw-green uppercase tracking-[0.06em] mb-8 neon-green px-6 md:px-12 lg:px-[15%]">&gt;&gt;&gt; TRANSMISSIONS</p>
+
+    <div class="flex gap-4 overflow-x-auto px-6 pb-6 snap-x snap-mandatory" style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+      <div class="snap-start flex-none w-[calc(100vw/1.2)] md:w-[calc(100vw/2)] lg:w-[calc(100vw/3.5)]">
+        <div class="card-pw bg-pw-card border-2 border-pw-green p-6 h-64" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+          <p class="font-mono text-[11px] text-pw-muted uppercase mb-3">TRANSMISSION 001</p>
+          <h4 class="font-orbitron text-lg font-bold text-pw-text neon-green mb-2">V3.2 RELEASE</h4>
+          <p class="text-sm text-[#d0d0d0]">New rendering engine delivers 4x performance gains. The grid has never been faster.</p>
+          <span class="font-mono text-[11px] text-pw-green mt-auto block pt-4">2026.02.01</span>
+        </div>
+      </div>
+      <div class="snap-start flex-none w-[calc(100vw/1.2)] md:w-[calc(100vw/2)] lg:w-[calc(100vw/3.5)]">
+        <div class="card-pw bg-pw-card border-2 border-pw-green p-6 h-64" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+          <p class="font-mono text-[11px] text-pw-muted uppercase mb-3">TRANSMISSION 002</p>
+          <h4 class="font-orbitron text-lg font-bold text-pw-text neon-green mb-2">PLUGIN SYSTEM</h4>
+          <p class="text-sm text-[#d0d0d0]">Extend the grid with community-built modules. Over 200 plugins already available.</p>
+          <span class="font-mono text-[11px] text-pw-green mt-auto block pt-4">2026.01.15</span>
+        </div>
+      </div>
+      <div class="snap-start flex-none w-[calc(100vw/1.2)] md:w-[calc(100vw/2)] lg:w-[calc(100vw/3.5)]">
+        <div class="card-pw bg-pw-card border-2 border-pw-green p-6 h-64" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+          <p class="font-mono text-[11px] text-pw-muted uppercase mb-3">TRANSMISSION 003</p>
+          <h4 class="font-orbitron text-lg font-bold text-pw-text neon-green mb-2">TEAM VAULTS</h4>
+          <p class="text-sm text-[#d0d0d0]">Encrypted collaboration spaces for your projects. Military-grade security, pixel-grade precision.</p>
+          <span class="font-mono text-[11px] text-pw-green mt-auto block pt-4">2025.12.28</span>
+        </div>
+      </div>
+      <div class="snap-start flex-none w-[calc(100vw/1.2)] md:w-[calc(100vw/2)] lg:w-[calc(100vw/3.5)]">
+        <div class="card-pw bg-pw-card border-2 border-pw-green p-6 h-64" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+          <p class="font-mono text-[11px] text-pw-muted uppercase mb-3">TRANSMISSION 004</p>
+          <h4 class="font-orbitron text-lg font-bold text-pw-text neon-green mb-2">DARK MODE V2</h4>
+          <p class="text-sm text-[#d0d0d0]">Even darker. We went deeper into the void and brought back a UI that practically glows.</p>
+          <span class="font-mono text-[11px] text-pw-green mt-auto block pt-4">2025.12.10</span>
+        </div>
+      </div>
+      <div class="snap-start flex-none w-[calc(100vw/1.2)] md:w-[calc(100vw/2)] lg:w-[calc(100vw/3.5)]">
+        <div class="card-pw bg-pw-card border-2 border-pw-green p-6 h-64" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+          <p class="font-mono text-[11px] text-pw-muted uppercase mb-3">TRANSMISSION 005</p>
+          <h4 class="font-orbitron text-lg font-bold text-pw-text neon-green mb-2">CLI TOOLS</h4>
+          <p class="text-sm text-[#d0d0d0]">Full terminal control. Pipe, chain, and execute from the command line like a true operator.</p>
+          <span class="font-mono text-[11px] text-pw-green mt-auto block pt-4">2025.11.20</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider: green -> magenta -->
+  <div class="flex justify-center py-10">
+    <div class="w-[80%] h-px bg-pw-magenta" style="box-shadow: 0 0 12px #ff00ff;"></div>
+  </div>
+
+  <!-- TESTIMONIALS: >>> WHAT THEY SAY -->
+  <section class="relative px-6 md:px-12 lg:px-[15%] py-16 md:py-20">
+    <p class="font-mono text-[13px] text-pw-green uppercase tracking-[0.06em] mb-10 neon-green">&gt;&gt;&gt; WHAT THEY SAY</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Testimonial 1 -->
+      <div class="card-pw bg-pw-card border-2 border-pw-magenta p-8" style="--glow-color: #ff00ff; box-shadow: 0 0 10px rgba(255,0,255,0.15);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full border-2 border-pw-magenta flex items-center justify-center" style="box-shadow: 0 0 8px rgba(255,0,255,0.3);">
+            <span class="text-pw-magenta font-bold">KL</span>
+          </div>
+        </div>
+        <p class="text-[22px] italic text-pw-text leading-snug border-l-4 border-pw-magenta pl-4" style="box-shadow: -4px 0 8px rgba(255,0,255,0.2);">
+          "Pixel Warp replaced three tools in our stack. Deploy times went from minutes to seconds."
+        </p>
+        <p class="font-mono text-[13px] text-pw-muted mt-4">Kai Lin. CTO, NeonGrid Labs</p>
+      </div>
+      <!-- Testimonial 2 -->
+      <div class="card-pw bg-pw-card border-2 border-pw-cyan p-8" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.15);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full border-2 border-pw-cyan flex items-center justify-center" style="box-shadow: 0 0 8px rgba(0,255,255,0.3);">
+            <span class="text-pw-cyan font-bold">SR</span>
+          </div>
+        </div>
+        <p class="text-[22px] italic text-pw-text leading-snug border-l-4 border-pw-cyan pl-4" style="box-shadow: -4px 0 8px rgba(0,255,255,0.2);">
+          "The neural map feature alone is worth the price. It understands context better than any tool I have used."
+        </p>
+        <p class="font-mono text-[13px] text-pw-muted mt-4">Sara Reeves. Lead Dev, Voidframe</p>
+      </div>
+      <!-- Testimonial 3 -->
+      <div class="card-pw bg-pw-card border-2 border-pw-green p-8" style="--glow-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.15);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full border-2 border-pw-green flex items-center justify-center" style="box-shadow: 0 0 8px rgba(57,255,20,0.3);">
+            <span class="text-pw-green font-bold">DM</span>
+          </div>
+        </div>
+        <p class="text-[22px] italic text-pw-text leading-snug border-l-4 border-pw-green pl-4" style="box-shadow: -4px 0 8px rgba(57,255,20,0.2);">
+          "We jacked in six months ago and never looked back. The grid sync is pure magic."
+        </p>
+        <p class="font-mono text-[13px] text-pw-muted mt-4">Diego Marquez. Founder, WarpStack</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section divider: back to magenta -->
+  <div class="flex justify-center py-10">
+    <div class="w-[80%] h-px bg-pw-magenta" style="box-shadow: 0 0 12px #ff00ff;"></div>
+  </div>
+
+  <!-- PRICING: TIER_SELECT -->
+  <section id="pricing" class="relative px-6 md:px-12 lg:px-[15%] py-16 md:py-20">
+    <p class="font-mono text-[13px] text-pw-magenta uppercase tracking-[0.06em] mb-10 neon-magenta">TIER_SELECT</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[900px]">
+      <!-- Free tier -->
+      <div class="w-full max-w-[280px] mx-auto md:mx-0">
+        <div class="window-chrome bg-pw-chrome px-3 py-2 flex items-center gap-2">
+          <div class="window-dots flex gap-1.5">
+            <span class="bg-pw-magenta"></span>
+            <span class="bg-pw-cyan"></span>
+            <span class="bg-pw-green"></span>
+          </div>
+          <span class="font-mono text-[11px] text-pw-muted ml-2">free.tier</span>
+        </div>
+        <div class="card-pw bg-pw-card border-2 border-t-0 border-pw-magenta p-8" style="--glow-color: #ff00ff; box-shadow: 0 0 10px rgba(255,0,255,0.1);">
+          <h4 class="font-orbitron text-lg font-bold text-pw-muted mb-4">OBSERVER</h4>
+          <p class="text-[36px] font-bold chrome-text leading-none mb-6">$0</p>
+          <ul class="space-y-2 text-sm text-[#d0d0d0]">
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> 1 project</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> 500MB storage</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Community support</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Basic analytics</li>
+          </ul>
+          <button class="btn-pw glitch-hover w-full mt-6 font-mono text-[13px] uppercase tracking-wider text-pw-magenta border-2 border-pw-magenta py-3" style="box-shadow: 0 0 8px rgba(255,0,255,0.2);">
+            ENTER
+          </button>
+        </div>
+      </div>
+
+      <!-- Pro tier (recommended) -->
+      <div class="w-full max-w-[280px] mx-auto md:mx-0">
+        <div class="window-chrome bg-pw-chrome px-3 py-2 flex items-center gap-2">
+          <div class="window-dots flex gap-1.5">
+            <span class="bg-pw-magenta"></span>
+            <span class="bg-pw-cyan"></span>
+            <span class="bg-pw-green"></span>
+          </div>
+          <span class="font-mono text-[11px] text-pw-muted ml-2">pro.tier [RECOMMENDED]</span>
+        </div>
+        <div class="card-pw bg-pw-card border-2 border-t-0 p-8 hue-cycle" style="border-color: #ff00ff; box-shadow: 0 0 15px rgba(255,0,255,0.3);">
+          <h4 class="font-orbitron text-lg font-bold text-pw-text mb-4">OPERATOR</h4>
+          <p class="text-[36px] font-bold chrome-text leading-none mb-6">$29</p>
+          <ul class="space-y-2 text-sm text-[#d0d0d0]">
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Unlimited projects</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> 50GB storage</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Neural map access</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Priority support</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Team vaults (3)</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Advanced analytics</li>
+          </ul>
+          <button class="btn-pw glitch-hover w-full mt-6 font-mono text-[13px] uppercase tracking-wider text-pw-dark bg-pw-magenta border-2 border-pw-magenta py-3 font-bold" style="box-shadow: 0 0 12px rgba(255,0,255,0.4);">
+            ACTIVATE
+          </button>
+        </div>
+      </div>
+
+      <!-- Enterprise tier -->
+      <div class="w-full max-w-[280px] mx-auto md:mx-0">
+        <div class="window-chrome bg-pw-chrome px-3 py-2 flex items-center gap-2">
+          <div class="window-dots flex gap-1.5">
+            <span class="bg-pw-magenta"></span>
+            <span class="bg-pw-cyan"></span>
+            <span class="bg-pw-green"></span>
+          </div>
+          <span class="font-mono text-[11px] text-pw-muted ml-2">enterprise.tier</span>
+        </div>
+        <div class="card-pw bg-pw-card border-2 border-t-0 border-pw-cyan p-8" style="--glow-color: #00ffff; box-shadow: 0 0 10px rgba(0,255,255,0.1);">
+          <h4 class="font-orbitron text-lg font-bold text-pw-text mb-4">ARCHITECT</h4>
+          <p class="text-[36px] font-bold chrome-text leading-none mb-6">$99</p>
+          <ul class="space-y-2 text-sm text-[#d0d0d0]">
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Everything in Pro</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Unlimited storage</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> SSO + SAML</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Dedicated support</li>
+            <li class="flex items-center gap-2"><span class="text-pw-green">&#10003;</span> Custom integrations</li>
+          </ul>
+          <button class="btn-pw glitch-hover w-full mt-6 font-mono text-[13px] uppercase tracking-wider text-pw-cyan border-2 border-pw-cyan py-3" style="box-shadow: 0 0 8px rgba(0,255,255,0.2);">
+            UPGRADE NOW
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact" class="relative border-t border-pw-magenta px-6 md:px-12 lg:px-[15%] py-12" style="box-shadow: 0 -1px 8px rgba(255,0,255,0.2); background: #0a001a;">
+    <div class="hue-cycle w-full h-px mb-8" style="background: #ff00ff; box-shadow: 0 0 8px #ff00ff;"></div>
+    <div class="flex flex-col md:flex-row justify-between gap-8">
+      <div>
+        <a href="#" class="font-orbitron text-lg font-bold chrome-text tracking-wider">PIXEL WARP</a>
+        <p class="font-mono text-[13px] text-pw-muted mt-2">Warp your reality. Build the future.</p>
+      </div>
+      <div class="flex gap-12">
+        <div class="space-y-2">
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-magenta">SYSTEMS</a>
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-cyan">TRANSMISSIONS</a>
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-green">PRICING.EXE</a>
+        </div>
+        <div class="space-y-2">
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-magenta">DOCS://</a>
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-cyan">STATUS</a>
+          <a href="#" class="link-pw font-mono text-[13px] text-pw-muted block hover:text-pw-green">CONTACT://</a>
+        </div>
+      </div>
+    </div>
+    <div class="mt-8 pt-4 border-t border-pw-chrome">
+      <p class="font-mono text-[12px] text-pw-muted">&copy; 2026 PIXEL WARP SYSTEMS. ALL RIGHTS RESERVED.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll behavior
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > window.innerHeight * 0.8) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+
+    // Scroll animation with IntersectionObserver
+    const slideObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+          slideObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.slide-left, .slide-right').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      slideObserver.observe(el);
+    });
+
+    // Section rule flicker on enter
+    const ruleObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target.querySelector('div');
+          if (el) {
+            el.style.animation = 'ruleFlicker 0.1s linear';
+            setTimeout(() => { el.style.animation = ''; }, 100);
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.flex.justify-center.py-10').forEach(el => {
+      ruleObserver.observe(el);
+    });
+  </script>
+</body>
+</html>
