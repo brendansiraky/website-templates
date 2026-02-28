@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClearWave Pool Services - Crystal-Clear Pools, Guaranteed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['DM Sans', 'sans-serif'] },
+          colors: {
+            teal: {
+              DEFAULT: '#0d9488',
+              dark: '#0f766e',
+              deeper: '#115e59',
+              footer: '#134e4a',
+            },
+            cyan: '#06b6d4',
+            gold: '#fbbf24',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: #0f172a; }
+
+    /* Shimmer on hero image */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) rotate(25deg); }
+      100% { transform: translateX(200%) rotate(25deg); }
+    }
+    .hero-shimmer::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.10) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.10) 55%, transparent 60%);
+      animation: shimmer 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Phone CTA pulse */
+    @keyframes phonePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(6,182,212,0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(6,182,212,0); }
+    }
+    .phone-pulse { animation: phonePulse 2s ease-in-out infinite; }
+
+    /* Scroll-triggered entrance */
+    .reveal {
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Frosted glass card */
+    .glass-card {
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      background: rgba(255,255,255,0.60);
+      border: 1px solid rgba(255,255,255,0.40);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(6,182,212,0.10);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(6,182,212,0.18);
+      border-color: rgba(255,255,255,0.50);
+    }
+
+    /* Hero glass panel */
+    .hero-glass {
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 20px;
+    }
+
+    /* Pill button */
+    .btn-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 32px;
+      background: #0d9488; color: #fff;
+      border-radius: 999px;
+      font-size: 16px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.02em;
+      border: none; cursor: pointer;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.1s ease;
+    }
+    .btn-pill:hover { background: #0f766e; box-shadow: 0 4px 20px rgba(13,148,136,0.30); }
+    .btn-pill:active { background: #115e59; transform: translateY(1px); }
+    .btn-pill:focus-visible { outline: 2px solid #06b6d4; outline-offset: 3px; }
+
+    /* Outlined pill */
+    .btn-pill-outline {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 32px;
+      background: transparent; color: #0d9488;
+      border: 2px solid #0d9488;
+      border-radius: 999px;
+      font-size: 16px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-pill-outline:hover { background: #0d9488; color: #fff; box-shadow: 0 4px 20px rgba(13,148,136,0.30); }
+
+    /* Form inputs */
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13,148,136,0.10);
+    }
+
+    /* Nav scroll state */
+    .nav-scrolled {
+      background: rgba(255,255,255,0.90) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-bottom: 1px solid rgba(6,182,212,0.10) !important;
+    }
+    .nav-scrolled .nav-link, .nav-scrolled .nav-logo { color: #0f172a !important; }
+    .nav-scrolled .nav-phone { color: #0d9488 !important; }
+
+    /* Caustic light pattern */
+    .caustic-bg {
+      position: relative;
+    }
+    .caustic-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(6,182,212,0.06) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 30%, rgba(6,182,212,0.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Before-after slider */
+    .ba-slider { position: relative; overflow: hidden; border-radius: 12px; cursor: col-resize; user-select: none; }
+    .ba-slider .ba-after { position: absolute; inset: 0; }
+    .ba-slider .ba-after img { width: 100%; height: 100%; object-fit: cover; }
+    .ba-slider .ba-before { position: relative; z-index: 1; overflow: hidden; }
+    .ba-slider .ba-before img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-slider .ba-handle {
+      position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; z-index: 3;
+      cursor: col-resize;
+    }
+    .ba-slider .ba-handle::after {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px; height: 48px;
+      background: #0d9488; border-radius: 50%;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.20);
+      transition: transform 0.2s ease;
+    }
+    .ba-slider .ba-handle:hover::after { transform: translate(-50%, -50%) scale(1.1); }
+    .ba-label {
+      position: absolute; top: 12px; padding: 4px 12px;
+      font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #fff; background: rgba(0,0,0,0.45); border-radius: 6px; z-index: 4;
+    }
+
+    /* Aqua gradient sections */
+    .aqua-gradient { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 30%, #a5f3fc 60%, #67e8f9 100%); }
+    .aqua-light { background: linear-gradient(180deg, #ecfeff 0%, #f0fdfa 100%); }
+
+    /* Star rating */
+    .star-filled { color: #fbbf24; }
+
+    /* Mobile nav panel */
+    .mobile-panel {
+      display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 49;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(255,255,255,0.92);
+      border-bottom: 1px solid rgba(6,182,212,0.1);
+      padding: 24px; transform: translateY(-10px); opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .mobile-panel.open { display: flex; flex-direction: column; transform: translateY(0); opacity: 1; }
+
+    /* Section transition fade */
+    .section-fade-bottom {
+      position: relative;
+    }
+    .section-fade-bottom::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+      background: linear-gradient(to bottom, transparent, #ecfeff);
+      pointer-events: none;
+    }
+
+    /* Featured card accent */
+    .card-featured { border-top: 3px solid #0d9488; }
+
+    /* Urgency badge */
+    .urgency-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px;
+      background: rgba(251,191,36,0.15);
+      color: #92400e;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-nav { display: none !important; }
+      .mobile-toggle { display: flex !important; }
+    }
+    @media (min-width: 769px) {
+      .mobile-toggle { display: none !important; }
+      .mobile-panel { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="height: 64px; background: transparent; border-bottom: 1px solid transparent;">
+    <div class="max-w-[1140px] mx-auto px-6 h-full flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="nav-logo flex items-center gap-2 text-white transition-colors duration-300" style="font-size: 18px; font-weight: 700;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #06b6d4;"><path d="M12 2C12 2 8 6 8 10a4 4 0 0 0 8 0c0-4-4-8-4-8z"/><path d="M12 22v-6"/><circle cx="12" cy="18" r="2"/></svg>
+        ClearWave Pools
+      </a>
+
+      <!-- Desktop links -->
+      <div class="desktop-nav hidden md:flex items-center" style="gap: 32px;">
+        <a href="#services" class="nav-link text-white transition-colors duration-200 hover:text-teal-400" style="font-size: 14px; font-weight: 500;">Services</a>
+        <a href="#before-after" class="nav-link text-white transition-colors duration-200 hover:text-teal-400" style="font-size: 14px; font-weight: 500;">Before &amp; After</a>
+        <a href="#reviews" class="nav-link text-white transition-colors duration-200 hover:text-teal-400" style="font-size: 14px; font-weight: 500;">Reviews</a>
+        <a href="#service-areas" class="nav-link text-white transition-colors duration-200 hover:text-teal-400" style="font-size: 14px; font-weight: 500;">Service Areas</a>
+        <a href="#contact" class="nav-link text-white transition-colors duration-200 hover:text-teal-400" style="font-size: 14px; font-weight: 500;">Contact</a>
+      </div>
+
+      <!-- Phone + CTA -->
+      <div class="flex items-center gap-4">
+        <a href="tel:5551234567" class="nav-phone flex items-center gap-1.5 text-white transition-colors duration-200" style="font-size: 15px; font-weight: 600;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="hidden sm:inline">(555) 123-4567</span>
+        </a>
+        <a href="#contact" class="btn-pill hidden sm:inline-flex" style="padding: 10px 24px; font-size: 14px;">Free Quote</a>
+        <!-- Mobile toggle -->
+        <button id="mobileToggle" class="mobile-toggle items-center justify-center text-white" style="width: 40px; height: 40px; background: none; border: none; cursor: pointer;" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile panel -->
+  <div id="mobilePanel" class="mobile-panel">
+    <a href="tel:5551234567" class="flex items-center gap-2 text-lg font-bold mb-4" style="color: #0d9488;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Call (555) 123-4567
+    </a>
+    <a href="#services" class="py-3 text-base font-medium text-slate-700 border-b border-slate-100">Services</a>
+    <a href="#before-after" class="py-3 text-base font-medium text-slate-700 border-b border-slate-100">Before &amp; After</a>
+    <a href="#reviews" class="py-3 text-base font-medium text-slate-700 border-b border-slate-100">Reviews</a>
+    <a href="#service-areas" class="py-3 text-base font-medium text-slate-700 border-b border-slate-100">Service Areas</a>
+    <a href="#contact" class="py-3 text-base font-medium text-slate-700 mb-4">Contact</a>
+    <a href="#contact" class="btn-pill text-center">Get a Free Quote</a>
+  </div>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="relative overflow-hidden hero-shimmer" style="min-height: 100vh;">
+    <!-- Background image -->
+    <div class="absolute inset-0">
+      <img src="https://images.unsplash.com/photo-1572331165267-854da2b021b1?q=80&w=2070&auto=format&fit=crop" alt="Crystal clear swimming pool" class="w-full h-full object-cover" style="filter: brightness(1.05) contrast(1.05);">
+      <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.25) 100%);"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 max-w-[1140px] mx-auto px-6 flex items-center" style="min-height: 100vh; padding-top: 96px; padding-bottom: 48px;">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Frosted glass panel -->
+        <div class="lg:col-span-7 hero-glass" style="padding: 48px;">
+          <h1 style="font-size: 44px; font-weight: 700; line-height: 1.2; color: #0f172a;">Crystal-Clear Pools, Guaranteed.</h1>
+          <p class="mt-4" style="font-size: 18px; font-weight: 400; line-height: 1.5; color: #334155;">
+            Professional pool cleaning, maintenance, and renovation services you can count on. Serving Clearwater and surrounding communities.
+          </p>
+
+          <!-- Phone number -->
+          <a href="tel:5551234567" class="phone-pulse inline-flex items-center gap-2 mt-6 rounded-full" style="font-size: 28px; font-weight: 700; color: #0d9488; padding: 4px 8px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            (555) 123-4567
+          </a>
+
+          <!-- Quick quote form -->
+          <form class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4" onsubmit="return false;">
+            <div>
+              <label class="block mb-1" style="font-size: 13px; font-weight: 500; color: #475569;">Your Name</label>
+              <input type="text" class="form-input" placeholder="John Smith">
+            </div>
+            <div>
+              <label class="block mb-1" style="font-size: 13px; font-weight: 500; color: #475569;">Phone Number</label>
+              <input type="tel" class="form-input" placeholder="(555) 000-0000">
+            </div>
+            <div>
+              <label class="block mb-1" style="font-size: 13px; font-weight: 500; color: #475569;">Service Needed</label>
+              <select class="form-input" style="appearance: auto;">
+                <option value="">Select...</option>
+                <option>Weekly Maintenance</option>
+                <option>One-Time Cleanup</option>
+                <option>Equipment Repair</option>
+                <option>Pool Renovation</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="btn-pill w-full sm:w-auto">Get My Free Quote</button>
+            </div>
+          </form>
+
+          <!-- Urgency badge -->
+          <div class="mt-4">
+            <span class="urgency-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6z"/><rect x="11" y="10" width="2" height="4"/><rect x="11" y="16" width="2" height="2"/></svg>
+              Same-Day Service Available
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust badges -->
+    <div class="absolute bottom-20 left-0 right-0 z-10">
+      <div class="max-w-[1140px] mx-auto px-6">
+        <div class="flex flex-wrap items-center gap-6 md:gap-8">
+          <div class="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="text-white" style="font-size: 13px; font-weight: 600;">5-Star Google Rating</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10" stroke="white" stroke-width="2" fill="none"/></svg>
+            <span class="text-white" style="font-size: 13px; font-weight: 600;">Licensed &amp; Insured</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="text-white" style="font-size: 13px; font-weight: 600;">Family Owned Since 2003</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="text-white" style="font-size: 13px; font-weight: 600;">20+ Years Experience</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICE AREA STRIP ===================== -->
+  <div style="background: #0d9488; padding: 16px 0;">
+    <div class="max-w-[1140px] mx-auto px-6 text-center">
+      <p class="text-white" style="font-size: 15px; font-weight: 500;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block mr-1 -mt-0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Proudly Serving Clearwater, Palm Harbor, Dunedin, Safety Harbor, and Surrounding Areas
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== SERVICES ===================== -->
+  <section id="services" class="relative section-fade-bottom" style="background: #ffffff; padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a; line-height: 1.2;">Pool Cleaning Clearwater Trusts</h2>
+        <p class="mt-3 mx-auto" style="max-width: 560px; font-size: 16px; color: #334155; line-height: 1.6;">
+          From weekly maintenance to full renovations, we keep your pool sparkling all year round.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card 1 - Featured -->
+        <div class="glass-card card-featured p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M2 19c6.667-6 13.333 0 20-6"/><path d="M9 3v4M15 3v4"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">Weekly Maintenance</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Regular chemical balancing, skimming, brushing, and filter cleaning to keep your water pristine week after week.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="glass-card p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C12 2 8 6 8 10a4 4 0 0 0 8 0c0-4-4-8-4-8z"/><path d="M12 22v-6"/><path d="M8 18h8"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">One-Time Cleanup</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Green pool rescue, storm debris removal, and deep cleaning to restore your pool to a swim-ready state fast.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="glass-card p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">Equipment Repair</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Pump, filter, heater, and automation system diagnostics and repair by certified pool technicians.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="glass-card p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">Pool Inspections</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Comprehensive inspections for home buyers, sellers, and property managers with detailed written reports.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="glass-card p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">Salt System Install</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Upgrade to a saltwater system for softer water, lower chemical costs, and a more natural swimming experience.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="glass-card p-8 reveal">
+          <div class="mb-4" style="color: #0d9488;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #0f172a;">Full Renovation</h3>
+          <p class="mt-2" style="font-size: 15px; color: #475569; line-height: 1.6;">
+            Resurface, retile, and redesign your pool and deck for a brand-new look and decades more enjoyment.
+          </p>
+          <a href="#contact" class="inline-block mt-4 transition-colors duration-200 hover:underline" style="font-size: 14px; font-weight: 600; color: #0d9488;">Learn More &rarr;</a>
+        </div>
+      </div>
+
+      <div class="text-center mt-12 reveal">
+        <a href="#contact" class="btn-pill">Get Your Free Quote</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BEFORE & AFTER ===================== -->
+  <section id="before-after" class="aqua-light caustic-bg relative" style="padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a;">See the Difference</h2>
+        <p class="mt-3 mx-auto" style="max-width: 520px; font-size: 16px; color: #334155; line-height: 1.6;">
+          From murky green to crystal clear -- our transformations speak for themselves.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Slider 1 -->
+        <div class="reveal">
+          <div class="ba-slider" data-ba-slider style="aspect-ratio: 4/3;">
+            <div class="ba-after">
+              <img src="https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?q=80&w=2070&auto=format&fit=crop" alt="Pool after cleaning - crystal clear water">
+            </div>
+            <div class="ba-before" style="width: 50%;">
+              <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=2070&auto=format&fit=crop" alt="Pool before cleaning" style="filter: hue-rotate(80deg) saturate(0.6) brightness(0.85);">
+              <span class="ba-label" style="left: 12px;">Before</span>
+            </div>
+            <div class="ba-handle" style="left: 50%;"></div>
+            <span class="ba-label" style="right: 12px;">After</span>
+          </div>
+          <p class="mt-3 text-center" style="font-size: 14px; color: #64748b;">Green pool rescue in Palm Harbor - completed in 48 hours</p>
+        </div>
+
+        <!-- Slider 2 -->
+        <div class="reveal">
+          <div class="ba-slider" data-ba-slider style="aspect-ratio: 4/3;">
+            <div class="ba-after">
+              <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2070&auto=format&fit=crop" alt="Renovated pool with clear blue water">
+            </div>
+            <div class="ba-before" style="width: 50%;">
+              <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2070&auto=format&fit=crop" alt="Pool before renovation" style="filter: sepia(0.5) saturate(0.4) brightness(0.7);">
+              <span class="ba-label" style="left: 12px;">Before</span>
+            </div>
+            <div class="ba-handle" style="left: 50%;"></div>
+            <span class="ba-label" style="right: 12px;">After</span>
+          </div>
+          <p class="mt-3 text-center" style="font-size: 14px; color: #64748b;">Full resurface and tile renovation in Clearwater</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHY CHOOSE US ===================== -->
+  <section style="background: #ffffff; padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a;">Why Clearwater Chooses ClearWave</h2>
+        <p class="mt-3 mx-auto" style="max-width: 520px; font-size: 16px; color: #334155; line-height: 1.6;">
+          We are not just another pool company. Here is what sets us apart.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="text-center reveal">
+          <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #ecfeff, #cffafe);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 style="font-size: 18px; font-weight: 600; color: #0f172a;">Fully Insured</h3>
+          <p class="mt-2" style="font-size: 14px; color: #475569; line-height: 1.6;">$2M liability coverage for complete peace of mind on every job.</p>
+        </div>
+        <div class="text-center reveal">
+          <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #ecfeff, #cffafe);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          </div>
+          <h3 style="font-size: 18px; font-weight: 600; color: #0f172a;">CPO Certified</h3>
+          <p class="mt-2" style="font-size: 14px; color: #475569; line-height: 1.6;">Every technician is Certified Pool Operator trained and background checked.</p>
+        </div>
+        <div class="text-center reveal">
+          <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #ecfeff, #cffafe);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <h3 style="font-size: 18px; font-weight: 600; color: #0f172a;">Reliable Schedule</h3>
+          <p class="mt-2" style="font-size: 14px; color: #475569; line-height: 1.6;">Same tech, same day, every week. Consistent service you can set your watch by.</p>
+        </div>
+        <div class="text-center reveal">
+          <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #ecfeff, #cffafe);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3 style="font-size: 18px; font-weight: 600; color: #0f172a;">Satisfaction Guarantee</h3>
+          <p class="mt-2" style="font-size: 14px; color: #475569; line-height: 1.6;">Not happy with our work? We will come back and make it right, free of charge.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TESTIMONIALS ===================== -->
+  <section id="reviews" class="aqua-light caustic-bg relative" style="padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a;">What Your Neighbors Are Saying</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Testimonial 1 -->
+        <div class="glass-card p-8 reveal">
+          <div class="flex gap-1 mb-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p style="font-size: 17px; font-weight: 400; font-style: italic; color: #1e293b; line-height: 1.6;">
+            "ClearWave turned our neglected green pool into a sparkling oasis in just two days. Their team was professional, punctual, and incredibly thorough. We have been on weekly service ever since and could not be happier."
+          </p>
+          <div class="mt-4">
+            <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Sarah M.</p>
+            <p style="font-size: 13px; color: #64748b;">Countryside, Clearwater</p>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="glass-card p-8 reveal">
+          <div class="flex gap-1 mb-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p style="font-size: 17px; font-weight: 400; font-style: italic; color: #1e293b; line-height: 1.6;">
+            "Best pool service in the area, hands down. Mike comes every Thursday like clockwork and always leaves a service report. Our pool has never looked better. Worth every penny."
+          </p>
+          <div class="mt-4">
+            <p style="font-size: 15px; font-weight: 600; color: #0f172a;">David &amp; Lisa K.</p>
+            <p style="font-size: 13px; color: #64748b;">East Lake, Palm Harbor</p>
+          </div>
+        </div>
+
+        <!-- Stat callout -->
+        <div class="md:col-span-2 text-center py-8 reveal">
+          <p style="font-size: 48px; font-weight: 700; color: #0d9488;">500+</p>
+          <p style="font-size: 18px; font-weight: 500; color: #334155;">Pools Serviced Across Pinellas County</p>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="glass-card p-8 reveal">
+          <div class="flex gap-1 mb-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p style="font-size: 17px; font-weight: 400; font-style: italic; color: #1e293b; line-height: 1.6;">
+            "We called for an emergency pump replacement and they had a technician out the same day. The new system is whisper-quiet and our energy bill dropped noticeably. Fantastic service from start to finish."
+          </p>
+          <div class="mt-4">
+            <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Tom R.</p>
+            <p style="font-size: 13px; color: #64748b;">Safety Harbor</p>
+          </div>
+        </div>
+
+        <!-- Testimonial 4 -->
+        <div class="glass-card p-8 reveal">
+          <div class="flex gap-1 mb-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p style="font-size: 17px; font-weight: 400; font-style: italic; color: #1e293b; line-height: 1.6;">
+            "After trying three other pool companies, ClearWave is the only one that consistently delivers. Communication is great -- they text before arriving and send photos after each visit. Highly recommend."
+          </p>
+          <div class="mt-4">
+            <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Jennifer P.</p>
+            <p style="font-size: 13px; color: #64748b;">Dunedin</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review badges -->
+      <div class="flex flex-wrap items-center justify-center gap-8 mt-12 reveal">
+        <div class="flex items-center gap-2 opacity-60">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#475569"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span style="font-size: 14px; font-weight: 600; color: #475569;">Google Reviews</span>
+        </div>
+        <div class="flex items-center gap-2 opacity-60">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#475569"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <span style="font-size: 14px; font-weight: 600; color: #475569;">BBB Accredited</span>
+        </div>
+        <div class="flex items-center gap-2 opacity-60">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#475569"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <span style="font-size: 14px; font-weight: 600; color: #475569;">Nextdoor Favorite</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRICING TIERS ===================== -->
+  <section style="background: #ffffff; padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a;">Simple, Transparent Service Plans</h2>
+        <p class="mt-3 mx-auto" style="max-width: 520px; font-size: 16px; color: #334155; line-height: 1.6;">
+          Choose the plan that fits your pool. Every plan includes a free initial assessment.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Tier 1 -->
+        <div class="rounded-2xl p-8 border reveal" style="border-color: #e2e8f0;">
+          <p class="uppercase tracking-wider mb-2" style="font-size: 14px; font-weight: 600; color: #0d9488;">Weekly Maintenance</p>
+          <p style="font-size: 15px; color: #475569; line-height: 1.6;">Hands-off pool care. We handle everything so you just enjoy the water.</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Chemical testing &amp; balancing
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Surface skimming &amp; brushing
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Filter cleaning &amp; basket emptying
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Weekly service report with photos
+            </li>
+          </ul>
+          <a href="tel:5551234567" class="btn-pill-outline w-full text-center mt-8">Call for Pricing</a>
+        </div>
+
+        <!-- Tier 2 - Featured -->
+        <div class="rounded-2xl p-8 text-white reveal" style="background: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);">
+          <p class="uppercase tracking-wider mb-2" style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.85);">One-Time Cleanup</p>
+          <p style="font-size: 15px; color: rgba(255,255,255,0.9); line-height: 1.6;">Green pool rescue, storm recovery, or a deep clean before pool season begins.</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-2" style="font-size: 14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Complete drain &amp; acid wash available
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Algae treatment &amp; shock
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Equipment inspection &amp; diagnostics
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Same-day and next-day scheduling
+            </li>
+          </ul>
+          <a href="#contact" class="inline-flex items-center justify-center w-full text-center mt-8 rounded-full font-semibold uppercase tracking-wide transition-all duration-200" style="padding: 14px 32px; font-size: 16px; background: #fff; color: #0d9488; border-radius: 999px; letter-spacing: 0.02em;">Get a Quote</a>
+        </div>
+
+        <!-- Tier 3 -->
+        <div class="rounded-2xl p-8 border reveal" style="border-color: #e2e8f0;">
+          <p class="uppercase tracking-wider mb-2" style="font-size: 14px; font-weight: 600; color: #0d9488;">Full Renovation</p>
+          <p style="font-size: 15px; color: #475569; line-height: 1.6;">Transform your pool with new surfaces, tile, coping, and deck finishes.</p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Plaster, pebble, or quartz resurface
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Waterline tile replacement
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Deck resurfacing &amp; pavers
+            </li>
+            <li class="flex items-start gap-2" style="font-size: 14px; color: #334155;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+              LED lighting &amp; automation upgrades
+            </li>
+          </ul>
+          <a href="tel:5551234567" class="btn-pill-outline w-full text-center mt-8">Call for Pricing</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICE AREAS ===================== -->
+  <section id="service-areas" class="aqua-light caustic-bg relative" style="padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6 relative z-10">
+      <div class="text-center mb-12 reveal">
+        <h2 style="font-size: 36px; font-weight: 700; color: #0f172a;">Serving Clearwater and Beyond</h2>
+        <p class="mt-3 mx-auto" style="max-width: 520px; font-size: 16px; color: #334155; line-height: 1.6;">
+          Our service technicians cover all of Pinellas County and surrounding areas.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 reveal">
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Clearwater</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Palm Harbor</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Dunedin</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Safety Harbor</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Tarpon Springs</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Oldsmar</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">Largo</p>
+        </div>
+        <div class="glass-card p-5 text-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" class="mx-auto mb-2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p style="font-size: 15px; font-weight: 600; color: #0f172a;">East Lake</p>
+        </div>
+      </div>
+
+      <p class="text-center mt-6 reveal" style="font-size: 14px; color: #64748b;">
+        Don't see your area? Give us a call -- we likely service your neighborhood too.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== FINAL CTA ===================== -->
+  <section id="contact" style="background: #0d9488; padding: 80px 0;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center reveal">
+        <h2 class="text-white" style="font-size: 36px; font-weight: 700; line-height: 1.2;">Ready for a Crystal-Clear Pool?</h2>
+        <p class="mt-4 mx-auto" style="max-width: 480px; font-size: 17px; color: rgba(255,255,255,0.85); line-height: 1.6;">
+          Get a free, no-obligation quote today. Most customers are scheduled within 48 hours.
+        </p>
+
+        <a href="tel:5551234567" class="phone-pulse inline-flex items-center gap-3 mt-8 rounded-full" style="font-size: 32px; font-weight: 700; color: #ffffff; padding: 8px 16px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          (555) 123-4567
+        </a>
+
+        <div class="mt-4">
+          <span class="urgency-badge" style="background: rgba(251,191,36,0.2); color: #fef3c7;">
+            Book This Week, Save 10%
+          </span>
+        </div>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#" class="inline-flex items-center justify-center rounded-full font-semibold uppercase tracking-wide transition-all duration-200" style="padding: 14px 32px; font-size: 16px; background: #fff; color: #0d9488; border-radius: 999px; letter-spacing: 0.02em;">Schedule a Cleaning</a>
+          <a href="#" class="inline-flex items-center justify-center rounded-full font-semibold uppercase tracking-wide transition-all duration-200" style="padding: 14px 32px; font-size: 16px; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.5); border-radius: 999px; letter-spacing: 0.02em;">See Our Work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="background: #134e4a;">
+    <!-- Pre-footer CTA strip -->
+    <div style="background: rgba(255,255,255,0.06); padding: 20px 0;">
+      <div class="max-w-[1140px] mx-auto px-6 text-center">
+        <p style="font-size: 16px; font-weight: 500; color: #99f6e4;">
+          Ready for a Crystal-Clear Pool? Call <a href="tel:5551234567" class="underline font-bold text-white">(555) 123-4567</a> or <a href="#contact" class="underline font-bold text-white">Get a Free Quote</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 56px 0 40px;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <!-- Column 1: Services -->
+        <div>
+          <h4 class="text-white mb-4" style="font-size: 16px; font-weight: 600;">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Weekly Maintenance</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">One-Time Cleanup</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Equipment Repair</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Pool Inspections</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Salt Systems</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Pool Renovation</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Service Areas -->
+        <div>
+          <h4 class="text-white mb-4" style="font-size: 16px; font-weight: 600;">Service Areas</h4>
+          <ul class="space-y-2">
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Clearwater</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Palm Harbor</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Dunedin</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Safety Harbor</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Tarpon Springs</a></li>
+            <li><a href="#" style="font-size: 14px; color: #99f6e4;" class="hover:text-white transition-colors duration-200">Largo &amp; Oldsmar</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: About -->
+        <div>
+          <h4 class="text-white mb-4" style="font-size: 16px; font-weight: 600;">About ClearWave</h4>
+          <ul class="space-y-2">
+            <li style="font-size: 14px; color: #99f6e4;">Family owned &amp; operated since 2003</li>
+            <li style="font-size: 14px; color: #99f6e4;">FL License #CPC-1458392</li>
+            <li style="font-size: 14px; color: #99f6e4;">$2M General Liability Insurance</li>
+            <li style="font-size: 14px; color: #99f6e4;">CPO Certified Technicians</li>
+            <li style="font-size: 14px; color: #99f6e4;">BBB Accredited A+ Rating</li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Contact -->
+        <div>
+          <h4 class="text-white mb-4" style="font-size: 16px; font-weight: 600;">Contact</h4>
+          <a href="tel:5551234567" class="flex items-center gap-2 mb-3 text-white font-bold" style="font-size: 20px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            (555) 123-4567
+          </a>
+          <p style="font-size: 14px; color: #99f6e4;">info@clearwavepools.com</p>
+          <p class="mt-2" style="font-size: 14px; color: #99f6e4;">123 Gulf Blvd, Suite 4<br>Clearwater, FL 33767</p>
+          <p class="mt-2" style="font-size: 14px; color: #99f6e4;">Mon-Fri: 7am - 6pm<br>Sat: 8am - 2pm</p>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4" style="border-top: 1px solid rgba(153,246,228,0.15);">
+        <p style="font-size: 13px; color: rgba(153,246,228,0.6);">&copy; 2026 ClearWave Pool Services. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" style="font-size: 13px; color: rgba(153,246,228,0.6);" class="hover:text-white transition-colors duration-200">Privacy Policy</a>
+          <a href="#" style="font-size: 13px; color: rgba(153,246,228,0.6);" class="hover:text-white transition-colors duration-200">Terms of Service</a>
+          <a href="#" style="font-size: 13px; color: rgba(153,246,228,0.6);" class="hover:text-white transition-colors duration-200">Sitemap</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    // Nav scroll behavior
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > window.innerHeight * 0.8) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+
+    // Mobile menu toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobilePanel = document.getElementById('mobilePanel');
+    mobileToggle.addEventListener('click', () => {
+      mobilePanel.classList.toggle('open');
+    });
+    // Close mobile panel on link click
+    mobilePanel.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobilePanel.classList.remove('open'));
+    });
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // Before-after slider
+    document.querySelectorAll('[data-ba-slider]').forEach(slider => {
+      const before = slider.querySelector('.ba-before');
+      const handle = slider.querySelector('.ba-handle');
+      let isDragging = false;
+
+      const updatePosition = (x) => {
+        const rect = slider.getBoundingClientRect();
+        let pct = ((x - rect.left) / rect.width) * 100;
+        pct = Math.max(5, Math.min(95, pct));
+        before.style.width = pct + '%';
+        handle.style.left = pct + '%';
+      };
+
+      slider.addEventListener('mousedown', (e) => { isDragging = true; updatePosition(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (isDragging) updatePosition(e.clientX); });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      slider.addEventListener('touchstart', (e) => { isDragging = true; updatePosition(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchmove', (e) => { if (isDragging) updatePosition(e.touches[0].clientX); });
+      window.addEventListener('touchend', () => { isDragging = false; });
+    });
+  </script>
+
+</body>
+</html>

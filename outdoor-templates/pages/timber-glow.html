@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summit Deck Co. — Custom Decks & Outdoor Living</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            walnut: '#2A1A12',
+            'walnut-mid': '#5C3D2E',
+            honey: '#C8956C',
+            amber: '#E8A045',
+            'amber-light': '#F0B060',
+            'amber-dark': '#D4902E',
+            cream: '#FDF6EC',
+            warmtext: '#4A3728',
+            mutebrown: '#8B7355',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Wood grain texture SVG as background */
+    .wood-texture {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath d='M0 20 Q50 18 100 22 T200 20' fill='none' stroke='%23C8956C' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M0 45 Q60 42 120 47 T200 44' fill='none' stroke='%23C8956C' stroke-width='0.4' opacity='0.25'/%3E%3Cpath d='M0 70 Q40 68 90 73 T200 70' fill='none' stroke='%23C8956C' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M0 95 Q55 92 110 97 T200 94' fill='none' stroke='%23C8956C' stroke-width='0.3' opacity='0.2'/%3E%3Cpath d='M0 120 Q45 117 95 122 T200 119' fill='none' stroke='%23C8956C' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M0 145 Q65 142 130 147 T200 144' fill='none' stroke='%23C8956C' stroke-width='0.4' opacity='0.25'/%3E%3Cpath d='M0 170 Q35 168 80 173 T200 170' fill='none' stroke='%23C8956C' stroke-width='0.5' opacity='0.3'/%3E%3Cpath d='M0 195 Q50 192 100 197 T200 194' fill='none' stroke='%23C8956C' stroke-width='0.3' opacity='0.2'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      background-repeat: repeat;
+    }
+
+    /* Scroll-triggered fade-in */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 700ms ease-out, transform 700ms ease-out;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navigation scroll state */
+    .nav-bar {
+      transition: background-color 300ms ease, box-shadow 300ms ease;
+    }
+    .nav-bar.scrolled {
+      background-color: rgba(253, 246, 236, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 12px rgba(92, 61, 46, 0.08);
+    }
+    .nav-bar.scrolled .nav-logo,
+    .nav-bar.scrolled .nav-link {
+      color: #2A1A12;
+    }
+
+    /* Phone number amber pulse */
+    @keyframes amberPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 160, 69, 0); }
+      50% { box-shadow: 0 0 16px 4px rgba(232, 160, 69, 0.35); }
+    }
+    .phone-pulse {
+      animation: amberPulse 2s ease-in-out;
+      animation-delay: 8s;
+      animation-iteration-count: infinite;
+      animation-duration: 3s;
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
+
+    /* Button states */
+    .btn-amber {
+      background-color: #E8A045;
+      color: #2A1A12;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+    }
+    .btn-amber:hover {
+      background-color: #F0B060;
+      box-shadow: 0 4px 20px rgba(232, 160, 69, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-amber:active {
+      background-color: #D4902E;
+      transform: translateY(0);
+    }
+    .btn-amber:focus-visible {
+      outline: 2px solid #2A1A12;
+      outline-offset: 2px;
+    }
+
+    /* Gallery image hover */
+    .gallery-img {
+      transition: transform 300ms ease, box-shadow 300ms ease;
+      border: 1px solid rgba(200, 149, 108, 0.3);
+    }
+    .gallery-img:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 32px rgba(92, 61, 46, 0.2);
+    }
+
+    /* Testimonial card hover */
+    .testimonial-card {
+      transition: transform 250ms ease, box-shadow 250ms ease;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(92, 61, 46, 0.18);
+    }
+
+    /* Form input focus */
+    .form-input {
+      border: 1px solid rgba(200, 149, 108, 0.4);
+      border-radius: 6px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: #4A3728;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #E8A045;
+      box-shadow: 0 0 0 3px rgba(232, 160, 69, 0.15);
+    }
+    .form-input::placeholder {
+      color: #8B7355;
+    }
+
+    /* Angled section divider */
+    .angled-top {
+      clip-path: polygon(0 40px, 100% 0, 100% 100%, 0 100%);
+      margin-top: -40px;
+      padding-top: 80px;
+    }
+    .angled-top-reverse {
+      clip-path: polygon(0 0, 100% 40px, 100% 100%, 0 100%);
+      margin-top: -40px;
+      padding-top: 80px;
+    }
+
+    /* Section divider ornament */
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: '';
+      width: 36px;
+      height: 1px;
+      background-color: #E8A045;
+    }
+    .divider-ornament .diamond {
+      width: 8px;
+      height: 8px;
+      background-color: #E8A045;
+      transform: rotate(45deg);
+    }
+
+    /* Image warm filter */
+    .img-warm {
+      filter: saturate(1.1) brightness(1.02) sepia(0.05);
+    }
+
+    /* Mobile menu overlay */
+    .mobile-menu {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 300ms ease, visibility 300ms ease;
+    }
+    .mobile-menu.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Nav link hover */
+    .nav-link {
+      transition: color 200ms ease;
+    }
+    .nav-link:hover {
+      color: #E8A045;
+    }
+
+    /* Process step connector */
+    .step-connector {
+      border-top: 2px dashed #E8A045;
+      flex: 1;
+      margin: 0 -8px;
+      margin-top: 0;
+    }
+
+    /* Warm image placeholder backgrounds */
+    .img-placeholder-hero {
+      background: linear-gradient(135deg, #5C3D2E 0%, #8B5E3C 40%, #C8956C 70%, #E8A045 100%);
+    }
+    .img-placeholder-deck {
+      background: linear-gradient(160deg, #4A3728 0%, #7A5A40 50%, #C8956C 100%);
+    }
+    .img-placeholder-pergola {
+      background: linear-gradient(140deg, #5C3D2E 0%, #A07B5A 50%, #E8A045 100%);
+    }
+    .img-placeholder-railing {
+      background: linear-gradient(155deg, #3D2A1E 0%, #8B6B4A 50%, #C8956C 100%);
+    }
+    .img-placeholder-patio {
+      background: linear-gradient(145deg, #5C3D2E 0%, #9B7B5A 50%, #E8A045 100%);
+    }
+
+    /* Star rating color */
+    .star-amber {
+      color: #E8A045;
+    }
+
+    /* Before/after filter states */
+    .img-before {
+      filter: saturate(0.6) brightness(0.9);
+    }
+    .img-after {
+      filter: saturate(1.1) brightness(1.02) sepia(0.05);
+    }
+  </style>
+</head>
+<body class="font-sans text-warmtext bg-cream">
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <nav id="navbar" class="nav-bar fixed top-0 left-0 right-0 z-50 h-[72px] flex items-center">
+    <div class="w-full max-w-[1200px] mx-auto px-6 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="nav-logo font-serif font-bold text-lg text-cream transition-colors duration-300">
+        Summit Deck Co.
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-7">
+        <a href="#services" class="nav-link text-sm font-medium text-cream/80">Services</a>
+        <a href="#gallery" class="nav-link text-sm font-medium text-cream/80">Gallery</a>
+        <a href="#about" class="nav-link text-sm font-medium text-cream/80">About</a>
+        <a href="#reviews" class="nav-link text-sm font-medium text-cream/80">Reviews</a>
+        <a href="#service-area" class="nav-link text-sm font-medium text-cream/80">Service Area</a>
+      </div>
+
+      <!-- Desktop Phone + CTA -->
+      <div class="hidden lg:flex items-center gap-4">
+        <a href="tel:+15551234567" class="phone-pulse flex items-center gap-2 text-amber font-bold text-base">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          (555) 123-4567
+        </a>
+        <a href="#estimate" class="btn-amber text-sm px-5 py-2.5">Free Estimate</a>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button id="menuToggle" class="lg:hidden flex flex-col gap-[5px] p-2" aria-label="Toggle menu">
+        <span class="block w-6 h-[2px] bg-cream transition-colors duration-300 hamburger-line"></span>
+        <span class="block w-6 h-[2px] bg-cream transition-colors duration-300 hamburger-line"></span>
+        <span class="block w-6 h-[2px] bg-cream transition-colors duration-300 hamburger-line"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobileMenu" class="mobile-menu fixed inset-0 z-40 bg-cream flex flex-col items-center justify-center">
+    <a href="tel:+15551234567" class="flex items-center gap-2 text-amber font-bold text-2xl mb-10">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+      (555) 123-4567
+    </a>
+    <div class="flex flex-col items-center gap-6">
+      <a href="#services" class="mobile-link text-xl font-medium text-walnut">Services</a>
+      <a href="#gallery" class="mobile-link text-xl font-medium text-walnut">Gallery</a>
+      <a href="#about" class="mobile-link text-xl font-medium text-walnut">About</a>
+      <a href="#reviews" class="mobile-link text-xl font-medium text-walnut">Reviews</a>
+      <a href="#service-area" class="mobile-link text-xl font-medium text-walnut">Service Area</a>
+    </div>
+    <a href="#estimate" class="mobile-link btn-amber text-base px-8 py-3.5 mt-10">Free Estimate</a>
+    <button id="menuClose" class="absolute top-6 right-6 p-2" aria-label="Close menu">
+      <svg class="w-7 h-7 text-walnut" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== HERO ==================== -->
+  <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+    <!-- Background Image Placeholder -->
+    <div class="absolute inset-0 img-placeholder-hero">
+      <!-- Decorative elements suggesting a deck scene at golden hour -->
+      <div class="absolute inset-0" style="background: radial-gradient(ellipse at 70% 50%, rgba(232,160,69,0.25) 0%, transparent 60%);"></div>
+      <div class="absolute bottom-0 left-0 right-0 h-1/3" style="background: linear-gradient(to top, rgba(42,26,18,0.3), transparent);"></div>
+      <!-- String light dots -->
+      <div class="absolute top-[15%] left-[20%] w-2 h-2 rounded-full bg-amber/60"></div>
+      <div class="absolute top-[13%] left-[30%] w-1.5 h-1.5 rounded-full bg-amber/50"></div>
+      <div class="absolute top-[16%] left-[40%] w-2 h-2 rounded-full bg-amber/60"></div>
+      <div class="absolute top-[12%] left-[50%] w-1.5 h-1.5 rounded-full bg-amber/50"></div>
+      <div class="absolute top-[14%] left-[60%] w-2 h-2 rounded-full bg-amber/60"></div>
+      <div class="absolute top-[15%] left-[70%] w-1.5 h-1.5 rounded-full bg-amber/50"></div>
+      <div class="absolute top-[13%] left-[80%] w-2 h-2 rounded-full bg-amber/60"></div>
+      <!-- Railing lines -->
+      <svg class="absolute bottom-[10%] left-0 right-0 w-full h-24 opacity-10" viewBox="0 0 1200 96" fill="none" stroke="#C8956C" stroke-width="1.5"><line x1="0" y1="20" x2="1200" y2="20"/><line x1="50" y1="20" x2="50" y2="90" /><line x1="150" y1="20" x2="150" y2="90"/><line x1="250" y1="20" x2="250" y2="90"/><line x1="350" y1="20" x2="350" y2="90"/><line x1="450" y1="20" x2="450" y2="90"/><line x1="550" y1="20" x2="550" y2="90"/><line x1="650" y1="20" x2="650" y2="90"/><line x1="750" y1="20" x2="750" y2="90"/><line x1="0" y1="90" x2="1200" y2="90"/></svg>
+    </div>
+    <!-- Dark overlay anchoring left -->
+    <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(42,26,18,0.88) 0%, rgba(42,26,18,0.6) 40%, rgba(42,26,18,0.25) 70%, transparent 100%);"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-[1200px] mx-auto px-6 w-full py-32 lg:py-0">
+      <div class="max-w-xl">
+        <h1 class="font-serif font-bold text-cream text-4xl md:text-5xl lg:text-[56px] leading-[1.15] mb-5">
+          Your Dream Deck,<br>Built to Last
+        </h1>
+        <p class="font-sans text-cream/80 text-lg md:text-xl font-medium mb-6 leading-relaxed">
+          Custom decks, pergolas & outdoor living spaces crafted with care. Serving the greater Portland area since 2008.
+        </p>
+
+        <!-- Phone Number -->
+        <a href="tel:+15551234567" class="inline-flex items-center gap-3 text-amber font-bold text-2xl md:text-[28px] tracking-[0.02em] mb-8 hover:underline hover:text-amber-light transition-colors duration-200">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          Call Now: (555) 123-4567
+        </a>
+
+        <!-- Inline Form -->
+        <form class="flex flex-col sm:flex-row gap-3 mb-8" onsubmit="return false;">
+          <input type="text" placeholder="Your Name" class="form-input flex-1 min-w-0">
+          <input type="tel" placeholder="Phone Number" class="form-input flex-1 min-w-0">
+          <input type="text" placeholder="Zip Code" class="form-input w-full sm:w-28">
+          <button type="submit" class="btn-amber px-6 py-3.5 text-base whitespace-nowrap">Get Your Free Estimate</button>
+        </form>
+
+        <!-- Trust Strip -->
+        <div class="flex flex-wrap items-center gap-3 text-cream/60 text-sm font-medium uppercase tracking-wider">
+          <span>500+ Projects Completed</span>
+          <span class="hidden sm:inline text-cream/30">|</span>
+          <span>4.9 Star Average</span>
+          <span class="hidden sm:inline text-cream/30">|</span>
+          <span>Licensed & Insured</span>
+          <span class="hidden sm:inline text-cream/30">|</span>
+          <span>5-Year Warranty</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SERVICES ==================== -->
+  <section id="services" class="angled-top bg-cream wood-texture relative">
+    <div class="max-w-[1200px] mx-auto px-6 py-20 md:py-24">
+      <!-- Section Eyebrow -->
+      <div class="text-center mb-14 fade-up">
+        <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">Our Craftsmanship</p>
+        <h2 class="font-serif font-bold text-walnut text-3xl md:text-4xl">Services We Offer</h2>
+      </div>
+
+      <!-- Service Row 1: Image Left, Text Right -->
+      <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12 mb-12 fade-up">
+        <div class="w-full md:w-[60%] rounded-lg overflow-hidden">
+          <div class="img-placeholder-deck aspect-[4/3] rounded-lg flex items-center justify-center">
+            <svg class="w-20 h-20 text-cream/30" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="12" rx="1"/><path d="M2 12h20M6 8v12M10 8v12M14 8v12M18 8v12"/></svg>
+          </div>
+        </div>
+        <div class="w-full md:w-[40%]">
+          <div class="flex items-center gap-3 mb-3">
+            <svg class="w-8 h-8 text-amber flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M3 14h18M7 10v11M11 10v11M15 10v11M19 10v11"/></svg>
+            <h3 class="font-serif font-bold text-walnut text-2xl">Custom Deck Building</h3>
+          </div>
+          <p class="text-warmtext text-base leading-relaxed mb-4">
+            From intimate backyard retreats to expansive multi-level entertaining platforms, we design and build custom decks tailored to your lifestyle. Using premium composite and hardwood materials, every deck we construct is built to weather the elements and stand the test of time.
+          </p>
+          <a href="#estimate" class="inline-flex items-center gap-2 text-amber font-semibold hover:text-amber-light transition-colors duration-200">
+            Learn More
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Service Row 2: Text Left, Image Right -->
+      <div class="flex flex-col md:flex-row-reverse items-center gap-8 md:gap-12 mb-12 fade-up">
+        <div class="w-full md:w-[60%] rounded-lg overflow-hidden">
+          <div class="img-placeholder-pergola aspect-[4/3] rounded-lg flex items-center justify-center">
+            <svg class="w-20 h-20 text-cream/30" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 6h16M4 6v14M20 6v14M2 6l4-4h12l4 4M7 6v14M11 6v14M15 6v14M19 6v14"/></svg>
+          </div>
+        </div>
+        <div class="w-full md:w-[40%]">
+          <div class="flex items-center gap-3 mb-3">
+            <svg class="w-8 h-8 text-amber flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7l4-4h10l4 4"/><path d="M5 7v13M19 7v13M3 7h18M3 11h18M3 15h18"/></svg>
+            <h3 class="font-serif font-bold text-walnut text-2xl">Pergolas & Shade Structures</h3>
+          </div>
+          <p class="text-warmtext text-base leading-relaxed mb-4">
+            Transform your outdoor space with a stunning pergola that provides just the right balance of shade and sunlight. Our custom pergola designs range from classic cedar post-and-beam to modern louvered roof systems, creating the perfect frame for your outdoor living area.
+          </p>
+          <a href="#estimate" class="inline-flex items-center gap-2 text-amber font-semibold hover:text-amber-light transition-colors duration-200">
+            Learn More
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Service Row 3: Image Left, Text Right -->
+      <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12 mb-12 fade-up">
+        <div class="w-full md:w-[60%] rounded-lg overflow-hidden">
+          <div class="img-placeholder-railing aspect-[4/3] rounded-lg flex items-center justify-center">
+            <svg class="w-20 h-20 text-cream/30" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M2 18h20M4 18V8M8 18V8M12 18V8M16 18V8M20 18V8M2 8h20"/></svg>
+          </div>
+        </div>
+        <div class="w-full md:w-[40%]">
+          <div class="flex items-center gap-3 mb-3">
+            <svg class="w-8 h-8 text-amber flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 20h18M5 20V8M19 20V8M3 8h18M9 8v12M13 8v12M17 8v12"/></svg>
+            <h3 class="font-serif font-bold text-walnut text-2xl">Railings & Staircases</h3>
+          </div>
+          <p class="text-warmtext text-base leading-relaxed mb-4">
+            Safety meets style with our custom railing and staircase solutions. Whether you prefer the warmth of cedar cable rail, the clean lines of aluminum balusters, or the transparency of tempered glass panels, we install railings that complement your deck's design perfectly.
+          </p>
+          <a href="#estimate" class="inline-flex items-center gap-2 text-amber font-semibold hover:text-amber-light transition-colors duration-200">
+            Learn More
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Service Row 4: Text Left, Image Right -->
+      <div class="flex flex-col md:flex-row-reverse items-center gap-8 md:gap-12 mb-16 fade-up">
+        <div class="w-full md:w-[60%] rounded-lg overflow-hidden">
+          <div class="img-placeholder-patio aspect-[4/3] rounded-lg flex items-center justify-center">
+            <svg class="w-20 h-20 text-cream/30" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 20h16l2-8H2l2 8zM8 12V4M16 12V4M6 4h12"/></svg>
+          </div>
+        </div>
+        <div class="w-full md:w-[40%]">
+          <div class="flex items-center gap-3 mb-3">
+            <svg class="w-8 h-8 text-amber flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <h3 class="font-serif font-bold text-walnut text-2xl">Outdoor Living Spaces</h3>
+          </div>
+          <p class="text-warmtext text-base leading-relaxed mb-4">
+            Go beyond the deck with complete outdoor living solutions. We design and build outdoor kitchens, fire pit areas, seating walls, and integrated lighting systems that transform your backyard into a year-round entertainment destination your neighbors will envy.
+          </p>
+          <a href="#estimate" class="inline-flex items-center gap-2 text-amber font-semibold hover:text-amber-light transition-colors duration-200">
+            Learn More
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Differentiators Strip -->
+      <div class="bg-walnut-mid rounded-xl py-8 px-6 fade-up">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          <div class="flex flex-col items-center gap-2">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <span class="text-cream text-sm font-semibold uppercase tracking-wider">Custom Designs</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-cream text-sm font-semibold uppercase tracking-wider">Premium Materials</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="text-cream text-sm font-semibold uppercase tracking-wider">Licensed & Insured</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <svg class="w-8 h-8 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span class="text-cream text-sm font-semibold uppercase tracking-wider">5-Year Warranty</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GALLERY / BEFORE & AFTER ==================== -->
+  <section id="gallery" class="relative">
+    <!-- Full-bleed dark section -->
+    <div class="bg-walnut py-20 md:py-24">
+      <div class="max-w-[1200px] mx-auto px-6">
+        <div class="text-center mb-14 fade-up">
+          <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">See Our Work</p>
+          <h2 class="font-serif font-bold text-cream text-3xl md:text-4xl">Project Gallery</h2>
+        </div>
+
+        <!-- Masonry-style Gallery Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 fade-up">
+          <!-- Gallery Item 1 - Tall -->
+          <div class="gallery-img rounded-lg overflow-hidden cursor-pointer row-span-1 sm:row-span-2">
+            <div class="img-placeholder-deck aspect-[3/4] sm:h-full flex items-center justify-center relative">
+              <svg class="w-16 h-16 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span class="absolute bottom-3 left-3 text-cream/50 text-xs font-medium uppercase tracking-wider">Cedar Multi-Level Deck</span>
+            </div>
+          </div>
+          <!-- Gallery Item 2 -->
+          <div class="gallery-img rounded-lg overflow-hidden cursor-pointer">
+            <div class="img-placeholder-pergola aspect-[4/3] flex items-center justify-center relative">
+              <svg class="w-14 h-14 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span class="absolute bottom-3 left-3 text-cream/50 text-xs font-medium uppercase tracking-wider">Louvered Pergola</span>
+            </div>
+          </div>
+          <!-- Gallery Item 3 -->
+          <div class="gallery-img rounded-lg overflow-hidden cursor-pointer">
+            <div class="img-placeholder-railing aspect-[4/3] flex items-center justify-center relative">
+              <svg class="w-14 h-14 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span class="absolute bottom-3 left-3 text-cream/50 text-xs font-medium uppercase tracking-wider">Cable Rail System</span>
+            </div>
+          </div>
+          <!-- Gallery Item 4 -->
+          <div class="gallery-img rounded-lg overflow-hidden cursor-pointer">
+            <div class="img-placeholder-patio aspect-[4/3] flex items-center justify-center relative">
+              <svg class="w-14 h-14 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span class="absolute bottom-3 left-3 text-cream/50 text-xs font-medium uppercase tracking-wider">Fire Pit Patio</span>
+            </div>
+          </div>
+          <!-- Gallery Item 5 -->
+          <div class="gallery-img rounded-lg overflow-hidden cursor-pointer">
+            <div class="img-placeholder-deck aspect-[4/3] flex items-center justify-center relative" style="background: linear-gradient(145deg, #3D2A1E 0%, #6B4F3A 50%, #B8906A 100%);">
+              <svg class="w-14 h-14 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span class="absolute bottom-3 left-3 text-cream/50 text-xs font-medium uppercase tracking-wider">Composite Deck & Kitchen</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Before/After Pair -->
+        <div class="mt-14 fade-up">
+          <h3 class="font-serif font-bold text-cream text-2xl text-center mb-8">Before & After</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="relative rounded-lg overflow-hidden">
+              <div class="img-before aspect-[16/10] rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #6b6b6b 0%, #999 50%, #7a7a7a 100%);">
+                <svg class="w-16 h-16 text-white/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 15l-5-5L5 21"/></svg>
+              </div>
+              <span class="absolute top-3 left-3 bg-walnut/80 text-cream text-xs font-semibold uppercase tracking-[0.15em] px-3 py-1 rounded">Before</span>
+            </div>
+            <div class="relative rounded-lg overflow-hidden">
+              <div class="img-after aspect-[16/10] rounded-lg flex items-center justify-center img-placeholder-deck">
+                <svg class="w-16 h-16 text-cream/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 15l-5-5L5 21"/></svg>
+              </div>
+              <span class="absolute top-3 left-3 bg-amber/90 text-walnut text-xs font-semibold uppercase tracking-[0.15em] px-3 py-1 rounded">After</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery CTA -->
+        <div class="text-center mt-12 fade-up">
+          <a href="#estimate" class="btn-amber inline-block px-8 py-4 text-base">See More of Our Work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TESTIMONIALS ==================== -->
+  <section id="reviews" class="angled-top-reverse bg-cream wood-texture">
+    <div class="max-w-[1200px] mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-14 fade-up">
+        <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">What Homeowners Say</p>
+        <h2 class="font-serif font-bold text-walnut text-3xl md:text-4xl">Real Reviews, Real Backyards</h2>
+      </div>
+
+      <!-- Testimonial Grid: 2 columns staggered -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card bg-white rounded-lg p-8 border-l-4 border-amber shadow-[0_4px_24px_rgba(92,61,46,0.12)] fade-up">
+          <div class="flex gap-1 mb-4">
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-warmtext text-lg italic leading-relaxed mb-5">
+            "Summit Deck completely transformed our backyard. The craftsmanship on our two-level cedar deck is incredible -- every joint is tight, every board is perfectly aligned. Our neighbors keep asking who built it. Worth every penny."
+          </p>
+          <p class="font-semibold text-walnut text-[15px]">Mike & Sarah Thompson</p>
+          <p class="text-mutebrown text-sm">Lake Oswego, OR</p>
+        </div>
+
+        <!-- Testimonial 2 (offset) -->
+        <div class="testimonial-card bg-white rounded-lg p-8 border-l-4 border-amber shadow-[0_4px_24px_rgba(92,61,46,0.12)] md:mt-10 fade-up">
+          <div class="flex gap-1 mb-4">
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-warmtext text-lg italic leading-relaxed mb-5">
+            "From the initial consultation to the final walkthrough, the Summit team was professional, on-time, and communicative. They built us a gorgeous composite deck with a built-in bench and planter boxes. It feels like we added a whole new room to our house."
+          </p>
+          <p class="font-semibold text-walnut text-[15px]">Jennifer Nguyen</p>
+          <p class="text-mutebrown text-sm">Beaverton, OR</p>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card bg-white rounded-lg p-8 border-l-4 border-amber shadow-[0_4px_24px_rgba(92,61,46,0.12)] fade-up">
+          <div class="flex gap-1 mb-4">
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-warmtext text-lg italic leading-relaxed mb-5">
+            "We had three companies give estimates. Summit was the most thorough, took the time to understand what we wanted, and delivered a deck that exceeded our expectations. The custom lighting they installed makes it magical at night."
+          </p>
+          <p class="font-semibold text-walnut text-[15px]">David & Karen Olson</p>
+          <p class="text-mutebrown text-sm">Tigard, OR</p>
+        </div>
+
+        <!-- Testimonial 4 (offset) -->
+        <div class="testimonial-card bg-white rounded-lg p-8 border-l-4 border-amber shadow-[0_4px_24px_rgba(92,61,46,0.12)] md:mt-10 fade-up">
+          <div class="flex gap-1 mb-4">
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 star-amber" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-warmtext text-lg italic leading-relaxed mb-5">
+            "Our old deck was rotting and unsafe. Summit tore it down and built us a beautiful Trex composite deck in just two weeks. The built-in bench seating and planter integration were exactly what we dreamed of. Highly recommend."
+          </p>
+          <p class="font-semibold text-walnut text-[15px]">Robert Chen</p>
+          <p class="text-mutebrown text-sm">West Linn, OR</p>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-8 mt-14 fade-up">
+        <div class="flex items-center gap-2 text-mutebrown">
+          <svg class="w-8 h-8 text-amber" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <div>
+            <p class="font-semibold text-walnut text-sm">Google Reviews</p>
+            <p class="text-xs">4.9 / 5.0 (127 reviews)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-mutebrown">
+          <svg class="w-8 h-8 text-amber" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          <div>
+            <p class="font-semibold text-walnut text-sm">BBB Accredited</p>
+            <p class="text-xs">A+ Rating</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-mutebrown">
+          <svg class="w-8 h-8 text-amber" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+          <div>
+            <p class="font-semibold text-walnut text-sm">Angi Certified</p>
+            <p class="text-xs">Top Pro 2025</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HOW IT WORKS ==================== -->
+  <section id="about" class="bg-cream wood-texture">
+    <div class="max-w-[1200px] mx-auto px-6 py-20 md:py-24">
+      <!-- Ornamental Divider -->
+      <div class="divider-ornament mb-14">
+        <div class="diamond"></div>
+      </div>
+
+      <div class="text-center mb-16 fade-up">
+        <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">Simple Process</p>
+        <h2 class="font-serif font-bold text-walnut text-3xl md:text-4xl">How It Works</h2>
+      </div>
+
+      <!-- 3 Steps -->
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-center gap-8 md:gap-0 mb-16 fade-up">
+        <!-- Step 1 -->
+        <div class="flex flex-col items-center text-center max-w-[280px] mx-auto md:mx-0">
+          <div class="w-16 h-16 rounded-full bg-walnut flex items-center justify-center mb-5">
+            <span class="font-serif font-bold text-amber text-2xl">1</span>
+          </div>
+          <h3 class="font-serif font-bold text-walnut text-xl mb-2">Free Consultation</h3>
+          <p class="text-warmtext text-[15px] leading-relaxed">We visit your home, discuss your vision, measure your space, and provide a detailed, no-obligation estimate.</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="hidden md:block step-connector"></div>
+
+        <!-- Step 2 -->
+        <div class="flex flex-col items-center text-center max-w-[280px] mx-auto md:mx-0">
+          <div class="w-16 h-16 rounded-full bg-walnut flex items-center justify-center mb-5">
+            <span class="font-serif font-bold text-amber text-2xl">2</span>
+          </div>
+          <h3 class="font-serif font-bold text-walnut text-xl mb-2">Custom Design</h3>
+          <p class="text-warmtext text-[15px] leading-relaxed">Our designers create a 3D rendering of your project so you can see exactly what your new outdoor space will look like.</p>
+        </div>
+
+        <!-- Connector -->
+        <div class="hidden md:block step-connector"></div>
+
+        <!-- Step 3 -->
+        <div class="flex flex-col items-center text-center max-w-[280px] mx-auto md:mx-0">
+          <div class="w-16 h-16 rounded-full bg-walnut flex items-center justify-center mb-5">
+            <span class="font-serif font-bold text-amber text-2xl">3</span>
+          </div>
+          <h3 class="font-serif font-bold text-walnut text-xl mb-2">Expert Build</h3>
+          <p class="text-warmtext text-[15px] leading-relaxed">Our skilled craftsmen bring your design to life with premium materials, meticulous attention to detail, and a 5-year warranty.</p>
+        </div>
+      </div>
+
+      <!-- CTA Block -->
+      <div class="text-center fade-up">
+        <h3 class="font-serif font-bold text-walnut text-2xl md:text-[32px] mb-6">Ready to Start Your Project?</h3>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#estimate" class="btn-amber px-8 py-4 text-base">Schedule Your Free Estimate</a>
+          <a href="tel:+15551234567" class="inline-flex items-center gap-2 text-amber font-bold text-xl hover:text-amber-light transition-colors duration-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            (555) 123-4567
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SERVICE AREA ==================== -->
+  <section id="service-area" class="relative">
+    <div class="bg-walnut-mid py-20 md:py-24">
+      <div class="max-w-[1200px] mx-auto px-6">
+        <div class="text-center mb-14 fade-up">
+          <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">Areas We Serve</p>
+          <h2 class="font-serif font-bold text-cream text-3xl md:text-4xl">Proudly Serving the Greater Portland Area</h2>
+        </div>
+
+        <!-- Map Placeholder + Cities -->
+        <div class="flex flex-col lg:flex-row items-center gap-10 fade-up">
+          <!-- Map Placeholder -->
+          <div class="w-full lg:w-[60%] aspect-[16/10] rounded-lg overflow-hidden" style="background: linear-gradient(135deg, #3D2A1E 0%, #5C3D2E 50%, #7A5A40 100%);">
+            <div class="w-full h-full flex items-center justify-center relative">
+              <svg class="w-24 h-24 text-cream/15" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="absolute bottom-4 text-cream/30 text-sm font-medium">Map placeholder -- replace with embedded map</span>
+            </div>
+          </div>
+
+          <!-- Cities List -->
+          <div class="w-full lg:w-[40%]">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Portland</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Lake Oswego</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">West Linn</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Tigard</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Beaverton</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Tualatin</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Milwaukie</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Oregon City</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Hillsboro</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span class="text-cream text-[15px]">Clackamas</span>
+              </div>
+            </div>
+            <p class="text-cream/60 text-sm mt-6">Don't see your area? Call us -- we may still be able to help.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CTA / ESTIMATE FORM ==================== -->
+  <section id="estimate" class="angled-top bg-cream wood-texture">
+    <div class="max-w-[560px] mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-10 fade-up">
+        <p class="text-amber text-sm font-semibold uppercase tracking-[0.15em] mb-3">Your Dream Deck Starts Here</p>
+        <h2 class="font-serif font-bold text-walnut text-3xl md:text-4xl mb-4">Get Your Free Estimate</h2>
+        <p class="text-warmtext text-base leading-relaxed">Tell us about your project and we'll get back to you within 24 hours with a free, no-obligation estimate.</p>
+      </div>
+
+      <!-- Estimate Form -->
+      <form class="space-y-3 fade-up" onsubmit="return false;">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" placeholder="First Name" class="form-input w-full">
+          <input type="text" placeholder="Last Name" class="form-input w-full">
+        </div>
+        <input type="email" placeholder="Email Address" class="form-input w-full">
+        <input type="tel" placeholder="Phone Number" class="form-input w-full">
+        <input type="text" placeholder="Street Address" class="form-input w-full">
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" placeholder="City" class="form-input w-full">
+          <input type="text" placeholder="Zip Code" class="form-input w-full">
+        </div>
+        <select class="form-input w-full text-mutebrown">
+          <option value="" disabled selected>What type of project?</option>
+          <option>New Deck Build</option>
+          <option>Deck Replacement</option>
+          <option>Pergola / Shade Structure</option>
+          <option>Railings & Stairs</option>
+          <option>Outdoor Living Space</option>
+          <option>Other</option>
+        </select>
+        <textarea placeholder="Tell us about your project (optional)" rows="4" class="form-input w-full resize-none"></textarea>
+        <button type="submit" class="btn-amber w-full py-4 text-base mt-2">Get Your Free Estimate</button>
+      </form>
+
+      <div class="text-center mt-6 fade-up">
+        <p class="text-mutebrown text-sm">Or call us directly:</p>
+        <a href="tel:+15551234567" class="inline-flex items-center gap-2 text-amber font-bold text-xl mt-2 hover:text-amber-light transition-colors duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          (555) 123-4567
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-walnut">
+    <div class="max-w-[1200px] mx-auto px-6 py-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+        <!-- Services Column -->
+        <div>
+          <h4 class="font-serif font-bold text-cream text-lg mb-5">Services</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Custom Deck Building</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Pergolas & Shade Structures</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Railings & Staircases</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Outdoor Living Spaces</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Deck Restoration</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Outdoor Lighting</a></li>
+            <li><a href="#services" class="text-cream/70 text-sm hover:text-amber transition-colors duration-200">Patio Covers</a></li>
+          </ul>
+        </div>
+
+        <!-- Service Areas Column -->
+        <div>
+          <h4 class="font-serif font-bold text-cream text-lg mb-5">Service Areas</h4>
+          <ul class="space-y-2.5">
+            <li><span class="text-cream/70 text-sm">Portland, OR</span></li>
+            <li><span class="text-cream/70 text-sm">Lake Oswego, OR</span></li>
+            <li><span class="text-cream/70 text-sm">West Linn, OR</span></li>
+            <li><span class="text-cream/70 text-sm">Tigard, OR</span></li>
+            <li><span class="text-cream/70 text-sm">Beaverton, OR</span></li>
+            <li><span class="text-cream/70 text-sm">Tualatin, OR</span></li>
+            <li><span class="text-cream/70 text-sm">Hillsboro, OR</span></li>
+          </ul>
+        </div>
+
+        <!-- Contact Column -->
+        <div>
+          <h4 class="font-serif font-bold text-cream text-lg mb-5">Contact</h4>
+          <div class="space-y-3">
+            <a href="tel:+15551234567" class="flex items-center gap-2 text-amber font-bold text-lg hover:text-amber-light transition-colors duration-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              (555) 123-4567
+            </a>
+            <a href="mailto:info@summitdeckco.com" class="flex items-center gap-2 text-cream/70 text-sm hover:text-amber transition-colors duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              info@summitdeckco.com
+            </a>
+            <div class="flex items-start gap-2 text-cream/70 text-sm">
+              <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>1247 SE Industrial Way<br>Portland, OR 97202</span>
+            </div>
+            <p class="text-cream/50 text-xs mt-2">OR CCB License #198745</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Icons -->
+      <div class="flex items-center justify-center gap-5 mb-8">
+        <a href="#" class="text-cream/70 hover:text-amber transition-colors duration-200" aria-label="Facebook">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="#" class="text-cream/70 hover:text-amber transition-colors duration-200" aria-label="Instagram">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <a href="#" class="text-cream/70 hover:text-amber transition-colors duration-200" aria-label="Houzz">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.5 2.1v6l5.2 2.8V4.8L12.5 2.1zm-6.7 3.5v6.1l5.2 2.8V8.4L5.8 5.6zm0 8.9v6.1l5.2 2.8v-6.1L5.8 14.5zm6.7 3.6v6.1l5.2-2.8v-6.1l-5.2 2.8z"/></svg>
+        </a>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="border-t border-cream/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-cream/50 text-[13px]">&copy; 2025 Summit Deck Co. All rights reserved.</p>
+        <div class="flex items-center gap-2 text-cream/50 text-[13px]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Licensed & Insured
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    // Navigation scroll behavior
+    const navbar = document.getElementById('navbar');
+    const hamburgerLines = document.querySelectorAll('.hamburger-line');
+
+    function updateNav() {
+      if (window.scrollY > 80) {
+        navbar.classList.add('scrolled');
+        hamburgerLines.forEach(line => {
+          line.classList.remove('bg-cream');
+          line.classList.add('bg-walnut');
+        });
+      } else {
+        navbar.classList.remove('scrolled');
+        hamburgerLines.forEach(line => {
+          line.classList.remove('bg-walnut');
+          line.classList.add('bg-cream');
+        });
+      }
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const menuClose = document.getElementById('menuClose');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuToggle.addEventListener('click', () => mobileMenu.classList.add('open'));
+    menuClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    });
+
+    // Scroll-triggered fade-in animations
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+    fadeElements.forEach(el => observer.observe(el));
+
+    // Nav link color update on scroll (for scrolled state)
+    const navLinks = document.querySelectorAll('.nav-link');
+    function updateNavLinkColors() {
+      if (window.scrollY > 80) {
+        navLinks.forEach(link => {
+          link.classList.remove('text-cream/80');
+          link.classList.add('text-walnut-mid');
+        });
+      } else {
+        navLinks.forEach(link => {
+          link.classList.remove('text-walnut-mid');
+          link.classList.add('text-cream/80');
+        });
+      }
+    }
+    window.addEventListener('scroll', updateNavLinkColors, { passive: true });
+    updateNavLinkColors();
+  </script>
+</body>
+</html>

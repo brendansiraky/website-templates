@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldGuard Pest Control — Professional Pest Protection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      color: #334155;
+      min-height: 100vh;
+      background: #ffffff;
+    }
+
+    /* Clinical grid background */
+    .clinical-grid {
+      background-image:
+        linear-gradient(rgba(226,232,240,0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226,232,240,0.3) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Shield watermark */
+    .shield-watermark {
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+      height: 560px;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    .shield-watermark svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 500ms ease-out, transform 500ms ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* CTA pulse animation */
+    .cta-pulse {
+      animation: pulse-amber 2s infinite;
+    }
+
+    @keyframes pulse-amber {
+      0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); }
+      100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+    }
+
+    /* Shield badge scale on hover */
+    .shield-badge {
+      transition: transform 250ms ease;
+    }
+
+    .shield-badge:hover {
+      transform: scale(1.05);
+    }
+
+    /* Card hover */
+    .service-card {
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .service-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    /* Button transitions */
+    .btn-primary {
+      background: #f59e0b;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: background 200ms ease, box-shadow 200ms ease;
+    }
+
+    .btn-primary:hover {
+      background: #d97706;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+    }
+
+    .btn-primary:active {
+      background: #b45309;
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid #0d9488;
+      outline-offset: 2px;
+    }
+
+    .btn-primary:disabled {
+      background: #fde68a;
+      color: #92400e;
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      background: transparent;
+      border-radius: 6px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 200ms ease, background 200ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    /* Form input focus */
+    .form-input {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: #334155;
+      width: 100%;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
+    }
+
+    /* Phone link styles */
+    a.phone-link {
+      color: #f59e0b;
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+
+    a.phone-link:hover {
+      color: #d97706;
+      text-decoration: underline;
+    }
+
+    /* Nav link hover */
+    .nav-link {
+      color: #475569;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+
+    .nav-link:hover {
+      color: #0f172a;
+    }
+
+    /* Section divider */
+    .section-divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      width: 100%;
+    }
+
+    /* Shield clip-path badge */
+    .shield-clip {
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    /* Star rating */
+    .star-filled {
+      color: #f59e0b;
+    }
+
+    /* Fixed mobile CTA bar */
+    .mobile-cta-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-cta-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #f59e0b;
+        color: #ffffff;
+        padding: 14px 24px;
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        box-shadow: 0 -2px 12px rgba(0,0,0,0.15);
+      }
+
+      .mobile-cta-bar a {
+        color: #ffffff;
+        text-decoration: none;
+      }
+
+      body {
+        padding-bottom: 56px;
+      }
+    }
+
+    /* Mobile hamburger menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 90;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .mobile-menu.active {
+      display: block;
+    }
+
+    .mobile-menu a {
+      display: block;
+      padding: 14px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .mobile-menu a:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Pricing card featured */
+    .pricing-featured {
+      border-top: 3px solid #f59e0b;
+    }
+
+    /* Testimonial card */
+    .testimonial-card {
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .testimonial-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Navigation -->
+  <nav class="fixed top-0 left-0 right-0 bg-white z-50" style="height: 64px; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    <div class="max-w-[1140px] mx-auto px-6 h-full flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2 no-underline">
+        <svg class="w-6 h-6 text-teal-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 2.18l7 3.89v5.04c0 4.63-3.19 8.93-7 10.07-3.81-1.14-7-5.44-7-10.07V8.07l7-3.89z"/>
+          <path d="M10 15.5l-3.5-3.5 1.41-1.41L10 12.67l5.59-5.59L17 8.5l-7 7z"/>
+        </svg>
+        <span class="text-lg font-bold text-slate-900">ShieldGuard</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center gap-7">
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#areas" class="nav-link">Service Areas</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#reviews" class="nav-link">Reviews</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+
+      <!-- Desktop Phone + CTA -->
+      <div class="hidden md:flex items-center gap-4">
+        <a href="tel:5551234567" class="phone-link flex items-center gap-1.5 font-bold text-base">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+          (555) 123-4567
+        </a>
+        <a href="#inspection" class="btn-primary text-sm" style="padding: 8px 20px;">Free Inspection</a>
+      </div>
+
+      <!-- Mobile: Phone icon + Hamburger -->
+      <div class="flex md:hidden items-center gap-3">
+        <a href="tel:5551234567" class="text-amber-500">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+        </a>
+        <button id="menuToggle" class="flex flex-col gap-1.5 p-1" aria-label="Toggle menu">
+          <span class="block w-6 h-0.5 bg-slate-900"></span>
+          <span class="block w-6 h-0.5 bg-slate-900"></span>
+          <span class="block w-6 h-0.5 bg-slate-900"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Dropdown -->
+  <div id="mobileMenu" class="mobile-menu">
+    <a href="tel:5551234567" class="font-bold text-amber-500 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+      Call (555) 123-4567
+    </a>
+    <a href="#services">Services</a>
+    <a href="#areas">Service Areas</a>
+    <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+    <div class="p-4">
+      <a href="#inspection" class="btn-primary block text-center w-full">Get Free Inspection</a>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="clinical-grid relative min-h-screen flex items-center" style="padding-top: 64px;">
+    <div class="max-w-[1140px] mx-auto px-6 w-full py-16 md:py-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Content (55%) -->
+        <div class="lg:col-span-7 relative z-10">
+          <h1 class="text-[32px] sm:text-[40px] lg:text-[52px] font-bold leading-[1.15] text-slate-900 mb-5">
+            Professional Pest Protection<br class="hidden sm:block"> for Your Home & Business
+          </h1>
+          <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
+            Science-backed pest elimination with guaranteed results. Our licensed technicians use EPA-approved treatments that are safe for your family, pets, and the environment.
+          </p>
+
+          <!-- Phone CTA -->
+          <a href="tel:5551234567" class="cta-pulse inline-flex items-center gap-3 bg-amber-500 text-white rounded-md px-6 py-3.5 mb-8 no-underline" style="font-size: 22px; font-weight: 700;">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+            Call (555) 123-4567
+          </a>
+          <p class="text-sm text-slate-500 -mt-5 mb-8">Free Estimates &bull; Same-Day Service Available</p>
+
+          <!-- Inspection Form -->
+          <div id="inspection" class="border border-slate-200 rounded-md p-6 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06); max-width: 480px;">
+            <h3 class="text-base font-semibold text-slate-900 mb-4">Get Your Free Inspection</h3>
+            <form class="flex flex-col gap-3">
+              <input type="text" placeholder="Your Name" class="form-input">
+              <input type="tel" placeholder="Phone Number" class="form-input">
+              <select class="form-input text-slate-500">
+                <option value="" disabled selected>Select Pest Type</option>
+                <option>Termites</option>
+                <option>Ants</option>
+                <option>Rodents</option>
+                <option>Mosquitoes</option>
+                <option>Cockroaches</option>
+                <option>Bed Bugs</option>
+                <option>Wildlife</option>
+                <option>Other</option>
+              </select>
+              <button type="submit" class="btn-primary w-full mt-1" style="padding: 12px 28px;">Get Free Inspection</button>
+            </form>
+            <p class="text-xs text-slate-400 mt-3 text-center">No obligation. Typically respond within 30 minutes.</p>
+          </div>
+        </div>
+
+        <!-- Right Shield Watermark Area (45%) -->
+        <div class="hidden lg:flex lg:col-span-5 relative justify-center items-center min-h-[500px]">
+          <div class="shield-watermark" style="right: -20px;">
+            <svg viewBox="0 0 200 240" fill="#cbd5e1">
+              <path d="M100 10L20 50v60c0 55.56 34.17 107.38 80 120 45.83-12.62 80-64.44 80-120V50L100 10zm0 20l64 32v48c0 44.18-27.38 85.36-64 96.5C63.38 195.36 36 154.18 36 110V62l64-32z"/>
+              <path d="M88 140l-28-28 11.2-11.2L88 117.44l44.72-44.72L144 84l-56 56z"/>
+            </svg>
+          </div>
+          <!-- Technician image placeholder -->
+          <div class="relative z-10 border border-slate-200 rounded-md overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100" style="width: 380px; height: 440px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8">
+              <svg class="w-20 h-20 text-teal-600 mb-4 opacity-40" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+              </svg>
+              <p class="text-slate-400 text-sm">Professional Technician</p>
+              <p class="text-slate-300 text-xs mt-1">Licensed &amp; Uniformed Staff</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Bar -->
+  <div class="bg-slate-50 border-t border-b border-slate-200">
+    <div class="max-w-[1140px] mx-auto px-6 py-5">
+      <div class="flex flex-wrap items-center justify-center gap-8 md:gap-14">
+        <div class="shield-badge flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm-1 15l-4-4 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider">EPA Certified</p>
+          </div>
+        </div>
+        <div class="shield-badge flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13zM9 13h6v2H9v-2zm0 4h6v2H9v-2z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider">State Licensed</p>
+          </div>
+        </div>
+        <div class="shield-badge flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider">BBB A+ Rated</p>
+          </div>
+        </div>
+        <div class="shield-badge flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider">Fully Insured</p>
+          </div>
+        </div>
+        <div class="shield-badge flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wider">20+ Years</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <section id="services" class="bg-white">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">Our Services</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Comprehensive Pest Protection</h2>
+        <p class="text-base text-slate-500 max-w-2xl mx-auto">Industry-leading treatments backed by science. Every service includes a thorough inspection, customized treatment plan, and satisfaction guarantee.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Featured Service Card -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-top: 2px solid #f59e0b;">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Termite Protection</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Advanced liquid barrier and bait station systems. We eliminate active colonies and prevent future infestations with annual monitoring.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 2 -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Rodent Exclusion</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Complete rodent removal and structural exclusion. We seal entry points, remove nesting sites, and install preventive barriers for lasting results.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 3 -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/><circle cx="12" cy="12" r="4"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Mosquito Treatment</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Targeted yard spraying and larvicide programs. Reduce mosquito populations by up to 95% with our monthly barrier treatment plans.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 4 -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Cockroach Elimination</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Gel bait, residual spray, and growth regulator treatments. Our three-phase approach eliminates existing populations and prevents reproduction.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 5 -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Bed Bug Treatment</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Heat treatment and targeted chemical application. Our dual-approach method achieves 99.7% elimination rate with follow-up inspections included.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 6 -->
+        <div class="service-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <svg class="w-8 h-8 text-teal-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/><circle cx="12" cy="12" r="10"/></svg>
+          <h3 class="text-lg font-semibold text-slate-900 mb-2">Wildlife Removal</h3>
+          <p class="text-[15px] text-slate-500 leading-relaxed mb-4">Humane trapping and relocation for raccoons, squirrels, opossums, and other nuisance wildlife. Structural repairs and exclusion included.</p>
+          <a href="#" class="text-teal-600 text-sm font-medium hover:text-teal-700">Learn more &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Amber CTA Band -->
+  <section class="bg-amber-500">
+    <div class="max-w-[1140px] mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <h3 class="text-2xl font-bold text-white mb-1">Pest Emergency? Call Now</h3>
+        <p class="text-amber-100 text-sm">Same-day service available. Our technicians are standing by.</p>
+      </div>
+      <a href="tel:5551234567" class="cta-pulse inline-flex items-center gap-3 bg-white text-amber-600 rounded-md px-8 py-4 no-underline font-bold text-xl hover:bg-amber-50 transition-colors duration-200">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+        (555) 123-4567
+      </a>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="bg-slate-50">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">How It Works</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Our 4-Step Protection Process</h2>
+        <p class="text-base text-slate-500 max-w-2xl mx-auto">From inspection to ongoing protection, every step is documented, transparent, and backed by our satisfaction guarantee.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="reveal text-center">
+          <div class="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
+            <span class="text-amber-600 font-bold text-lg">1</span>
+          </div>
+          <h4 class="text-base font-semibold text-slate-900 mb-2">Free Inspection</h4>
+          <p class="text-sm text-slate-500 leading-relaxed">Our licensed technician conducts a thorough property inspection and identifies all pest activity and entry points.</p>
+        </div>
+
+        <div class="reveal text-center">
+          <div class="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
+            <span class="text-amber-600 font-bold text-lg">2</span>
+          </div>
+          <h4 class="text-base font-semibold text-slate-900 mb-2">Custom Plan</h4>
+          <p class="text-sm text-slate-500 leading-relaxed">We develop a targeted treatment plan based on pest type, severity, property layout, and your family's needs.</p>
+        </div>
+
+        <div class="reveal text-center">
+          <div class="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
+            <span class="text-amber-600 font-bold text-lg">3</span>
+          </div>
+          <h4 class="text-base font-semibold text-slate-900 mb-2">Treatment</h4>
+          <p class="text-sm text-slate-500 leading-relaxed">Professional application using EPA-approved products. Family and pet safe with minimal disruption to your routine.</p>
+        </div>
+
+        <div class="reveal text-center">
+          <div class="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-500 flex items-center justify-center mx-auto mb-4">
+            <span class="text-amber-600 font-bold text-lg">4</span>
+          </div>
+          <h4 class="text-base font-semibold text-slate-900 mb-2">Ongoing Protection</h4>
+          <p class="text-sm text-slate-500 leading-relaxed">Regular monitoring visits, preventive treatments, and guaranteed re-service if pests return between visits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="reviews" class="bg-slate-50">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-4 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">Customer Reviews</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">What Our Customers Say</h2>
+      </div>
+
+      <!-- Aggregate Rating -->
+      <div class="text-center mb-10 reveal">
+        <div class="inline-flex items-center gap-2 text-sm text-slate-500 uppercase tracking-wider font-semibold">
+          <span class="text-amber-500 text-lg">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          4.9/5 from 200+ Reviews
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="star-filled text-lg mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="text-base text-slate-700 leading-relaxed mb-4">"ShieldGuard eliminated our termite problem completely. Their technician was thorough, professional, and explained every step of the treatment process. Haven't seen a single termite in two years."</p>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Robert M. &mdash; Austin, TX</p>
+            <p class="text-xs font-semibold text-teal-600 uppercase tracking-wider mt-1">Verified Customer</p>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="star-filled text-lg mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="text-base text-slate-700 leading-relaxed mb-4">"We had a serious rodent issue in our attic. ShieldGuard not only removed them but sealed every entry point. Their exclusion work was meticulous. Highly recommend their quarterly plan."</p>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Sarah K. &mdash; Round Rock, TX</p>
+            <p class="text-xs font-semibold text-teal-600 uppercase tracking-wider mt-1">Verified Customer</p>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="star-filled text-lg mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="text-base text-slate-700 leading-relaxed mb-4">"As a restaurant owner, pest control is critical to my business. ShieldGuard provides reliable monthly service and responds to emergency calls the same day. They're an essential part of our operations."</p>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Michael T. &mdash; Cedar Park, TX</p>
+            <p class="text-xs font-semibold text-teal-600 uppercase tracking-wider mt-1">Verified Customer</p>
+          </div>
+        </div>
+
+        <!-- Testimonial 4 -->
+        <div class="testimonial-card reveal border border-slate-200 rounded-md p-8 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="star-filled text-lg mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="text-base text-slate-700 leading-relaxed mb-4">"I was worried about chemicals around my kids and pets, but ShieldGuard used family-safe products and took the time to explain everything. Our mosquito problem is gone and we can enjoy our backyard again."</p>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Jennifer L. &mdash; Georgetown, TX</p>
+            <p class="text-xs font-semibold text-teal-600 uppercase tracking-wider mt-1">Verified Customer</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="bg-white">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">Protection Plans</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Our Protection Plans</h2>
+        <p class="text-base text-slate-500 max-w-2xl mx-auto">Choose the level of protection that fits your property. All plans include free inspections and our satisfaction guarantee.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <!-- Basic Plan -->
+        <div class="reveal border border-slate-200 rounded-md p-8 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-4">Basic</p>
+          <p class="text-4xl font-bold text-slate-900 mb-1">$49</p>
+          <p class="text-sm text-slate-400 mb-6">per month</p>
+          <ul class="text-left text-sm text-slate-600 space-y-3 mb-8">
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Quarterly treatments
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Common pest coverage
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Interior &amp; exterior
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Re-service guarantee
+            </li>
+          </ul>
+          <button class="btn-secondary w-full">Get Started</button>
+        </div>
+
+        <!-- Premium Plan (Featured) -->
+        <div class="reveal pricing-featured border border-slate-200 rounded-md p-8 bg-white text-center relative" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-xs font-semibold uppercase tracking-wider px-4 py-1 rounded-full">Most Popular</div>
+          <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-4 mt-2">Premium</p>
+          <p class="text-4xl font-bold text-slate-900 mb-1">$89</p>
+          <p class="text-sm text-slate-400 mb-6">per month</p>
+          <ul class="text-left text-sm text-slate-600 space-y-3 mb-8">
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Monthly treatments
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              All pests + termites
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Mosquito yard treatment
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Priority same-day service
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Unlimited re-service
+            </li>
+          </ul>
+          <button class="btn-primary w-full">Get Started</button>
+        </div>
+
+        <!-- Commercial Plan -->
+        <div class="reveal border border-slate-200 rounded-md p-8 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-4">Commercial</p>
+          <p class="text-4xl font-bold text-slate-900 mb-1">$179</p>
+          <p class="text-sm text-slate-400 mb-6">per month</p>
+          <ul class="text-left text-sm text-slate-600 space-y-3 mb-8">
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Weekly monitoring
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Full pest coverage
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Health code compliance
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Documentation &amp; reporting
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              24/7 emergency response
+            </li>
+          </ul>
+          <button class="btn-secondary w-full">Get Started</button>
+        </div>
+      </div>
+
+      <!-- Custom Quote -->
+      <div class="text-center mt-8 reveal">
+        <p class="text-sm text-slate-500">Need a custom solution? <a href="tel:5551234567" class="phone-link font-semibold">Call (555) 123-4567</a> for a personalized quote.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Areas Section -->
+  <section id="areas" class="bg-slate-50">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">Coverage Area</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Service Areas</h2>
+        <p class="text-base text-slate-500 max-w-2xl mx-auto">We proudly serve the greater Austin metropolitan area and surrounding communities. Serving Central Texas for over 20 years.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Map Placeholder -->
+        <div class="reveal border border-slate-200 rounded-md overflow-hidden bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06); min-height: 320px;">
+          <div class="h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-8">
+            <div class="text-center">
+              <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+              <p class="text-slate-400 text-sm">Interactive Service Area Map</p>
+              <p class="text-slate-300 text-xs mt-1">Greater Austin, TX Metropolitan Area</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service Areas List -->
+        <div class="reveal">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-md p-5 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+              <h4 class="text-sm font-semibold text-slate-900 mb-3">Austin Metro</h4>
+              <ul class="text-sm text-slate-500 space-y-1.5">
+                <li>Austin (78701-78799)</li>
+                <li>Round Rock (78664)</li>
+                <li>Cedar Park (78613)</li>
+                <li>Pflugerville (78660)</li>
+              </ul>
+            </div>
+            <div class="border border-slate-200 rounded-md p-5 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+              <h4 class="text-sm font-semibold text-slate-900 mb-3">North</h4>
+              <ul class="text-sm text-slate-500 space-y-1.5">
+                <li>Georgetown (78626)</li>
+                <li>Leander (78641)</li>
+                <li>Liberty Hill (78642)</li>
+                <li>Hutto (78634)</li>
+              </ul>
+            </div>
+            <div class="border border-slate-200 rounded-md p-5 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+              <h4 class="text-sm font-semibold text-slate-900 mb-3">South</h4>
+              <ul class="text-sm text-slate-500 space-y-1.5">
+                <li>Buda (78610)</li>
+                <li>Kyle (78640)</li>
+                <li>San Marcos (78666)</li>
+                <li>Dripping Springs (78620)</li>
+              </ul>
+            </div>
+            <div class="border border-slate-200 rounded-md p-5 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+              <h4 class="text-sm font-semibold text-slate-900 mb-3">West</h4>
+              <ul class="text-sm text-slate-500 space-y-1.5">
+                <li>Lakeway (78734)</li>
+                <li>Bee Cave (78738)</li>
+                <li>Westlake Hills (78746)</li>
+                <li>Lago Vista (78645)</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Zip Code Checker -->
+          <div class="mt-6 border border-slate-200 rounded-md p-5 bg-white" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+            <p class="text-sm font-semibold text-slate-900 mb-3">Check Your Area</p>
+            <div class="flex gap-3">
+              <input type="text" placeholder="Enter your zip code" class="form-input flex-1" maxlength="5">
+              <button class="btn-primary" style="padding: 10px 20px;">Check</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About / Certified Section -->
+  <section id="about" class="bg-white">
+    <hr class="section-divider">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 72px 24px;">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs font-semibold text-teal-600 uppercase tracking-widest mb-3">Why ShieldGuard</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Certified &amp; Licensed</h2>
+        <p class="text-base text-slate-500 max-w-2xl mx-auto">Our technicians undergo rigorous training and certification. We maintain the highest industry standards so you can trust every treatment.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="reveal border border-slate-200 rounded-md p-6 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm-1 15l-4-4 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z"/></svg>
+          </div>
+          <h4 class="text-sm font-semibold text-slate-900 mb-2">EPA Certified</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">All products and methods meet Environmental Protection Agency standards.</p>
+        </div>
+
+        <div class="reveal border border-slate-200 rounded-md p-6 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13zM9 13h6v2H9v-2zm0 4h6v2H9v-2z"/></svg>
+          </div>
+          <h4 class="text-sm font-semibold text-slate-900 mb-2">State Licensed</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">Fully licensed by the Texas Department of Agriculture, Structural Pest Control.</p>
+        </div>
+
+        <div class="reveal border border-slate-200 rounded-md p-6 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <h4 class="text-sm font-semibold text-slate-900 mb-2">BBB A+ Rated</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">Better Business Bureau accredited with an A+ rating for over a decade.</p>
+        </div>
+
+        <div class="reveal border border-slate-200 rounded-md p-6 bg-white text-center" style="box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+          <div class="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-teal-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          </div>
+          <h4 class="text-sm font-semibold text-slate-900 mb-2">Satisfaction Guaranteed</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">If pests return between visits, we re-treat at no additional cost. Period.</p>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 reveal">
+        <div class="text-center">
+          <p class="text-3xl font-bold text-slate-900">20+</p>
+          <p class="text-sm text-slate-500 mt-1">Years in Business</p>
+        </div>
+        <div class="text-center">
+          <p class="text-3xl font-bold text-slate-900">15,000+</p>
+          <p class="text-sm text-slate-500 mt-1">Homes Protected</p>
+        </div>
+        <div class="text-center">
+          <p class="text-3xl font-bold text-slate-900">4.9/5</p>
+          <p class="text-sm text-slate-500 mt-1">Average Rating</p>
+        </div>
+        <div class="text-center">
+          <p class="text-3xl font-bold text-slate-900">100%</p>
+          <p class="text-sm text-slate-500 mt-1">Satisfaction Rate</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Section -->
+  <section class="bg-amber-500">
+    <div class="max-w-[1140px] mx-auto px-6 py-16 text-center">
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Protect Your Property?</h2>
+      <p class="text-amber-100 text-lg mb-8 max-w-xl mx-auto">Schedule your free inspection today. Our licensed technicians are ready to create a custom protection plan for your home or business.</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="tel:5551234567" class="inline-flex items-center gap-3 bg-white text-amber-600 rounded-md px-8 py-4 no-underline font-bold text-xl hover:bg-amber-50 transition-colors duration-200">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+          Call (555) 123-4567
+        </a>
+        <a href="#inspection" class="inline-flex items-center gap-2 border-2 border-white text-white rounded-md px-8 py-3.5 no-underline font-semibold text-base hover:bg-white/10 transition-colors duration-200">
+          Schedule Online
+        </a>
+      </div>
+      <p class="text-amber-200 text-sm mt-6">Family &amp; pet safe treatments &bull; Serving Austin for 20+ years</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="bg-white" style="border-top: 1px solid #e2e8f0;">
+    <div class="max-w-[1140px] mx-auto px-6" style="padding: 48px 24px;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Services Column -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">Services</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Termite Protection</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Rodent Exclusion</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Mosquito Treatment</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Cockroach Elimination</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Bed Bug Treatment</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Wildlife Removal</a></li>
+          </ul>
+        </div>
+
+        <!-- Service Areas Column -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">Service Areas</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Austin, TX</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Round Rock, TX</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Cedar Park, TX</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Georgetown, TX</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Pflugerville, TX</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Leander, TX</a></li>
+          </ul>
+        </div>
+
+        <!-- About Column -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">About</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Our Story</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Our Technicians</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Certifications</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Careers</a></li>
+            <li><a href="#" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">Blog</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Column -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-4">Contact</h4>
+          <ul class="space-y-2.5">
+            <li>
+              <a href="tel:5551234567" class="phone-link text-sm font-bold flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+                (555) 123-4567
+              </a>
+            </li>
+            <li><a href="mailto:info@shieldguard.com" class="text-sm text-slate-500 no-underline hover:text-slate-700 transition-colors duration-200">info@shieldguard.com</a></li>
+            <li class="text-sm text-slate-500">123 Main Street, Suite 200<br>Austin, TX 78701</li>
+          </ul>
+          <div class="mt-4">
+            <p class="text-xs font-semibold text-slate-700 mb-1">Business Hours</p>
+            <p class="text-xs text-slate-500">Mon-Fri: 7:00 AM - 6:00 PM</p>
+            <p class="text-xs text-slate-500">Sat: 8:00 AM - 2:00 PM</p>
+            <p class="text-xs text-slate-500">Sun: Emergency Only</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="mt-10 pt-6" style="border-top: 1px solid #e2e8f0;">
+        <!-- Certification badges -->
+        <div class="flex flex-wrap items-center justify-center gap-6 mb-6">
+          <div class="flex items-center gap-2 opacity-50">
+            <svg class="w-6 h-6 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>
+            <span class="text-xs text-slate-400 font-medium">EPA</span>
+          </div>
+          <div class="flex items-center gap-2 opacity-50">
+            <svg class="w-6 h-6 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <span class="text-xs text-slate-400 font-medium">BBB A+</span>
+          </div>
+          <div class="flex items-center gap-2 opacity-50">
+            <svg class="w-6 h-6 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg>
+            <span class="text-xs text-slate-400 font-medium">TX License #PCO-12345</span>
+          </div>
+          <div class="flex items-center gap-2 opacity-50">
+            <svg class="w-6 h-6 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span class="text-xs text-slate-400 font-medium">Insured</span>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <p class="text-[13px] text-slate-400">&copy; 2026 ShieldGuard Pest Control. All rights reserved. TX Structural Pest Control License #PCO-12345</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Mobile CTA Bar -->
+  <div class="mobile-cta-bar">
+    <a href="tel:5551234567" class="flex items-center gap-2">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+      Call (555) 123-4567 &mdash; Free Estimates
+    </a>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('active');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('active');
+      });
+    });
+
+    // Scroll reveal animation
+    const revealElements = document.querySelectorAll('.reveal');
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // Stagger the animation slightly for elements in the same row
+          const siblings = entry.target.parentElement.querySelectorAll('.reveal');
+          let delay = 0;
+          siblings.forEach((sibling, i) => {
+            if (sibling === entry.target) {
+              delay = i * 80;
+            }
+          });
+
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay);
+
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          const navHeight = 64;
+          const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+          window.scrollTo({
+            top: targetPosition,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Form submission prevention (demo)
+    document.querySelectorAll('form').forEach(form => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+        btn.textContent = 'Submitted!';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.disabled = false;
+          form.reset();
+        }, 2000);
+      });
+    });
+  </script>
+
+</body>
+</html>

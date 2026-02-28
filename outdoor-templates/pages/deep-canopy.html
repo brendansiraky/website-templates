@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canopy Kings Tree Service — Trusted Arborists Since 1987</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'forest-950': '#052e16',
+            'forest-900': '#14532d',
+            'forest-800': '#365314',
+            'forest-700': '#166534',
+            'bark': '#854d0e',
+            'amber-cta': '#d97706',
+            'amber-hover': '#f59e0b',
+            'amber-pressed': '#b45309',
+            'cream': '#fefce8',
+            'stone-100': '#f5f5f4',
+            'lime-100': '#ecfccb',
+            'lime-200': '#d9f99d',
+            'green-300': '#86efac',
+            'forest-footer': '#022c22',
+          },
+          fontFamily: {
+            slab: ['Bitter', 'Rockwell', 'Georgia', 'serif'],
+            sans: ['Source Sans 3', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          maxWidth: {
+            container: '1100px',
+            reading: '720px',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background-color: #fefce8;
+      color: #1c1917;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Woodgrain texture overlay */
+    .woodgrain {
+      position: relative;
+    }
+    .woodgrain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Tree ring decoration */
+    .tree-ring {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.05;
+      pointer-events: none;
+      animation: ring-rotate 60s linear infinite;
+    }
+    .tree-ring::before,
+    .tree-ring::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid #365314;
+    }
+    .tree-ring::before {
+      inset: 20%;
+    }
+    .tree-ring::after {
+      inset: 40%;
+    }
+
+    @keyframes ring-rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Rooted fade-in animation */
+    .root-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 700ms cubic-bezier(0.33, 0, 0.2, 1), transform 700ms cubic-bezier(0.33, 0, 0.2, 1);
+    }
+    .root-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Phone CTA pulse */
+    .phone-pulse {
+      animation: pulse-amber 2.5s infinite;
+    }
+    @keyframes pulse-amber {
+      0%, 100% { box-shadow: 0 0 0 0px rgba(217,119,6,0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(217,119,6,0.25); }
+    }
+
+    /* Elliptical section transitions */
+    .canopy-bottom {
+      clip-path: ellipse(55% 40px at 50% 100%);
+    }
+    .canopy-bottom-wide {
+      clip-path: ellipse(65% 40px at 50% 100%);
+    }
+
+    /* Service card hover */
+    .service-card {
+      transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+    }
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      border-color: #166534;
+    }
+
+    /* Button styles */
+    .btn-primary {
+      background-color: #d97706;
+      color: #052e16;
+      border-radius: 6px;
+      padding: 14px 28px;
+      font-weight: 700;
+      font-family: 'Source Sans 3', sans-serif;
+      transition: background-color 200ms ease, box-shadow 200ms ease;
+      display: inline-block;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #f59e0b;
+      box-shadow: 0 4px 16px rgba(217,119,6,0.25);
+    }
+    .btn-primary:active {
+      background-color: #b45309;
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid #fefce8;
+      outline-offset: 2px;
+    }
+    .btn-primary:disabled {
+      background-color: #a8a29e;
+      color: #78716c;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #fefce8;
+      color: #fefce8;
+      border-radius: 6px;
+      padding: 12px 28px;
+      font-weight: 700;
+      font-family: 'Source Sans 3', sans-serif;
+      transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+      display: inline-block;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background: rgba(254,252,232,0.1);
+      border-color: #d97706;
+      color: #d97706;
+    }
+
+    /* Form input styles */
+    .form-input {
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 15px;
+      width: 100%;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #166534;
+      box-shadow: 0 0 0 3px rgba(22,101,52,0.15);
+    }
+
+    /* Step ring circle */
+    .step-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bitter', serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fefce8;
+      background: #052e16;
+      flex-shrink: 0;
+    }
+    .step-ring::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 2px solid #365314;
+    }
+    .step-ring::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid #365314;
+    }
+
+    /* Star rating */
+    .star { color: #d97706; }
+
+    /* Phone hover */
+    .phone-link:hover {
+      text-shadow: 0 0 8px rgba(217,119,6,0.3);
+    }
+
+    /* Link styles */
+    .link-bark {
+      color: #854d0e;
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+    .link-bark:hover {
+      color: #d97706;
+      text-decoration: underline;
+    }
+
+    /* Mobile sticky CTA */
+    @media (max-width: 479px) {
+      .mobile-sticky-cta {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        background: #d97706;
+        padding: 12px 20px;
+        text-align: center;
+      }
+      .canopy-bottom, .canopy-bottom-wide {
+        clip-path: none;
+      }
+      .tree-ring {
+        display: none;
+      }
+      .woodgrain::before {
+        opacity: 0.75;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .hero-form-card {
+        position: relative !important;
+        right: auto !important;
+        width: 100% !important;
+        margin-top: 32px;
+      }
+    }
+
+    /* Nav mobile menu */
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 350ms ease;
+    }
+    .mobile-menu.open {
+      max-height: 500px;
+    }
+
+    /* Scrollbar */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="font-sans">
+
+  <!-- Fixed Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-forest-950 border-b-2 border-forest-800" style="height: 68px;">
+    <div class="max-w-container mx-auto px-6 h-full flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2">
+        <svg class="w-7 h-7 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path d="M12 2L8 8h2v4H8l-2 4h3v6h6v-6h3l-2-4h-2V8h2L12 2z"/>
+        </svg>
+        <span class="font-slab text-lg font-bold text-cream">Canopy Kings</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-7">
+        <a href="#services" class="text-sm font-medium text-green-300 hover:text-cream transition-colors duration-200">Services</a>
+        <a href="#gallery" class="text-sm font-medium text-green-300 hover:text-cream transition-colors duration-200">Gallery</a>
+        <a href="#reviews" class="text-sm font-medium text-green-300 hover:text-cream transition-colors duration-200">Reviews</a>
+        <a href="#process" class="text-sm font-medium text-green-300 hover:text-cream transition-colors duration-200">How It Works</a>
+        <a href="#contact" class="text-sm font-medium text-green-300 hover:text-cream transition-colors duration-200">Contact</a>
+      </div>
+
+      <!-- Phone & CTA -->
+      <div class="hidden md:flex items-center gap-4">
+        <a href="tel:+15551234567" class="text-amber-cta font-bold text-sm phone-link">(555) 123-4567</a>
+        <a href="#estimate" class="btn-primary text-sm" style="padding: 8px 20px;">Free Estimate</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button id="menuToggle" class="md:hidden text-cream focus:outline-none" aria-label="Menu">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu md:hidden bg-forest-950 border-t border-forest-800">
+      <div class="px-6 py-4">
+        <a href="tel:+15551234567" class="block text-xl font-bold text-amber-cta mb-4 phone-link">(555) 123-4567</a>
+        <div class="flex items-center gap-2 mb-4 pb-4 border-b border-forest-800">
+          <span class="text-xs text-green-300 font-medium">ISA Certified Arborists</span>
+        </div>
+        <a href="#services" class="block py-3 text-base text-green-300 hover:text-cream transition-colors">Services</a>
+        <a href="#gallery" class="block py-3 text-base text-green-300 hover:text-cream transition-colors">Gallery</a>
+        <a href="#reviews" class="block py-3 text-base text-green-300 hover:text-cream transition-colors">Reviews</a>
+        <a href="#process" class="block py-3 text-base text-green-300 hover:text-cream transition-colors">How It Works</a>
+        <a href="#contact" class="block py-3 text-base text-green-300 hover:text-cream transition-colors">Contact</a>
+        <a href="#estimate" class="btn-primary block text-center mt-4 text-base" style="padding: 14px 24px;">Get a Free Estimate</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-end" style="padding-top: 68px;">
+    <!-- Background image placeholder with gradient overlay -->
+    <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(5,46,22,0.85) 0%, rgba(5,46,22,0.6) 40%, rgba(5,46,22,0.3) 100%), url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=1600&q=80') center/cover no-repeat;"></div>
+
+    <!-- Tree ring decoration -->
+    <div class="tree-ring hidden lg:block" style="width: 400px; height: 400px; top: 10%; right: -100px; border: 3px solid #365314;"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-container mx-auto px-6 pb-20 w-full" style="padding-bottom: 80px;">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+        <!-- Left content -->
+        <div class="max-w-reading">
+          <h1 class="font-slab text-4xl sm:text-5xl lg:text-[52px] font-bold text-cream leading-tight mb-5" style="letter-spacing: 0.01em; line-height: 1.15;">
+            Expert Tree Care<br>Rooted in Trust
+          </h1>
+          <p class="text-lg text-lime-200 mb-6" style="line-height: 1.5;">
+            Serving Portland, Lake Oswego, and the Greater Metro Area with certified arborist expertise for over 35 years.
+          </p>
+          <p class="text-sm text-green-300 mb-3">Call for a Free On-Site Estimate</p>
+          <a href="tel:+15551234567" class="inline-block text-3xl font-bold text-amber-cta mb-8 phone-link phone-pulse rounded-lg px-1">(555) 123-4567</a>
+          <div class="flex flex-wrap gap-4">
+            <a href="#estimate" class="btn-primary text-base">Get a Free Estimate</a>
+            <a href="#services" class="btn-secondary text-base">Our Services</a>
+          </div>
+        </div>
+
+        <!-- Quote Form Card -->
+        <div class="hero-form-card bg-white/95 rounded-lg p-6 w-full lg:w-[280px] flex-shrink-0 shadow-lg" style="backdrop-filter: blur(4px);" id="estimate">
+          <h3 class="font-slab text-lg font-bold text-forest-950 mb-4">Request Your Free Tree Assessment</h3>
+          <form class="space-y-3" onsubmit="event.preventDefault();">
+            <input type="text" placeholder="Your Name" class="form-input" aria-label="Your Name">
+            <input type="tel" placeholder="Phone Number" class="form-input" aria-label="Phone Number">
+            <select class="form-input text-stone-500" aria-label="Service Needed">
+              <option value="" disabled selected>Service Needed</option>
+              <option>Tree Trimming</option>
+              <option>Tree Removal</option>
+              <option>Stump Grinding</option>
+              <option>Emergency Service</option>
+              <option>Land Clearing</option>
+              <option>Other</option>
+            </select>
+            <button type="submit" class="btn-primary w-full text-base">Get My Free Estimate</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <div class="bg-forest-950 py-5 border-t border-forest-800 relative z-10">
+    <div class="max-w-container mx-auto px-6 flex flex-wrap items-center justify-center gap-8 text-sm text-green-300">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-cta" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.32L10 13.28l-4.77 2.51.91-5.32L2.27 6.7l5.34-.78L10 1z"/></svg>
+        <span>ISA Certified Arborists</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-cta" fill="currentColor" viewBox="0 0 20 20"><path d="M9 12l-2-2-1.41 1.41L9 14.83l7-7L14.59 6.42 9 12zM10 0C4.48 0 0 4.48 0 10s4.48 10 10 10 10-4.48 10-10S15.52 0 10 0zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+        <span>Fully Licensed &amp; Insured</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-cta" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.59l-.7.71A1 1 0 004 14h12a1 1 0 00.7-1.7l-.7-.71V8a6 6 0 00-6-6zm0 16a2 2 0 002-2H8a2 2 0 002 2z"/></svg>
+        <span>24/7 Emergency Service</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-cta" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v1h8v-1zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-1a5.97 5.97 0 00-.75-2.9A3.005 3.005 0 0119 17v1h-3zM4.75 14.1A5.97 5.97 0 004 17v1H1v-1a3 3 0 013.75-2.9z"/></svg>
+        <span>Family Owned Since 1987</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canopy transition shape -->
+  <div class="bg-forest-950 canopy-bottom" style="height: 40px; margin-top: -1px;"></div>
+
+  <!-- Services Section -->
+  <section id="services" class="bg-cream py-20" style="padding-top: 80px; padding-bottom: 80px;">
+    <div class="max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center mb-12 root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-forest-700 mb-3">OUR TREE SERVICES</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-stone-900 mb-4">Professional Care for Every Tree</h2>
+        <p class="text-base text-stone-600" style="line-height: 1.7;">From routine pruning to emergency storm response, our ISA-certified team delivers expert tree care with the reliability of a family business.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-container mx-auto">
+        <!-- Service Card 1 -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in relative">
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Tree Trimming &amp; Pruning</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">Precision pruning to improve tree health, shape, and safety. We follow ISA best practices to protect your trees for decades to come.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <!-- Service Card 2 -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in">
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Tree Removal</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">Safe, efficient removal of hazardous, dead, or unwanted trees. We handle everything from felling to complete debris cleanup.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <!-- Service Card 3 -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in">
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Stump Grinding</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">Complete stump removal below grade using professional grinding equipment. We restore your yard to a clean, usable space.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <!-- Service Card 4 - Emergency -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in relative" style="border-left: 3px solid #dc2626;">
+          <span class="absolute top-4 right-4 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">EMERGENCY</span>
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Emergency Tree Service</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">24/7 rapid response for storm damage, fallen trees, and hazardous limbs. We are on call when you need us most.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <!-- Service Card 5 -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in">
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h16M4 20V10l8-6 8 6v10"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Land Clearing</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">Lot clearing for construction, fire prevention, or property improvement. Selective or complete clearing with responsible debris management.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <!-- Service Card 6 -->
+        <div class="service-card bg-white border border-stone-300 rounded-lg p-8 root-in">
+          <svg class="w-10 h-10 text-forest-700 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM12 16l-4-4h3V8h2v4h3l-4 4z"/></svg>
+          <h3 class="font-slab text-xl font-bold text-stone-900 mb-2">Arborist Consultations</h3>
+          <p class="text-sm text-stone-600 mb-4" style="line-height: 1.7;">Professional tree health assessments, risk evaluations, and care plans from our ISA-certified arborists. Expert advice you can trust.</p>
+          <a href="#" class="link-bark text-sm font-semibold inline-flex items-center gap-1">Learn More <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canopy transition into dark -->
+  <div class="bg-cream canopy-bottom-wide" style="height: 40px; margin-bottom: -1px; position: relative; z-index: 2;"></div>
+
+  <!-- Trunk Band CTA -->
+  <div class="bg-forest-800 text-center py-3 relative z-1">
+    <p class="text-sm text-cream font-medium">ISA Certified &nbsp;|&nbsp; Licensed &amp; Insured &nbsp;|&nbsp; Family Owned Since 1987</p>
+  </div>
+
+  <!-- Before & After / Gallery Section -->
+  <section id="gallery" class="bg-forest-950 woodgrain py-20 relative overflow-hidden" style="padding-top: 80px; padding-bottom: 80px;">
+    <!-- Tree ring decoration -->
+    <div class="tree-ring hidden lg:block" style="width: 500px; height: 500px; top: -150px; left: -200px; border: 3px solid #365314;"></div>
+
+    <div class="relative z-10 max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center mb-12 root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-green-300 mb-3">BEFORE &amp; AFTER</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-cream mb-4">See the Difference Expert Care Makes</h2>
+        <p class="text-base text-lime-100" style="line-height: 1.7;">Every project is a testament to our commitment to quality. Browse recent transformations from homes across the Portland area.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-container mx-auto">
+        <!-- Gallery Item 1 -->
+        <div class="root-in rounded overflow-hidden" style="border: 2px solid #365314; border-radius: 4px;">
+          <div class="aspect-[4/3] bg-forest-900 flex items-center justify-center">
+            <div class="text-center">
+              <svg class="w-16 h-16 text-forest-800 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p class="text-xs text-forest-800">Before: Overgrown oak canopy</p>
+            </div>
+          </div>
+          <div class="bg-forest-900 p-4 border-t-2" style="border-color: #854d0e;">
+            <p class="text-sm text-lime-100 font-medium">Oak Canopy Restoration — Lake Oswego</p>
+            <p class="text-xs text-green-300 mt-1">Crown thinning and deadwood removal on 80-year-old white oak</p>
+          </div>
+        </div>
+
+        <!-- Gallery Item 2 -->
+        <div class="root-in rounded overflow-hidden" style="border: 2px solid #365314; border-radius: 4px;">
+          <div class="aspect-[4/3] bg-forest-900 flex items-center justify-center">
+            <div class="text-center">
+              <svg class="w-16 h-16 text-forest-800 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p class="text-xs text-forest-800">After: Clean, shaped canopy</p>
+            </div>
+          </div>
+          <div class="bg-forest-900 p-4 border-t-2" style="border-color: #854d0e;">
+            <p class="text-sm text-lime-100 font-medium">Hazard Tree Removal — SE Portland</p>
+            <p class="text-xs text-green-300 mt-1">Emergency removal of storm-damaged Douglas fir near power lines</p>
+          </div>
+        </div>
+
+        <!-- Gallery Item 3 -->
+        <div class="root-in rounded overflow-hidden" style="border: 2px solid #365314; border-radius: 4px;">
+          <div class="aspect-[4/3] bg-forest-900 flex items-center justify-center">
+            <div class="text-center">
+              <svg class="w-16 h-16 text-forest-800 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p class="text-xs text-forest-800">Before: Dense lot clearing</p>
+            </div>
+          </div>
+          <div class="bg-forest-900 p-4 border-t-2" style="border-color: #854d0e;">
+            <p class="text-sm text-lime-100 font-medium">Lot Clearing — Tigard</p>
+            <p class="text-xs text-green-300 mt-1">Selective clearing of half-acre lot for new construction</p>
+          </div>
+        </div>
+
+        <!-- Gallery Item 4 -->
+        <div class="root-in rounded overflow-hidden" style="border: 2px solid #365314; border-radius: 4px;">
+          <div class="aspect-[4/3] bg-forest-900 flex items-center justify-center">
+            <div class="text-center">
+              <svg class="w-16 h-16 text-forest-800 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p class="text-xs text-forest-800">After: Clean, restored yard</p>
+            </div>
+          </div>
+          <div class="bg-forest-900 p-4 border-t-2" style="border-color: #854d0e;">
+            <p class="text-sm text-lime-100 font-medium">Multi-Stump Grinding — Beaverton</p>
+            <p class="text-xs text-green-300 mt-1">Removal of 6 stumps with complete site restoration and reseeding</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canopy transition -->
+  <div class="bg-forest-950 canopy-bottom" style="height: 40px; margin-bottom: -1px;"></div>
+
+  <!-- Emergency CTA Band -->
+  <div class="bg-cream py-6 text-center relative" style="border-top: 3px solid #dc2626; border-bottom: 3px solid #dc2626;">
+    <div class="max-w-container mx-auto px-6">
+      <p class="font-slab text-lg sm:text-xl font-bold text-stone-900 mb-2">
+        Fallen Tree? Storm Damage? <span class="text-red-600">Call Our 24/7 Emergency Line</span>
+      </p>
+      <a href="tel:+15551234567" class="inline-block text-2xl sm:text-3xl font-bold text-amber-cta phone-link phone-pulse rounded-lg px-2">(555) 123-4567</a>
+    </div>
+  </div>
+
+  <!-- Testimonials Section -->
+  <section id="reviews" class="bg-forest-950 woodgrain py-20 relative overflow-hidden" style="padding-top: 80px; padding-bottom: 80px;">
+    <!-- Tree ring decoration -->
+    <div class="tree-ring hidden lg:block" style="width: 350px; height: 350px; bottom: -100px; right: -100px; border: 3px solid #365314;"></div>
+
+    <div class="relative z-10 max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center mb-12 root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-green-300 mb-3">TRUSTED BY YOUR NEIGHBORS</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-cream mb-4">What Our Customers Say</h2>
+      </div>
+
+      <!-- Stat Strip -->
+      <div class="flex flex-wrap justify-center gap-8 sm:gap-12 mb-12 root-in">
+        <div class="text-center">
+          <p class="font-slab text-3xl font-bold text-amber-cta">500+</p>
+          <p class="text-sm text-green-300">Trees Serviced</p>
+        </div>
+        <div class="text-center">
+          <p class="font-slab text-3xl font-bold text-amber-cta">35+</p>
+          <p class="text-sm text-green-300">Years Experience</p>
+        </div>
+        <div class="text-center">
+          <p class="font-slab text-3xl font-bold text-amber-cta">200+</p>
+          <p class="text-sm text-green-300">5-Star Reviews</p>
+        </div>
+      </div>
+
+      <!-- Testimonial Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="root-in p-6 border-l-[3px]" style="border-color: #854d0e;">
+          <div class="flex gap-1 mb-3">
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+          </div>
+          <blockquote class="text-lg italic text-lime-100 mb-4" style="line-height: 1.6;">
+            "The crew arrived on time and handled our massive oak removal with incredible precision. Not a single scratch on the fence or garden beds. True professionals from start to finish."
+          </blockquote>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-slab text-sm font-bold text-lime-200">Sarah Mitchell</p>
+              <p class="text-xs text-green-300">Homeowner, Lake Oswego</p>
+            </div>
+            <span class="text-xs text-green-300 opacity-50">Google</span>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="root-in p-6 border-l-[3px]" style="border-color: #854d0e;">
+          <div class="flex gap-1 mb-3">
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+          </div>
+          <blockquote class="text-lg italic text-lime-100 mb-4" style="line-height: 1.6;">
+            "Called them at 2 AM during the ice storm when a branch came through our roof. They were here within the hour. We can not recommend Canopy Kings enough for emergency service."
+          </blockquote>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-slab text-sm font-bold text-lime-200">David Kowalski</p>
+              <p class="text-xs text-green-300">Property Manager, SE Portland</p>
+            </div>
+            <span class="text-xs text-green-300 opacity-50">Yelp</span>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="root-in p-6 border-l-[3px]" style="border-color: #854d0e;">
+          <div class="flex gap-1 mb-3">
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+            <span class="star text-lg">&#9733;</span>
+          </div>
+          <blockquote class="text-lg italic text-lime-100 mb-4" style="line-height: 1.6;">
+            "Mike gave us a thorough arborist assessment and saved two trees that another company wanted to remove. Honest, knowledgeable, and reasonably priced. We have been using them for 8 years."
+          </blockquote>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-slab text-sm font-bold text-lime-200">Jennifer &amp; Tom Reyes</p>
+              <p class="text-xs text-green-300">Homeowners, Beaverton</p>
+            </div>
+            <span class="text-xs text-green-300 opacity-50">Google</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canopy transition -->
+  <div class="bg-forest-950 canopy-bottom-wide" style="height: 40px; margin-bottom: -1px;"></div>
+
+  <!-- Trunk Band CTA -->
+  <div class="bg-forest-800 text-center py-3">
+    <a href="tel:+15551234567" class="text-sm text-cream font-medium phone-link">Call for a Free On-Site Estimate: <span class="text-amber-cta font-bold">(555) 123-4567</span></a>
+  </div>
+
+  <!-- How It Works Section -->
+  <section id="process" class="bg-cream py-20" style="padding-top: 80px; padding-bottom: 80px;">
+    <div class="max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center mb-16 root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-forest-700 mb-3">HOW IT WORKS</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-stone-900 mb-4">Simple Steps to Expert Tree Care</h2>
+        <p class="text-base text-stone-600" style="line-height: 1.7;">Getting started is easy. From your first call to the finished job, we handle everything with professionalism and care.</p>
+      </div>
+
+      <!-- Vertical Timeline -->
+      <div class="max-w-reading mx-auto">
+        <!-- Step 1 -->
+        <div class="flex gap-6 mb-0 root-in">
+          <div class="flex flex-col items-center">
+            <div class="step-ring">
+              <span class="relative z-10">1</span>
+            </div>
+            <div class="w-0.5 flex-1 border-l-2 border-dashed" style="border-color: #854d0e; min-height: 48px;"></div>
+          </div>
+          <div class="pb-10">
+            <h3 class="font-slab text-lg font-bold text-stone-900 mb-1">Call or Request a Quote</h3>
+            <p class="text-sm text-stone-600" style="line-height: 1.7;">Give us a call or fill out our online form. We will gather the basics and schedule a convenient time to visit your property.</p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex gap-6 mb-0 root-in">
+          <div class="flex flex-col items-center">
+            <div class="step-ring">
+              <span class="relative z-10">2</span>
+            </div>
+            <div class="w-0.5 flex-1 border-l-2 border-dashed" style="border-color: #854d0e; min-height: 48px;"></div>
+          </div>
+          <div class="pb-10">
+            <h3 class="font-slab text-lg font-bold text-stone-900 mb-1">Free On-Site Assessment</h3>
+            <p class="text-sm text-stone-600" style="line-height: 1.7;">A certified arborist visits your property to evaluate your trees, discuss your goals, and identify any potential risks or concerns.</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex gap-6 mb-0 root-in">
+          <div class="flex flex-col items-center">
+            <div class="step-ring">
+              <span class="relative z-10">3</span>
+            </div>
+            <div class="w-0.5 flex-1 border-l-2 border-dashed" style="border-color: #854d0e; min-height: 48px;"></div>
+          </div>
+          <div class="pb-10">
+            <h3 class="font-slab text-lg font-bold text-stone-900 mb-1">Transparent Written Estimate</h3>
+            <p class="text-sm text-stone-600" style="line-height: 1.7;">You will receive a detailed written estimate with clear pricing, scope of work, and timeline. No surprises, no hidden fees, just honest numbers.</p>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="flex gap-6 root-in">
+          <div class="flex flex-col items-center">
+            <div class="step-ring">
+              <span class="relative z-10">4</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-slab text-lg font-bold text-stone-900 mb-1">Expert Service Delivered</h3>
+            <p class="text-sm text-stone-600" style="line-height: 1.7;">Our experienced crew arrives on schedule with professional equipment. We complete the job safely, clean up thoroughly, and ensure your complete satisfaction.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA below timeline -->
+      <div class="max-w-reading mx-auto text-center mt-12 root-in">
+        <p class="text-base text-stone-600 mb-4">Ready to get started?</p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="tel:+15551234567" class="phone-pulse rounded-lg text-2xl font-bold text-amber-cta phone-link px-2">(555) 123-4567</a>
+          <a href="#estimate" class="btn-primary text-base">Schedule Your Free Assessment</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canopy transition into dark -->
+  <div class="bg-cream canopy-bottom" style="height: 40px; margin-bottom: -1px; position: relative; z-index: 2;"></div>
+
+  <!-- Service Area Section -->
+  <section class="bg-forest-900 woodgrain py-20 relative overflow-hidden" style="padding-top: 80px; padding-bottom: 80px;">
+    <div class="tree-ring hidden lg:block" style="width: 300px; height: 300px; top: 50px; right: -80px; border: 3px solid #365314;"></div>
+    <div class="relative z-10 max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-green-300 mb-3">SERVING PORTLAND SINCE 1987</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-cream mb-6">Your Local Tree Care Experts</h2>
+        <p class="text-base text-lime-100 mb-8" style="line-height: 1.7;">Serving Portland, Lake Oswego, Tigard, Beaverton, West Linn, Oregon City, and the Greater Metro Area. Wherever your trees are, we are there.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Portland</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Lake Oswego</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Tigard</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Beaverton</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">West Linn</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Oregon City</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Milwaukie</span>
+          <span class="inline-block px-4 py-2 rounded-full text-sm font-medium bg-forest-800 text-green-300">Tualatin</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Canopy transition -->
+  <div class="bg-forest-900 canopy-bottom-wide" style="height: 40px; margin-bottom: -1px;"></div>
+
+  <!-- Final CTA Section -->
+  <section class="bg-cream py-20" style="padding-top: 80px; padding-bottom: 80px;">
+    <div class="max-w-container mx-auto px-6">
+      <div class="max-w-reading mx-auto text-center root-in">
+        <p class="text-xs font-sans font-semibold uppercase tracking-[0.08em] text-forest-700 mb-3">GET STARTED TODAY</p>
+        <h2 class="font-slab text-3xl sm:text-4xl font-bold text-stone-900 mb-4">Your Trees Deserve Expert Care</h2>
+        <p class="text-base text-stone-600 mb-8" style="line-height: 1.7;">Whether you need routine pruning, hazard assessment, or emergency response, our certified team is ready. Every estimate is free, every conversation is honest.</p>
+        <div class="flex flex-col items-center gap-4">
+          <a href="tel:+15551234567" class="phone-pulse rounded-lg text-3xl sm:text-4xl font-bold text-amber-cta phone-link px-3">(555) 123-4567</a>
+          <a href="#estimate" class="btn-primary text-lg" style="padding: 16px 36px;">Get a Free Estimate</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="woodgrain relative overflow-hidden" style="background-color: #022c22;">
+    <div class="relative z-10 max-w-container mx-auto px-6 py-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <!-- Services Column -->
+        <div>
+          <h4 class="font-slab text-sm font-bold text-cream mb-4 uppercase tracking-wide">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Tree Trimming &amp; Pruning</a></li>
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Tree Removal</a></li>
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Stump Grinding</a></li>
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Emergency Service</a></li>
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Land Clearing</a></li>
+            <li><a href="#" class="text-sm text-green-300 hover:text-cream transition-colors duration-200">Arborist Consultations</a></li>
+          </ul>
+        </div>
+
+        <!-- Service Areas Column -->
+        <div>
+          <h4 class="font-slab text-sm font-bold text-cream mb-4 uppercase tracking-wide">Service Areas</h4>
+          <ul class="space-y-2">
+            <li><span class="text-sm text-green-300">Portland</span></li>
+            <li><span class="text-sm text-green-300">Lake Oswego</span></li>
+            <li><span class="text-sm text-green-300">Beaverton</span></li>
+            <li><span class="text-sm text-green-300">Tigard</span></li>
+            <li><span class="text-sm text-green-300">West Linn</span></li>
+            <li><span class="text-sm text-green-300">Oregon City</span></li>
+            <li><span class="text-sm text-green-300">Greater Metro Area</span></li>
+          </ul>
+        </div>
+
+        <!-- About Us Column -->
+        <div>
+          <h4 class="font-slab text-sm font-bold text-cream mb-4 uppercase tracking-wide">About Us</h4>
+          <ul class="space-y-2">
+            <li><span class="text-sm text-green-300">Family Owned Since 1987</span></li>
+            <li><span class="text-sm text-green-300">ISA Certified Arborists</span></li>
+            <li><span class="text-sm text-green-300">OR CCB License #182456</span></li>
+            <li><span class="text-sm text-green-300">$2M Liability Insurance</span></li>
+            <li><span class="text-sm text-green-300">A+ BBB Rating</span></li>
+            <li><span class="text-sm text-green-300">35+ Years of Service</span></li>
+          </ul>
+        </div>
+
+        <!-- Contact Column -->
+        <div>
+          <h4 class="font-slab text-sm font-bold text-cream mb-4 uppercase tracking-wide">Contact</h4>
+          <div class="space-y-3">
+            <a href="tel:+15551234567" class="block text-xl font-bold text-amber-cta phone-link">(555) 123-4567</a>
+            <a href="mailto:info@canopykings.com" class="block text-sm text-green-300 hover:text-cream transition-colors">info@canopykings.com</a>
+            <p class="text-sm text-green-300">4821 SE Division St<br>Portland, OR 97206</p>
+            <div class="text-sm text-green-300">
+              <p>Mon-Fri: 7:00 AM - 6:00 PM</p>
+              <p>Sat: 8:00 AM - 4:00 PM</p>
+              <p>Emergency: 24/7</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency CTA Box -->
+      <div class="border-2 rounded-lg p-6 text-center mb-10" style="border-color: #854d0e;">
+        <p class="font-slab text-lg font-bold text-cream mb-2">Need Emergency Tree Service?</p>
+        <p class="text-sm text-green-300 mb-3">Fallen trees, storm damage, hazardous limbs — we respond 24/7.</p>
+        <a href="tel:+15551234567" class="text-2xl font-bold text-amber-cta phone-link phone-pulse rounded-lg inline-block px-2">Call Now: (555) 123-4567</a>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="border-t pt-6" style="border-color: rgba(134,239,172,0.2);">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs" style="color: rgba(74,222,128,0.5);">&copy; 2026 Canopy Kings Tree Service. All rights reserved. OR CCB #182456. Fully Licensed &amp; Insured.</p>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-300 opacity-50" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1l2.39 4.84 5.34.78-3.87 3.77.91 5.32L10 13.28l-4.77 2.51.91-5.32L2.27 6.7l5.34-.78L10 1z"/></svg>
+            <span class="text-xs" style="color: rgba(74,222,128,0.5);">ISA Certified Arborist</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky CTA (below 480px) -->
+  <div class="mobile-sticky-cta hidden">
+    <a href="tel:+15551234567" class="text-lg font-bold text-forest-950 flex items-center justify-center gap-2">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+      Call (555) 123-4567
+    </a>
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // Scroll-triggered animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    document.querySelectorAll('.root-in').forEach(el => observer.observe(el));
+
+    // Show/hide mobile sticky CTA
+    function checkMobileSticky() {
+      const cta = document.querySelector('.mobile-sticky-cta');
+      if (window.innerWidth <= 479) {
+        cta.classList.remove('hidden');
+      } else {
+        cta.classList.add('hidden');
+      }
+    }
+    checkMobileSticky();
+    window.addEventListener('resize', checkMobileSticky);
+  </script>
+</body>
+</html>

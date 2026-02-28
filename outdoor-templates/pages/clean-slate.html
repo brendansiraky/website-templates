@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CleanForce Pro -- Professional Pressure Washing Services</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'sans': ['Barlow', 'sans-serif'],
+          },
+          colors: {
+            'charcoal': '#1c1c1e',
+            'blue': '#0078d4',
+            'blue-hover': '#005a9e',
+            'blue-active': '#004578',
+            'amber': '#e8a020',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #1c1c1e;
+      color: #fff;
+      overflow-x: hidden;
+      font-family: 'Barlow', sans-serif;
+    }
+
+    /* Noise texture for dark sections */
+    .noise-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .noise-bg { position: relative; }
+    .noise-bg > * { position: relative; z-index: 1; }
+
+    /* Wipe reveal animation */
+    .wipe-reveal {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.6s ease-out;
+    }
+    .wipe-reveal.revealed {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Fade slide animation for cards */
+    .fade-slide {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    }
+    .fade-slide.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Count-up fade */
+    .count-up-el {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+    }
+    .count-up-el.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Phone pulse animation */
+    @keyframes phonePulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 120, 212, 0.4); }
+      70% { box-shadow: 0 0 0 12px rgba(0, 120, 212, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 120, 212, 0); }
+    }
+    .phone-pulse {
+      animation: phonePulse 2s ease-out;
+      animation-delay: 10s;
+      animation-iteration-count: infinite;
+      border-radius: 999px;
+    }
+
+    /* Diagonal section clips */
+    .clip-dark-to-light {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 0 100%);
+    }
+    .clip-light-to-dark {
+      clip-path: polygon(0 0, 100% 40px, 100% 100%, 0 100%);
+    }
+    .clip-dark-to-light-reverse {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 40px));
+    }
+
+    /* Before/After slider */
+    .ba-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: grab;
+      user-select: none;
+    }
+    .ba-container:active { cursor: grabbing; }
+    .ba-before {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .ba-before img {
+      filter: grayscale(0.3) brightness(0.8);
+    }
+    .ba-after img {
+      filter: saturate(1.15) brightness(1.05) contrast(1.1);
+    }
+    .ba-before img, .ba-after img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #fff;
+      z-index: 10;
+      cursor: grab;
+    }
+    .ba-handle:active { cursor: grabbing; }
+    .ba-handle::after {
+      content: '\2194';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #1c1c1e;
+      line-height: 48px;
+      text-align: center;
+    }
+    .ba-label {
+      position: absolute;
+      top: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 4px;
+      z-index: 5;
+    }
+    .ba-label-before { left: 16px; }
+    .ba-label-after { right: 16px; }
+
+    /* Navigation transition */
+    .nav-bar {
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .nav-bar.scrolled {
+      background-color: #fff !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .nav-bar.scrolled .nav-link { color: #555; }
+    .nav-bar.scrolled .nav-link:hover { color: #1c1c1e; }
+    .nav-bar.scrolled .nav-logo { color: #1c1c1e; }
+
+    /* Form input focus */
+    .form-input:focus {
+      border-color: #0078d4;
+      box-shadow: 0 0 0 3px rgba(0,120,212,0.1);
+      outline: none;
+    }
+
+    /* Testimonial carousel */
+    .testimonial-slide {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .testimonial-slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Mobile sticky bar */
+    @media (max-width: 480px) {
+      .mobile-sticky-bar { display: flex !important; }
+      .hero-diagonal { clip-path: none !important; }
+    }
+    @media (min-width: 481px) {
+      .mobile-sticky-bar { display: none !important; }
+    }
+
+    /* Responsive diagonal adjustments */
+    @media (max-width: 768px) {
+      .clip-dark-to-light {
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 0 100%);
+      }
+      .clip-light-to-dark {
+        clip-path: polygon(0 0, 100% 20px, 100% 100%, 0 100%);
+      }
+      .clip-dark-to-light-reverse {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 20px));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======== NAVIGATION ======== -->
+  <nav class="nav-bar fixed top-0 left-0 right-0 z-50 h-[60px] flex items-center" style="background-color: #1c1c1e;">
+    <div class="max-w-[1140px] mx-auto w-full px-6 flex items-center justify-between">
+      <a href="#" class="nav-logo text-white text-lg font-extrabold tracking-tight transition-colors duration-200">CleanForce Pro</a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#services" class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors duration-200">Services</a>
+        <a href="#results" class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors duration-200">Results</a>
+        <a href="#reviews" class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors duration-200">Reviews</a>
+        <a href="#areas" class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors duration-200">Areas</a>
+        <a href="#contact" class="nav-link text-sm font-medium text-white/70 hover:text-white transition-colors duration-200">Contact</a>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="tel:+15551234567" class="phone-pulse text-base font-bold text-blue flex items-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          (555) 123-4567
+        </a>
+        <a href="#contact" class="hidden md:inline-block bg-blue text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-blue-hover transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">Free Quote</a>
+        <!-- Mobile hamburger -->
+        <button id="menuToggle" class="md:hidden text-white" aria-label="Open menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden fixed top-[60px] left-0 right-0 bg-charcoal md:hidden z-40">
+      <div class="p-4">
+        <a href="tel:+15551234567" class="block w-full bg-blue text-white text-center font-bold py-3 rounded-lg mb-4 text-lg">Call Now: (555) 123-4567</a>
+        <a href="#services" class="block py-3 text-white/80 border-b border-white/10 text-base font-medium">Services</a>
+        <a href="#results" class="block py-3 text-white/80 border-b border-white/10 text-base font-medium">Results</a>
+        <a href="#reviews" class="block py-3 text-white/80 border-b border-white/10 text-base font-medium">Reviews</a>
+        <a href="#areas" class="block py-3 text-white/80 border-b border-white/10 text-base font-medium">Areas</a>
+        <a href="#contact" class="block py-3 text-white/80 text-base font-medium">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======== HERO ======== -->
+  <section class="noise-bg relative min-h-screen flex items-center pt-[60px]" style="background: linear-gradient(135deg, #1c1c1e 55%, #ffffff 55%);">
+    <div class="max-w-[1140px] mx-auto w-full px-6 py-16 md:py-0">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <!-- Left content -->
+        <div class="md:col-span-7">
+          <p class="text-white/60 text-base md:text-lg font-medium mb-4">Professional Pressure Washing in Portland</p>
+          <h1 class="text-white text-4xl md:text-5xl font-extrabold leading-[1.1] mb-6">
+            We Make Your Property<br>Look Brand New
+          </h1>
+          <a href="tel:+15551234567" class="inline-block text-white text-4xl md:text-[40px] font-extrabold mb-6" style="text-shadow: 0 0 20px rgba(0,120,212,0.3);">
+            (555) 123-4567
+          </a>
+          <p class="text-white/75 text-lg mb-8 max-w-md">Same-week service. Guaranteed results. Watch years of grime disappear in minutes.</p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#contact" class="bg-blue text-white font-semibold px-8 py-3.5 rounded-[10px] text-base hover:bg-blue-hover hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(0,120,212,0.25)] transition-all duration-200 active:translate-y-0 active:bg-blue-active">
+              Get Your Free Quote
+            </a>
+            <a href="#results" class="border-2 border-white text-white font-semibold px-8 py-3.5 rounded-[10px] text-base hover:bg-white hover:text-charcoal transition-all duration-200">
+              See Our Results
+            </a>
+          </div>
+        </div>
+        <!-- Right: Hero before/after image -->
+        <div class="md:col-span-5 hidden md:block">
+          <div class="ba-container w-full aspect-[4/3] rounded-xl overflow-hidden" style="box-shadow: 0 0 0 3px rgba(0,120,212,0.3), 0 16px 48px rgba(0,0,0,0.4);">
+            <div class="ba-after w-full h-full">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&h=600&fit=crop" alt="Clean driveway after pressure washing" class="w-full h-full object-cover">
+            </div>
+            <div class="ba-before absolute inset-0" style="width: 50%;">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&h=600&fit=crop" alt="Dirty driveway before pressure washing" class="w-full h-full object-cover" style="filter: grayscale(0.3) brightness(0.7) sepia(0.15);">
+            </div>
+            <div class="ba-handle" style="left: 50%;"></div>
+            <span class="ba-label ba-label-before">Before</span>
+            <span class="ba-label ba-label-after">After</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== TRUST BAR ======== -->
+  <section class="bg-white py-6 relative z-10" style="margin-top: -1px;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-0">
+        <div class="flex flex-col items-center text-center py-4 md:py-6 md:border-r border-[#e5e5e5]">
+          <svg class="w-7 h-7 text-blue mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span class="count-up-el text-3xl md:text-4xl font-extrabold text-blue" data-target="2500">0</span>
+          <span class="text-sm text-[#555] font-medium mt-1">Jobs Completed</span>
+        </div>
+        <div class="flex flex-col items-center text-center py-4 md:py-6 md:border-r border-[#e5e5e5]">
+          <svg class="w-7 h-7 text-blue mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <span class="count-up-el text-3xl md:text-4xl font-extrabold text-blue" data-target="4.9" data-decimal="true">0</span>
+          <span class="text-sm text-[#555] font-medium mt-1">Star Rating</span>
+        </div>
+        <div class="flex flex-col items-center text-center py-4 md:py-6 md:border-r border-[#e5e5e5]">
+          <svg class="w-7 h-7 text-blue mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          <span class="count-up-el text-3xl md:text-4xl font-extrabold text-blue">100%</span>
+          <span class="text-sm text-[#555] font-medium mt-1">Satisfaction Guarantee</span>
+        </div>
+        <div class="flex flex-col items-center text-center py-4 md:py-6">
+          <svg class="w-7 h-7 text-blue mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M21 11H6.83l3.58-3.59L9 6l-6 6 6 6 1.41-1.41L6.83 13H21v-2z"/><path d="M3 6v12" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="count-up-el text-3xl md:text-4xl font-extrabold text-blue">Free</span>
+          <span class="text-sm text-[#555] font-medium mt-1">On-Site Estimates</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== BEFORE/AFTER GALLERY ======== -->
+  <section id="results" class="noise-bg bg-charcoal py-20 md:py-[100px] clip-dark-to-light" style="margin-top: -1px;">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="wipe-reveal text-white text-3xl md:text-4xl font-extrabold mb-4">See the Difference</h2>
+        <p class="text-white/60 text-lg max-w-lg mx-auto">Drag the slider to reveal the dramatic transformation. These are real results from real jobs.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Gallery item 1 -->
+        <div class="ba-container aspect-[4/3]" data-slider>
+          <div class="ba-after w-full h-full">
+            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=700&h=500&fit=crop" alt="Clean house siding" class="w-full h-full object-cover">
+          </div>
+          <div class="ba-before absolute inset-0" style="width: 50%;">
+            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=700&h=500&fit=crop" alt="Dirty house siding" class="w-full h-full object-cover" style="filter: grayscale(0.35) brightness(0.7) sepia(0.2);">
+          </div>
+          <div class="ba-handle" style="left: 50%;"></div>
+          <span class="ba-label ba-label-before">Before</span>
+          <span class="ba-label ba-label-after">After</span>
+        </div>
+        <!-- Gallery item 2 -->
+        <div class="ba-container aspect-[4/3]" data-slider>
+          <div class="ba-after w-full h-full">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&h=500&fit=crop" alt="Clean deck" class="w-full h-full object-cover">
+          </div>
+          <div class="ba-before absolute inset-0" style="width: 50%;">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&h=500&fit=crop" alt="Weathered deck" class="w-full h-full object-cover" style="filter: grayscale(0.35) brightness(0.7) sepia(0.2);">
+          </div>
+          <div class="ba-handle" style="left: 50%;"></div>
+          <span class="ba-label ba-label-before">Before</span>
+          <span class="ba-label ba-label-after">After</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== SERVICES ======== -->
+  <section id="services" class="bg-white py-20 md:py-[80px] clip-light-to-dark">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-charcoal text-3xl md:text-4xl font-extrabold mb-4">We Clean Everything</h2>
+        <p class="text-[#555] text-lg max-w-lg mx-auto">From driveways to rooftops, we restore every exterior surface to like-new condition.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Service 1 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M19 9.3V4h-3v2.6L12 3 2 12h3v8h5v-6h4v6h5v-8h3l-3-2.7zM12 5.5l6 5.4V18h-3v-6H9v6H6v-7.1l6-5.4z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">House Washing</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">Soft-wash technology safely removes dirt, mildew, and algae from vinyl, brick, stucco, and wood siding without damage.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+        <!-- Service 2 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group" style="transition-delay: 50ms;">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 1.5L5 14h4v8l8.5-12.5H13.5V1.5z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">Driveway & Concrete</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">High-pressure surface cleaning blasts away oil stains, tire marks, and years of built-up grime from concrete and pavers.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+        <!-- Service 3 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group" style="transition-delay: 100ms;">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v2H6V6zm0 4h12v2H6v-2zm0 4h8v2H6v-2zM2 4v16h20V4H2zm18 14H4V6h16v12z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">Deck & Fence</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">Restore weathered wood and composite decking to its original beauty. We clean, brighten, and prep for staining or sealing.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+        <!-- Service 4 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group" style="transition-delay: 150ms;">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h14v-8h3L12 3zm0 2.84L18 11v7H6v-7l6-5.16zM11 15h2v2h-2v-2zm0-4h2v3h-2v-3z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">Roof Cleaning</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">Low-pressure treatment safely eliminates black streaks, moss, and lichen. Extends roof life and restores curb appeal instantly.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+        <!-- Service 5 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group" style="transition-delay: 200ms;">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M18 4h-1V2h-2v2H9V2H7v2H6c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H6V9h12v11zm-7-9H7v4h4v-4z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">Patio & Pool Deck</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">Make your outdoor living space shine. We clean stone, pavers, stamped concrete, and pool surrounds safely and thoroughly.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+        <!-- Service 6 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl p-7 hover:border-blue hover:shadow-[0_4px_20px_rgba(0,120,212,0.1)] transition-all duration-[250ms] group" style="transition-delay: 250ms;">
+          <div class="w-10 h-10 text-blue mb-4">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M2 21h20v-2H2v2zm0-4h20v-2H2v2zm0-4h20v-2H2v2zm0-4h20V7H2v2zm0-6v2h20V3H2z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-charcoal mb-2">Commercial Washing</h3>
+          <p class="text-[#555] text-[15px] leading-relaxed mb-4">Storefronts, parking lots, loading docks, and building exteriors. Keep your business looking professional year-round.</p>
+          <a href="#contact" class="text-blue font-semibold text-sm inline-flex items-center gap-1 group-hover:gap-2 transition-all duration-200">Learn More <span>&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== TESTIMONIALS ======== -->
+  <section id="reviews" class="noise-bg bg-charcoal py-20 md:py-[100px]">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-white text-3xl md:text-4xl font-extrabold mb-4">Your Neighbors Already Did</h2>
+        <p class="text-white/60 text-lg">Real reviews from real customers in the Portland area.</p>
+      </div>
+      <div id="testimonialCarousel" class="relative">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-slide active flex-col md:flex-row items-center gap-8 justify-center" data-slide="0">
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=240&h=240&fit=crop" alt="Before" class="w-full h-full object-cover" style="filter: grayscale(0.3) brightness(0.7);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">Before</span>
+          </div>
+          <div class="text-center max-w-[700px]">
+            <div class="flex justify-center gap-1 mb-6">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            </div>
+            <blockquote class="text-white text-xl md:text-[22px] font-medium leading-relaxed mb-6">"I couldn't believe it was the same driveway. Twenty years of stains gone in under an hour. The crew was professional, on time, and the price was exactly what they quoted. Already booked them for the back patio."</blockquote>
+            <cite class="not-italic">
+              <span class="block text-white font-semibold text-base">Mark Davidson</span>
+              <span class="block text-white/60 text-sm">Lake Oswego, OR</span>
+            </cite>
+          </div>
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden" style="box-shadow: 0 0 0 3px rgba(0,120,212,0.3);">
+              <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=240&h=240&fit=crop" alt="After" class="w-full h-full object-cover" style="filter: saturate(1.15) brightness(1.05) contrast(1.1);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">After</span>
+          </div>
+        </div>
+        <!-- Testimonial 2 -->
+        <div class="testimonial-slide flex-col md:flex-row items-center gap-8 justify-center" data-slide="1">
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=240&h=240&fit=crop" alt="Before" class="w-full h-full object-cover" style="filter: grayscale(0.3) brightness(0.7);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">Before</span>
+          </div>
+          <div class="text-center max-w-[700px]">
+            <div class="flex justify-center gap-1 mb-6">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            </div>
+            <blockquote class="text-white text-xl md:text-[22px] font-medium leading-relaxed mb-6">"We were about to replace our deck -- it looked that bad. CleanForce Pro pressure washed it and it looks brand new. Saved us thousands of dollars. The before and after photos don't even look like the same house."</blockquote>
+            <cite class="not-italic">
+              <span class="block text-white font-semibold text-base">Sarah & Tom Mitchell</span>
+              <span class="block text-white/60 text-sm">Beaverton, OR</span>
+            </cite>
+          </div>
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden" style="box-shadow: 0 0 0 3px rgba(0,120,212,0.3);">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=240&h=240&fit=crop" alt="After" class="w-full h-full object-cover" style="filter: saturate(1.15) brightness(1.05) contrast(1.1);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">After</span>
+          </div>
+        </div>
+        <!-- Testimonial 3 -->
+        <div class="testimonial-slide flex-col md:flex-row items-center gap-8 justify-center" data-slide="2">
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=240&h=240&fit=crop" alt="Before" class="w-full h-full object-cover" style="filter: grayscale(0.3) brightness(0.7);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">Before</span>
+          </div>
+          <div class="text-center max-w-[700px]">
+            <div class="flex justify-center gap-1 mb-6">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            </div>
+            <blockquote class="text-white text-xl md:text-[22px] font-medium leading-relaxed mb-6">"Best money we ever spent on our home. The siding was green with algae and the walkways were black. Now everything is spotless. Our real estate agent said it added curb appeal worth thousands."</blockquote>
+            <cite class="not-italic">
+              <span class="block text-white font-semibold text-base">Jennifer Kwon</span>
+              <span class="block text-white/60 text-sm">Tigard, OR</span>
+            </cite>
+          </div>
+          <div class="hidden md:block flex-shrink-0">
+            <div class="w-[120px] h-[120px] rounded-lg overflow-hidden" style="box-shadow: 0 0 0 3px rgba(0,120,212,0.3);">
+              <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=240&h=240&fit=crop" alt="After" class="w-full h-full object-cover" style="filter: saturate(1.15) brightness(1.05) contrast(1.1);">
+            </div>
+            <span class="block text-xs text-white/40 uppercase font-bold mt-2 text-center tracking-wider">After</span>
+          </div>
+        </div>
+        <!-- Dot indicators -->
+        <div class="flex justify-center gap-3 mt-10">
+          <button class="testimonial-dot w-3 h-3 rounded-full bg-blue transition-all duration-200" data-dot="0" aria-label="Testimonial 1"></button>
+          <button class="testimonial-dot w-3 h-3 rounded-full bg-white/30 hover:bg-white/50 transition-all duration-200" data-dot="1" aria-label="Testimonial 2"></button>
+          <button class="testimonial-dot w-3 h-3 rounded-full bg-white/30 hover:bg-white/50 transition-all duration-200" data-dot="2" aria-label="Testimonial 3"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PRICING PACKAGES ======== -->
+  <section class="bg-white py-20 md:py-[80px] clip-light-to-dark">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-charcoal text-3xl md:text-4xl font-extrabold mb-4">From Grime to Shine</h2>
+        <p class="text-[#555] text-lg max-w-lg mx-auto">Transparent pricing, no hidden fees. Pick the package that fits your property.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Package 1 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl overflow-hidden hover:shadow-lg transition-all duration-[250ms]">
+          <div class="bg-blue/10 py-3 px-7" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 0 100%);">
+            <span class="text-blue text-sm font-bold uppercase tracking-wider">Essential</span>
+          </div>
+          <div class="p-7">
+            <div class="mb-6">
+              <span class="block text-xs text-[#777]">starting at</span>
+              <span class="text-[32px] font-extrabold text-charcoal">$149</span>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Driveway or walkway cleaning
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Up to 800 sq ft
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Surface pre-treatment included
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Same-week scheduling
+              </li>
+            </ul>
+            <a href="#contact" class="block text-center bg-blue text-white font-semibold py-3 rounded-[10px] hover:bg-blue-hover transition-all duration-200 hover:-translate-y-0.5">Get Quote</a>
+          </div>
+        </div>
+        <!-- Package 2 - Featured -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl overflow-hidden relative" style="box-shadow: 0 0 0 3px rgba(0,120,212,0.2), 0 8px 32px rgba(0,120,212,0.1); transition-delay: 50ms;">
+          <div class="absolute top-4 right-4 bg-amber text-white text-xs font-bold uppercase px-3 py-1 rounded-full tracking-wider z-10">Best Value</div>
+          <div class="bg-blue py-5 px-7" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%);">
+            <span class="text-white text-sm font-bold uppercase tracking-wider">Complete Home</span>
+          </div>
+          <div class="p-7">
+            <div class="mb-6">
+              <span class="block text-xs text-[#777]">starting at</span>
+              <span class="text-[32px] font-extrabold text-charcoal">$349</span>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Full house soft wash
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Driveway & walkway cleaning
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Gutter exterior brightening
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Free spot re-treatment
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Priority scheduling
+              </li>
+            </ul>
+            <a href="#contact" class="block text-center bg-blue text-white font-semibold py-3 rounded-[10px] hover:bg-blue-hover transition-all duration-200 hover:-translate-y-0.5">Get Quote</a>
+          </div>
+        </div>
+        <!-- Package 3 -->
+        <div class="fade-slide bg-white border border-[#e5e5e5] rounded-xl overflow-hidden hover:shadow-lg transition-all duration-[250ms]" style="transition-delay: 100ms;">
+          <div class="bg-blue/10 py-3 px-7" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 0 100%);">
+            <span class="text-blue text-sm font-bold uppercase tracking-wider">Total Property</span>
+          </div>
+          <div class="p-7">
+            <div class="mb-6">
+              <span class="block text-xs text-[#777]">starting at</span>
+              <span class="text-[32px] font-extrabold text-charcoal">$599</span>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Everything in Complete Home
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Deck & patio restoration
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Fence cleaning (up to 200 ft)
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                Roof soft wash treatment
+              </li>
+              <li class="flex items-start gap-2 text-[15px] text-[#555]">
+                <svg class="w-5 h-5 text-blue flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                30-day satisfaction guarantee
+              </li>
+            </ul>
+            <a href="#contact" class="block text-center bg-blue text-white font-semibold py-3 rounded-[10px] hover:bg-blue-hover transition-all duration-200 hover:-translate-y-0.5">Get Quote</a>
+          </div>
+        </div>
+      </div>
+      <!-- Urgency badge -->
+      <div class="text-center mt-8">
+        <span class="inline-flex items-center gap-2 bg-amber/10 text-amber font-semibold text-sm px-5 py-2.5 rounded-full">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          Book This Week -- Limited Spots Available
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== SERVICE AREA ======== -->
+  <section id="areas" class="bg-white py-20 md:py-[80px]">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-charcoal text-3xl md:text-4xl font-extrabold mb-4">Serving Portland and the Entire Metro Area</h2>
+        <p class="text-[#555] text-lg max-w-lg mx-auto">We bring our professional equipment to your door. No job too big, no driveway too far.</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Portland</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Lake Oswego</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Beaverton</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Tigard</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">West Linn</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Tualatin</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Hillsboro</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Milwaukie</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Gresham</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Oregon City</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Clackamas</span>
+        </div>
+        <div class="text-center py-3">
+          <span class="text-charcoal font-semibold text-[15px]">Happy Valley</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FINAL CTA / CONTACT FORM ======== -->
+  <section id="contact" class="noise-bg bg-charcoal py-20 md:py-[100px] clip-dark-to-light-reverse">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div>
+          <h2 class="text-white text-3xl md:text-4xl font-extrabold mb-4">Get Your Instant Quote</h2>
+          <p class="text-white/70 text-lg mb-8">Fill out the form and we'll get back to you within the hour. Or just call us -- we pick up.</p>
+          <a href="tel:+15551234567" class="inline-block text-white text-3xl md:text-[36px] font-extrabold mb-6" style="text-shadow: 0 0 20px rgba(0,120,212,0.3);">
+            (555) 123-4567
+          </a>
+          <div class="flex flex-col gap-3 mt-4">
+            <div class="flex items-center gap-3 text-white/70 text-sm">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Free on-site estimates
+            </div>
+            <div class="flex items-center gap-3 text-white/70 text-sm">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              No obligation, no pressure
+            </div>
+            <div class="flex items-center gap-3 text-white/70 text-sm">
+              <svg class="w-5 h-5 text-blue" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Same-week availability
+            </div>
+          </div>
+        </div>
+        <div>
+          <form class="bg-white rounded-xl p-8 shadow-2xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-charcoal mb-1.5">Full Name</label>
+                <input type="text" placeholder="John Smith" class="form-input w-full border border-[#ddd] rounded-lg px-4 py-3 text-sm text-charcoal transition-all duration-200">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-charcoal mb-1.5">Phone</label>
+                <input type="tel" placeholder="(555) 000-0000" class="form-input w-full border border-[#ddd] rounded-lg px-4 py-3 text-sm text-charcoal transition-all duration-200">
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-semibold text-charcoal mb-1.5">Email</label>
+              <input type="email" placeholder="john@example.com" class="form-input w-full border border-[#ddd] rounded-lg px-4 py-3 text-sm text-charcoal transition-all duration-200">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-semibold text-charcoal mb-1.5">Service Needed</label>
+              <select class="form-input w-full border border-[#ddd] rounded-lg px-4 py-3 text-sm text-[#555] transition-all duration-200 bg-white">
+                <option value="">Select a service...</option>
+                <option>House Washing</option>
+                <option>Driveway & Concrete</option>
+                <option>Deck & Fence</option>
+                <option>Roof Cleaning</option>
+                <option>Patio & Pool Deck</option>
+                <option>Commercial Washing</option>
+                <option>Complete Home Package</option>
+              </select>
+            </div>
+            <div class="mb-6">
+              <label class="block text-sm font-semibold text-charcoal mb-1.5">Tell Us About Your Project</label>
+              <textarea rows="3" placeholder="Describe what you'd like cleaned..." class="form-input w-full border border-[#ddd] rounded-lg px-4 py-3 text-sm text-charcoal transition-all duration-200 resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-blue text-white font-bold py-3.5 rounded-[10px] text-base hover:bg-blue-hover hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(0,120,212,0.25)] transition-all duration-200 active:translate-y-0 active:bg-blue-active">
+              Send My Free Quote
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="bg-charcoal pt-16 pb-8" style="border-top: 1px solid rgba(255,255,255,0.05);">
+    <div class="max-w-[1140px] mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+        <!-- Column 1 -->
+        <div>
+          <span class="text-xl font-extrabold text-white block mb-3">CleanForce Pro</span>
+          <a href="tel:+15551234567" class="text-blue text-lg font-bold hover:text-blue-hover transition-colors duration-200 block mb-4">(555) 123-4567</a>
+          <p class="text-white/50 text-sm leading-relaxed">Professional pressure washing and exterior cleaning services for residential and commercial properties in the Portland metro area.</p>
+        </div>
+        <!-- Column 2 -->
+        <div>
+          <span class="text-white font-bold text-sm uppercase tracking-wider mb-4 block">Services</span>
+          <ul class="space-y-2">
+            <li><a href="#services" class="text-white/70 text-sm hover:text-white transition-colors duration-200">House Washing</a></li>
+            <li><a href="#services" class="text-white/70 text-sm hover:text-white transition-colors duration-200">Driveway & Concrete</a></li>
+            <li><a href="#services" class="text-white/70 text-sm hover:text-white transition-colors duration-200">Deck & Fence</a></li>
+            <li><a href="#services" class="text-white/70 text-sm hover:text-white transition-colors duration-200">Roof Cleaning</a></li>
+            <li><a href="#services" class="text-white/70 text-sm hover:text-white transition-colors duration-200">Commercial Washing</a></li>
+          </ul>
+        </div>
+        <!-- Column 3 -->
+        <div>
+          <span class="text-white font-bold text-sm uppercase tracking-wider mb-4 block">Service Areas</span>
+          <ul class="space-y-2 columns-2">
+            <li><span class="text-white/70 text-sm">Portland</span></li>
+            <li><span class="text-white/70 text-sm">Lake Oswego</span></li>
+            <li><span class="text-white/70 text-sm">Beaverton</span></li>
+            <li><span class="text-white/70 text-sm">Tigard</span></li>
+            <li><span class="text-white/70 text-sm">West Linn</span></li>
+            <li><span class="text-white/70 text-sm">Hillsboro</span></li>
+            <li><span class="text-white/70 text-sm">Gresham</span></li>
+            <li><span class="text-white/70 text-sm">Oregon City</span></li>
+          </ul>
+        </div>
+      </div>
+      <!-- Trust badges -->
+      <div class="flex flex-wrap justify-center items-center gap-8 mb-10 opacity-50">
+        <div class="flex items-center gap-2 text-white text-sm font-medium">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+          Fully Insured
+        </div>
+        <div class="flex items-center gap-2 text-white text-sm font-medium">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          Google 5-Star
+        </div>
+        <div class="flex items-center gap-2 text-white text-sm font-medium">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          Licensed & Bonded
+        </div>
+        <div class="flex items-center gap-2 text-white text-sm font-medium">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z"/></svg>
+          BBB Accredited
+        </div>
+      </div>
+      <!-- Bottom bar -->
+      <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        <span class="text-white/40 text-xs">&copy; 2026 CleanForce Pro. All rights reserved.</span>
+        <div class="flex gap-6">
+          <a href="#" class="text-white/40 text-xs hover:text-white/60 transition-colors duration-200">Privacy Policy</a>
+          <a href="#" class="text-white/40 text-xs hover:text-white/60 transition-colors duration-200">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======== MOBILE STICKY BAR ======== -->
+  <div class="mobile-sticky-bar fixed bottom-0 left-0 right-0 z-50 bg-charcoal h-14 items-center gap-2 px-3 shadow-[0_-2px_12px_rgba(0,0,0,0.2)]" style="display: none;">
+    <a href="tel:+15551234567" class="flex-1 flex items-center justify-center gap-2 bg-blue text-white font-bold text-sm py-3 rounded-lg">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      Call Now
+    </a>
+    <a href="#contact" class="flex-1 flex items-center justify-center gap-2 bg-charcoal border border-white/20 text-white font-bold text-sm py-3 rounded-lg">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 8V7l-3 2-3-2v1l3 2 3-2zm1-5H2C.9 3 0 3.9 0 5v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+      Free Quote
+    </a>
+  </div>
+
+  <!-- ======== JAVASCRIPT ======== -->
+  <script>
+    // Navigation scroll behavior
+    const nav = document.querySelector('.nav-bar');
+    const heroHeight = window.innerHeight;
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > heroHeight * 0.6) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Before/After slider functionality
+    document.querySelectorAll('[data-slider]').forEach(container => {
+      const handle = container.querySelector('.ba-handle');
+      const before = container.querySelector('.ba-before');
+      let isDragging = false;
+
+      function updatePosition(x) {
+        const rect = container.getBoundingClientRect();
+        let pos = (x - rect.left) / rect.width;
+        pos = Math.max(0.05, Math.min(0.95, pos));
+        before.style.width = (pos * 100) + '%';
+        handle.style.left = (pos * 100) + '%';
+      }
+
+      container.addEventListener('mousedown', (e) => { isDragging = true; updatePosition(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (isDragging) updatePosition(e.clientX); });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      container.addEventListener('touchstart', (e) => { isDragging = true; updatePosition(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchmove', (e) => { if (isDragging) updatePosition(e.touches[0].clientX); });
+      window.addEventListener('touchend', () => { isDragging = false; });
+    });
+
+    // Hero before/after slider (same logic for hero)
+    document.querySelectorAll('.ba-container:not([data-slider])').forEach(container => {
+      const handle = container.querySelector('.ba-handle');
+      const before = container.querySelector('.ba-before');
+      if (!handle || !before) return;
+      let isDragging = false;
+
+      function updatePosition(x) {
+        const rect = container.getBoundingClientRect();
+        let pos = (x - rect.left) / rect.width;
+        pos = Math.max(0.05, Math.min(0.95, pos));
+        before.style.width = (pos * 100) + '%';
+        handle.style.left = (pos * 100) + '%';
+      }
+
+      container.addEventListener('mousedown', (e) => { isDragging = true; updatePosition(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (isDragging) updatePosition(e.clientX); });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      container.addEventListener('touchstart', (e) => { isDragging = true; updatePosition(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchmove', (e) => { if (isDragging) updatePosition(e.touches[0].clientX); });
+      window.addEventListener('touchend', () => { isDragging = false; });
+    });
+
+    // Intersection Observer for scroll animations
+    const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.wipe-reveal, .fade-slide, .count-up-el').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Count-up animation for stat numbers
+    function animateCountUp(el) {
+      const target = el.dataset.target;
+      if (!target) return;
+      const isDecimal = el.dataset.decimal === 'true';
+      const end = parseFloat(target);
+      const duration = 800;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = eased * end;
+
+        if (isDecimal) {
+          el.textContent = current.toFixed(1);
+        } else {
+          el.textContent = Math.floor(current).toLocaleString() + '+';
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCountUp(entry.target);
+          countObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('[data-target]').forEach(el => {
+      countObserver.observe(el);
+    });
+
+    // Testimonial carousel
+    const slides = document.querySelectorAll('.testimonial-slide');
+    const dots = document.querySelectorAll('.testimonial-dot');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+      dots.forEach(d => { d.classList.remove('bg-blue'); d.classList.add('bg-white/30'); });
+      slides[index].style.display = 'flex';
+      requestAnimationFrame(() => { slides[index].classList.add('active'); });
+      dots[index].classList.add('bg-blue');
+      dots[index].classList.remove('bg-white/30');
+      currentSlide = index;
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        showSlide(parseInt(dot.dataset.dot));
+      });
+    });
+
+    // Auto-advance testimonials every 6s
+    setInterval(() => {
+      showSlide((currentSlide + 1) % slides.length);
+    }, 6000);
+  </script>
+</body>
+</html>

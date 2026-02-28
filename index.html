@@ -32,7 +32,7 @@
     <div class="max-w-7xl mx-auto flex items-baseline justify-between">
       <div>
         <h1 class="text-2xl font-semibold tracking-tight">Landing Page Gallery</h1>
-        <p class="text-neutral-400 mt-1">20 design systems &middot; 3 iterations</p>
+        <p class="text-neutral-400 mt-1">30 design systems &middot; 3 iterations + outdoor services</p>
       </div>
       <div class="text-sm text-neutral-500 hidden sm:block">
         <span id="count">20</span> templates
@@ -43,11 +43,12 @@
   <div class="border-b border-neutral-800 px-6 sm:px-8 py-4">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-4">
       <div class="flex flex-wrap gap-2">
-        <span class="text-[10px] uppercase tracking-wider text-neutral-600 self-center mr-1">Iteration</span>
+        <span class="text-[10px] uppercase tracking-wider text-neutral-600 self-center mr-1">Collection</span>
         <button onclick="setIteration('all')" class="iter-filter active text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors" data-iter="all">All</button>
         <button onclick="setIteration(1)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="1">v1</button>
         <button onclick="setIteration(2)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="2">v2</button>
         <button onclick="setIteration(3)" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="3">v3</button>
+        <button onclick="setIteration('outdoor')" class="iter-filter text-xs font-medium px-3 py-1.5 rounded-full border border-neutral-700 text-neutral-500 hover:text-white hover:border-neutral-500 transition-colors" data-iter="outdoor">Outdoor</button>
       </div>
       <div class="w-px h-5 bg-neutral-800 hidden sm:block"></div>
       <div class="flex flex-wrap gap-2">
@@ -66,7 +67,7 @@
 
   <footer class="border-t border-neutral-800 px-6 sm:px-8 py-6">
     <div class="max-w-7xl mx-auto text-center text-sm text-neutral-600">
-      Built with Tailwind CSS &middot; 20 unique design systems &middot; 3 iterations
+      Built with Tailwind CSS &middot; 30 unique design systems &middot; 3 iterations + outdoor services
     </div>
   </footer>
 
@@ -94,6 +95,19 @@
       { id: "sun-terra", name: "Sun Terra", desc: "A warm Mediterranean-inspired palette of terracotta and olive that grounds digital products in earthy, human authenticity.", tags: ["Colourful", "Editorial", "Pattern", "Retro"], mood: ["Warm", "Authentic", "Grounded"], energy: "medium", bestFor: ["Artisan food brands", "Sustainable products", "Community platforms"] },
     ];
 
+    const outdoorDesigns = [
+      { id: "aqua-pulse", name: "Aqua Pulse", desc: "A precision-meets-nature aesthetic where blue-green gradients and fluid motion patterns make your irrigation business feel like smart technology that speaks the language of water.", tags: ["Gradient", "Technical", "Organic Motion", "Clean", "Modern"], mood: ["Precise", "Fresh", "Intelligent"], energy: "medium", bestFor: ["Irrigation and sprinkler companies", "Smart water management services", "Lawn sprinkler installation and repair"] },
+      { id: "clean-shield", name: "Clean Shield", desc: "A clinical fortress aesthetic where sterile whites, precise grid lines, and warning-amber accents communicate scientific pest protection and peace of mind.", tags: ["Clinical", "Grid Layout", "Monochrome", "Protective", "Scientific"], mood: ["Sterile", "Reassuring", "Authoritative"], energy: "medium", bestFor: ["Pest control companies", "Exterminator services", "Wildlife removal businesses"] },
+      { id: "clean-slate", name: "Clean Slate", desc: "A high-contrast, before-and-after aesthetic where dramatic reveals and crisp surfaces communicate the satisfying power of transformation.", tags: ["High-Contrast", "Bold", "Transformation", "Crisp", "Dynamic"], mood: ["Powerful", "Satisfying", "Pristine"], energy: "high", bestFor: ["Pressure washing companies", "Exterior cleaning services", "Power washing businesses"] },
+      { id: "copper-leaf", name: "Copper Leaf", desc: "A warm seasonal aesthetic where autumn coppers, before-and-after contrast panels, and home-centric warmth communicate reliable exterior maintenance and transformation.", tags: ["Warm", "Seasonal", "Split-Panel", "Photography-Heavy", "Home-Centric"], mood: ["Reliable", "Transformative", "Approachable"], energy: "medium", bestFor: ["Gutter cleaning companies", "Exterior washing services", "Pressure washing businesses"] },
+      { id: "crystal-surface", name: "Crystal Surface", desc: "A liquid-glass aesthetic of shimmering aqua gradients, reflective panels, and ripple animations that makes your pool service feel like diving into crystal-clear water.", tags: ["Glassmorphism", "Gradient", "Aquatic", "Reflective", "Fluid"], mood: ["Refreshing", "Pristine", "Luxurious"], energy: "medium", bestFor: ["Pool cleaning services", "Pool installation companies", "Spa and hot tub services"] },
+      { id: "deep-canopy", name: "Deep Canopy", desc: "A vertical, woodgrain-textured design rooted in deep forest tones that makes your tree service feel like generations of arborist expertise.", tags: ["Organic", "Vertical Emphasis", "Textured", "Earth Tones", "Typographic"], mood: ["Heritage", "Natural Strength", "Expert"], energy: "medium", bestFor: ["Tree service companies", "Arborists", "Landscaping and land clearing"] },
+      { id: "green-canopy", name: "Green Canopy", desc: "A lush, earth-rooted aesthetic where layered greens and organic textures evoke the feeling of stepping into a well-tended garden.", tags: ["Organic", "Earthy", "Textured", "Warm", "Nature-Inspired"], mood: ["Inviting", "Grounded", "Abundant"], energy: "medium", bestFor: ["Landscaping companies", "Lawn care services", "Garden design firms"] },
+      { id: "iron-post", name: "Iron Post", desc: "A structured, grounded aesthetic of strong vertical lines, warm wood and dark iron textures, and grid-locked layouts that communicates boundary, security, and master craftsmanship.", tags: ["Structured", "Material", "Grid Layout", "Earthy", "Crafted"], mood: ["Secure", "Substantial", "Crafted"], energy: "low", bestFor: ["Fencing installation companies", "Gate and access systems", "Property boundary services"] },
+      { id: "iron-ridge", name: "Iron Ridge", desc: "A structural fortress of angular geometry and slate-stone palettes that makes your roofing company feel as solid as the shelters it builds.", tags: ["Angular", "Structural", "Dark Neutral", "Grid Layout", "Typographic"], mood: ["Protective", "Authoritative", "Grounded"], energy: "medium", bestFor: ["Roofing contractors", "General contractors", "Structural repair services"] },
+      { id: "timber-glow", name: "Timber Glow", desc: "A warm craftsman aesthetic where rich wood tones and sunset amber gradients make your deck building business feel like an invitation to the perfect outdoor evening.", tags: ["Warm Tones", "Photography-Heavy", "Premium", "Lifestyle", "Textured"], mood: ["Inviting", "Crafted", "Premium"], energy: "medium", bestFor: ["Deck building companies", "Outdoor living contractors", "Patio and pergola installers"] },
+    ];
+
     let currentIteration = 'all';
     let currentEnergy = 'all';
 
@@ -103,6 +117,10 @@
       designs.forEach(d => {
         entries.push({ ...d, iteration: iter });
       });
+    });
+    // Add outdoor designs
+    outdoorDesigns.forEach(d => {
+      entries.push({ ...d, iteration: 'outdoor' });
     });
 
     function setIteration(val) {
@@ -115,6 +133,20 @@
       });
       render();
     }
+
+    function getHref(e) {
+      if (e.iteration === 'outdoor') return `outdoor-templates/pages/${e.id}.html`;
+      return `iteration-${e.iteration}/pages/${e.id}.html`;
+    }
+
+    function getIterLabel(e) {
+      if (e.iteration === 'outdoor') return 'outdoor';
+      return `v${e.iteration}`;
+    }
+
+    const iterColors = {
+      outdoor: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20' },
+    };
 
     function setEnergy(val) {
       currentEnergy = val;
@@ -136,19 +168,20 @@
     function render() {
       const gallery = document.getElementById('gallery');
       let filtered = entries;
-      if (currentIteration !== 'all') filtered = filtered.filter(e => e.iteration === currentIteration);
+      if (currentIteration !== 'all') filtered = filtered.filter(e => String(e.iteration) === String(currentIteration));
       if (currentEnergy !== 'all') filtered = filtered.filter(e => e.energy === currentEnergy);
       document.getElementById('count').textContent = filtered.length;
 
       gallery.innerHTML = filtered.map(e => {
         const ec = energyColors[e.energy];
+        const ic = iterColors[e.iteration] || { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20' };
         return `
-          <a href="iteration-${e.iteration}/pages/${e.id}.html" class="card-hover group block bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden hover:border-neutral-600">
+          <a href="${getHref(e)}" class="card-hover group block bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden hover:border-neutral-600">
             <div class="p-5">
               <div class="flex items-start justify-between mb-3">
                 <h2 class="text-base font-semibold text-white group-hover:text-blue-400 transition-colors">${e.name}</h2>
                 <div class="flex gap-1.5 shrink-0 ml-2">
-                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">v${e.iteration}</span>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${ic.bg} ${ic.text} ${ic.border} border">${getIterLabel(e)}</span>
                   <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${ec.bg} ${ec.text} ${ec.border} border">${e.energy}</span>
                 </div>
               </div>

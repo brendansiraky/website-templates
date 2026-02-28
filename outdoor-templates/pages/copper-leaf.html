@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClearView Exteriors - Professional Home Exterior Cleaning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            copper: '#b45309',
+            copperDark: '#92400e',
+            copperDeep: '#78350f',
+            charcoal: '#1c1917',
+            cream: '#fefce8',
+            creamLight: '#fffbeb',
+            forest: '#166534',
+            body: '#44403c',
+            muted: '#78716c',
+            border: '#d6d3d1',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      color: #1c1917;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    /* Copper CTA pulse */
+    @keyframes copperPulse {
+      0%, 100% { background-color: #b45309; }
+      50% { background-color: #92400e; }
+    }
+
+    .cta-pulse {
+      animation: copperPulse 3s ease-in-out infinite;
+    }
+
+    /* Scroll reveal animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .reveal.visible {
+      animation: fadeInUp 500ms ease-out forwards;
+    }
+
+    .reveal-delay-1 { animation-delay: 100ms; }
+    .reveal-delay-2 { animation-delay: 200ms; }
+    .reveal-delay-3 { animation-delay: 300ms; }
+
+    /* Before/After slider animation */
+    @keyframes sliderReveal {
+      from { clip-path: inset(0 100% 0 0); }
+      to { clip-path: inset(0 50% 0 0); }
+    }
+
+    /* Service card hover */
+    .service-card {
+      transition: transform 250ms ease, box-shadow 250ms ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(28, 25, 23, 0.12);
+    }
+
+    /* Button states */
+    .btn-copper {
+      background-color: #b45309;
+      color: white;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-weight: 600;
+      transition: background-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+      display: inline-block;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-copper:hover {
+      background-color: #92400e;
+      box-shadow: 0 4px 16px rgba(180, 83, 9, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .btn-copper:active {
+      background-color: #78350f;
+      transform: translateY(0);
+    }
+
+    .btn-copper:focus-visible {
+      outline: 2px solid #166534;
+      outline-offset: 2px;
+    }
+
+    .btn-outlined {
+      border: 1px solid #b45309;
+      color: #b45309;
+      background: transparent;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-weight: 600;
+      transition: background-color 200ms ease, color 200ms ease;
+      display: inline-block;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-outlined:hover {
+      background-color: #b45309;
+      color: white;
+    }
+
+    /* Nav scroll state */
+    .nav-scrolled {
+      background-color: #fffbeb !important;
+    }
+
+    /* Phone link styles */
+    .phone-link {
+      color: #b45309;
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+
+    .phone-link:hover {
+      color: #92400e;
+      text-decoration: underline;
+    }
+
+    /* Form input focus */
+    .form-input {
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+      width: 100%;
+      color: #1c1917;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #b45309;
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.1);
+    }
+
+    /* Leaf watermark */
+    .leaf-watermark {
+      position: absolute;
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    /* Before/After comparison */
+    .ba-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .ba-before, .ba-after {
+      display: block;
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+    }
+
+    .ba-before {
+      filter: grayscale(30%) brightness(0.9);
+    }
+
+    .ba-after {
+      filter: saturate(1.1) contrast(1.05) brightness(1.02);
+    }
+
+    .ba-slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #b45309;
+      cursor: ew-resize;
+      z-index: 10;
+    }
+
+    .ba-handle::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: #b45309;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .ba-handle::before {
+      content: '\2194';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 20px;
+      z-index: 11;
+      font-weight: 700;
+    }
+
+    /* Testimonial accent */
+    .testimonial-card {
+      border-left: 4px solid #b45309;
+    }
+
+    /* Image treatment */
+    .img-warm {
+      filter: saturate(1.1) contrast(1.05) brightness(1.02);
+    }
+
+    /* Pricing card featured */
+    .pricing-featured {
+      border-top: 4px solid #b45309;
+    }
+
+    /* Mobile bottom CTA bar */
+    .mobile-cta-bar {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-cta-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        background: #b45309;
+        color: white;
+        padding: 14px 20px;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      body {
+        padding-bottom: 56px;
+      }
+    }
+
+    /* Eyebrow text */
+    .eyebrow {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    /* Star rating */
+    .star-copper {
+      color: #b45309;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Navigation -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 bg-white transition-colors duration-300" style="height: 68px; box-shadow: 0 2px 8px rgba(28,25,23,0.06);">
+    <div class="max-w-[1200px] mx-auto px-6 h-full flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-copper">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20c4 0 5-5 5-5s1 3 4.22 3a3.2 3.2 0 002.28-1 7.35 7.35 0 001.5-3c.5-2 .5-4-4-6z" fill="#b45309"/>
+          <path d="M11 2a10 10 0 00-3.21.55 3.12 3.12 0 012.21 3A3.08 3.08 0 0113 8.57 10 10 0 0011 2z" fill="#b45309" opacity="0.6"/>
+        </svg>
+        <span class="text-lg font-bold text-charcoal">ClearView Exteriors</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#services" class="text-sm font-medium text-body hover:text-copper transition-colors duration-200">Services</a>
+        <a href="#before-after" class="text-sm font-medium text-body hover:text-copper transition-colors duration-200">Before &amp; After</a>
+        <div class="relative group">
+          <a href="#service-areas" class="text-sm font-medium text-body hover:text-copper transition-colors duration-200 flex items-center gap-1">
+            Service Areas
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 5l3 3 3-3H3z"/></svg>
+          </a>
+          <div class="absolute top-full left-0 pt-2 hidden group-hover:block">
+            <div class="bg-white rounded-lg shadow-lg p-4 grid grid-cols-2 gap-x-6 gap-y-2 w-64 border border-gray-100">
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Oakwood Heights</a>
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Maplewood</a>
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Cedar Hills</a>
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Riverside</a>
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Willow Creek</a>
+              <a href="#" class="text-sm text-body hover:text-copper transition-colors">Elm Grove</a>
+            </div>
+          </div>
+        </div>
+        <a href="#reviews" class="text-sm font-medium text-body hover:text-copper transition-colors duration-200">Reviews</a>
+        <a href="#contact" class="text-sm font-medium text-body hover:text-copper transition-colors duration-200">Contact</a>
+      </div>
+
+      <!-- Desktop Phone + CTA -->
+      <div class="hidden md:flex items-center gap-4">
+        <a href="tel:+15551234567" class="phone-link text-base font-bold flex items-center gap-1.5">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-copper"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+          (555) 123-4567
+        </a>
+        <a href="#estimate" class="btn-copper text-sm !py-2.5 !px-6">Free Estimate</a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <div class="flex items-center gap-3 md:hidden">
+        <a href="tel:+15551234567" class="text-copper">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+        </a>
+        <button id="mobileMenuBtn" class="text-charcoal" aria-label="Open menu">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg">
+      <div class="px-6 py-4 border-b border-gray-100 bg-cream">
+        <div class="flex items-center justify-between">
+          <span class="bg-copper text-white text-xs font-semibold px-3 py-1 rounded-full">Fall Gutter Special -- 15% Off</span>
+          <a href="tel:+15551234567" class="btn-copper text-sm !py-2 !px-4">Call Now</a>
+        </div>
+      </div>
+      <div class="px-6 py-3 flex flex-col gap-3">
+        <a href="#services" class="text-base font-medium text-charcoal py-2">Services</a>
+        <a href="#before-after" class="text-base font-medium text-charcoal py-2">Before &amp; After</a>
+        <a href="#service-areas" class="text-base font-medium text-charcoal py-2">Service Areas</a>
+        <a href="#reviews" class="text-base font-medium text-charcoal py-2">Reviews</a>
+        <a href="#contact" class="text-base font-medium text-charcoal py-2">Contact</a>
+        <a href="#estimate" class="btn-copper text-center mt-2">Get Free Estimate</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-end" style="background: linear-gradient(to top, rgba(28,25,23,0.7) 0%, rgba(28,25,23,0.2) 50%, transparent 100%), url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=1920&q=80') center/cover no-repeat;">
+    <!-- Seasonal Badge -->
+    <div class="absolute top-24 right-6 md:right-12 z-10">
+      <span class="bg-copper text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg inline-flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20c4 0 5-5 5-5s1 3 4.22 3a3.2 3.2 0 002.28-1 7.35 7.35 0 001.5-3c.5-2 .5-4-4-6z"/></svg>
+        Fall Gutter Special &mdash; 15% Off
+      </span>
+    </div>
+
+    <div class="max-w-[1200px] mx-auto px-6 pb-16 md:pb-24 pt-32 w-full">
+      <div class="grid md:grid-cols-12 gap-8 items-end">
+        <!-- Left: Headline + CTA -->
+        <div class="md:col-span-7">
+          <h1 class="text-white text-4xl md:text-5xl lg:text-[56px] font-bold leading-[1.15] tracking-[-0.01em] mb-4">
+            Your Home Deserves<br>a Fresh Start
+          </h1>
+          <p class="text-white/80 text-lg leading-relaxed mb-8 max-w-lg">
+            Professional gutter cleaning, house washing, and exterior maintenance that protects your home season after season.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 mb-6">
+            <a href="tel:+15551234567" class="flex items-center gap-2 text-white text-2xl font-bold">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+              (555) 123-4567
+            </a>
+            <a href="#estimate" class="bg-cream text-copper font-semibold px-7 py-3.5 rounded-lg hover:bg-white transition-colors duration-200">
+              Get Free Estimate
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Frosted Form Card -->
+        <div class="md:col-span-5">
+          <div id="estimate" class="bg-white/95 rounded-xl p-6 shadow-xl">
+            <h3 class="text-charcoal text-lg font-bold mb-4">Request Your Free Estimate</h3>
+            <form class="flex flex-col gap-3">
+              <input type="text" placeholder="Your Name" class="form-input" aria-label="Your Name">
+              <input type="tel" placeholder="Phone Number" class="form-input" aria-label="Phone Number">
+              <select class="form-input text-muted" aria-label="Select Service">
+                <option value="">Select a Service</option>
+                <option>Gutter Cleaning</option>
+                <option>House Washing</option>
+                <option>Roof Soft Wash</option>
+                <option>Pressure Washing</option>
+                <option>Window Cleaning</option>
+              </select>
+              <button type="submit" class="btn-copper w-full mt-1">Get Free Estimate</button>
+            </form>
+            <p class="text-xs text-muted mt-3 text-center">Free estimates, no obligation. Same-day response.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="bg-cream py-20 md:py-[80px] relative">
+    <div class="leaf-watermark right-0 top-10">
+      <svg width="200" height="200" viewBox="0 0 24 24" fill="#b45309"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20c4 0 5-5 5-5s1 3 4.22 3a3.2 3.2 0 002.28-1 7.35 7.35 0 001.5-3c.5-2 .5-4-4-6z"/></svg>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">Our Services</span>
+        <h2 class="text-charcoal text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">Complete Exterior Care for Your Home</h2>
+        <p class="text-body text-base mt-4 max-w-xl mx-auto reveal">From gutters to driveways, we keep every surface of your home looking its best.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Service Card 1 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal">
+          <div class="relative">
+            <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&q=80" alt="Gutter cleaning service" class="w-full h-full object-cover img-warm">
+            </div>
+            <span class="absolute top-3 right-3 bg-copper text-white text-xs font-semibold px-3 py-1 rounded-full">Seasonal Special</span>
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">Gutter Cleaning &amp; Repair</h3>
+          <p class="text-[15px] text-body mb-4">Thorough debris removal, downspout clearing, and minor repairs to keep water flowing away from your foundation.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 2 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal reveal-delay-1">
+          <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+            <img src="https://images.unsplash.com/photo-1625766763788-95dcce9bf5ac?w=600&q=80" alt="House washing service" class="w-full h-full object-cover img-warm">
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">House Washing</h3>
+          <p class="text-[15px] text-body mb-4">Gentle soft-wash technology removes dirt, mildew, and algae without damaging your siding or paint.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 3 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal reveal-delay-2">
+          <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80" alt="Roof soft wash service" class="w-full h-full object-cover img-warm">
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">Roof Soft Wash</h3>
+          <p class="text-[15px] text-body mb-4">Low-pressure cleaning eliminates black streaks, moss, and lichen, extending your roof's lifespan by years.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 4 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal">
+          <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80" alt="Pressure washing service" class="w-full h-full object-cover img-warm">
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">Pressure Washing</h3>
+          <p class="text-[15px] text-body mb-4">Driveways, patios, walkways, and fences restored to like-new condition with professional-grade equipment.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 5 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal reveal-delay-1">
+          <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80" alt="Window cleaning service" class="w-full h-full object-cover img-warm">
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">Window Cleaning</h3>
+          <p class="text-[15px] text-body mb-4">Crystal-clear windows inside and out, with screen cleaning and track detailing included in every visit.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+
+        <!-- Service Card 6 -->
+        <div class="service-card bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal reveal-delay-2">
+          <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br from-amber-100 to-amber-50">
+            <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80" alt="Seasonal maintenance packages" class="w-full h-full object-cover img-warm">
+          </div>
+          <h3 class="text-xl font-semibold text-charcoal mb-2">Seasonal Packages</h3>
+          <p class="text-[15px] text-body mb-4">Bundled spring and fall maintenance plans that keep your home protected year-round at a discounted rate.</p>
+          <a href="#" class="text-copper font-medium text-[15px] hover:text-copperDark transition-colors">Learn more &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <section class="bg-copper py-6">
+    <div class="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+      <p class="text-white text-lg font-semibold">Leaves are falling &mdash; schedule your gutter cleaning today.</p>
+      <a href="tel:+15551234567" class="text-white font-bold text-lg underline hover:no-underline flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+        Call (555) 123-4567
+      </a>
+    </div>
+  </section>
+
+  <!-- Before & After Section -->
+  <section id="before-after" class="bg-charcoal py-20 md:py-[80px]">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">The Transformation</span>
+        <h2 class="text-cream text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">See the Difference</h2>
+        <p class="text-cream/70 text-base mt-4 max-w-xl mx-auto reveal">Drag the slider to reveal the transformation. Every project tells a story of renewed curb appeal.</p>
+      </div>
+
+      <!-- Before/After Panel 1 -->
+      <div class="max-w-[1000px] mx-auto mb-12 reveal">
+        <div class="ba-container relative cursor-ew-resize border-2 border-copper" data-ba-slider>
+          <div class="relative w-full" style="height: 420px;">
+            <!-- Before image (background) -->
+            <div class="absolute inset-0 bg-gradient-to-br from-stone-400 to-stone-500" style="filter: grayscale(30%) brightness(0.9);">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80" alt="Before: clogged gutters" class="w-full h-full object-cover" style="filter: grayscale(30%) brightness(0.9);">
+            </div>
+            <!-- After image (clipped) -->
+            <div class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 0 0 50%);">
+              <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80" alt="After: clean and restored" class="w-full h-full object-cover img-warm">
+            </div>
+            <!-- Slider handle -->
+            <div class="absolute top-0 bottom-0 z-10 flex items-center" style="left: 50%; transform: translateX(-50%);">
+              <div class="w-1 h-full bg-copper relative">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-copper rounded-full shadow-lg flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M8 5l-5 7 5 7V5zm8 0v14l5-7-5-7z"/></svg>
+                </div>
+              </div>
+            </div>
+            <!-- Labels -->
+            <div class="absolute bottom-4 left-4 bg-charcoal/80 text-cream text-sm font-medium px-3 py-1.5 rounded-lg">Before: 2 years of buildup</div>
+            <div class="absolute bottom-4 right-4 bg-copper/90 text-white text-sm font-medium px-3 py-1.5 rounded-lg">After: Like-new condition</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Before/After Panel 2 -->
+      <div class="max-w-[1000px] mx-auto reveal">
+        <div class="ba-container relative cursor-ew-resize border-2 border-copper" data-ba-slider>
+          <div class="relative w-full" style="height: 420px;">
+            <div class="absolute inset-0">
+              <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80" alt="Before: dirty siding" class="w-full h-full object-cover" style="filter: grayscale(30%) brightness(0.9);">
+            </div>
+            <div class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 0 0 50%);">
+              <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80" alt="After: sparkling clean" class="w-full h-full object-cover img-warm">
+            </div>
+            <div class="absolute top-0 bottom-0 z-10 flex items-center" style="left: 50%; transform: translateX(-50%);">
+              <div class="w-1 h-full bg-copper relative">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-copper rounded-full shadow-lg flex items-center justify-center">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M8 5l-5 7 5 7V5zm8 0v14l5-7-5-7z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="absolute bottom-4 left-4 bg-charcoal/80 text-cream text-sm font-medium px-3 py-1.5 rounded-lg">Before: Stained siding</div>
+            <div class="absolute bottom-4 right-4 bg-copper/90 text-white text-sm font-medium px-3 py-1.5 rounded-lg">After: Fresh and bright</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="bg-cream py-20 md:py-[80px] relative">
+    <div class="leaf-watermark left-0 bottom-10">
+      <svg width="160" height="160" viewBox="0 0 24 24" fill="#b45309"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20c4 0 5-5 5-5s1 3 4.22 3a3.2 3.2 0 002.28-1 7.35 7.35 0 001.5-3c.5-2 .5-4-4-6z"/></svg>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">How It Works</span>
+        <h2 class="text-charcoal text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">Simple as 1-2-3</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-[900px] mx-auto">
+        <div class="text-center reveal">
+          <div class="w-16 h-16 rounded-full bg-copper/10 flex items-center justify-center mx-auto mb-5">
+            <span class="text-copper text-2xl font-bold">1</span>
+          </div>
+          <h3 class="text-lg font-semibold text-charcoal mb-2">Call or Book Online</h3>
+          <p class="text-[15px] text-body">Tell us about your home and the services you need. We respond same-day.</p>
+        </div>
+        <div class="text-center reveal reveal-delay-1">
+          <div class="w-16 h-16 rounded-full bg-copper/10 flex items-center justify-center mx-auto mb-5">
+            <span class="text-copper text-2xl font-bold">2</span>
+          </div>
+          <h3 class="text-lg font-semibold text-charcoal mb-2">Free On-Site Estimate</h3>
+          <p class="text-[15px] text-body">We visit your property, assess the work, and provide a transparent, no-obligation quote.</p>
+        </div>
+        <div class="text-center reveal reveal-delay-2">
+          <div class="w-16 h-16 rounded-full bg-copper/10 flex items-center justify-center mx-auto mb-5">
+            <span class="text-copper text-2xl font-bold">3</span>
+          </div>
+          <h3 class="text-lg font-semibold text-charcoal mb-2">Enjoy the Results</h3>
+          <p class="text-[15px] text-body">Our crew completes the work on schedule. You enjoy a home that looks brand new.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="reviews" class="bg-charcoal py-20 md:py-[80px]">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">What Homeowners Say</span>
+        <h2 class="text-cream text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">Trusted by Your Neighbors</h2>
+      </div>
+
+      <!-- Testimonial 1 -->
+      <div class="grid md:grid-cols-12 gap-8 mb-16 items-center reveal">
+        <div class="md:col-span-6 md:col-start-2">
+          <div class="testimonial-card bg-cream rounded-xl p-8">
+            <div class="flex gap-1 mb-3 star-copper">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="text-xl italic text-charcoal leading-relaxed mb-5">"We hadn't cleaned our gutters in three years. ClearView came out and the difference was incredible. No more overflow during rainstorms, and the house looks ten years younger."</p>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">Margaret &amp; Tom Richardson</p>
+              <p class="text-sm text-muted">Oakwood Heights</p>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-4">
+          <div class="rounded-xl overflow-hidden border-2 border-copper shadow-lg">
+            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80" alt="Richardson home after cleaning" class="w-full h-64 md:h-80 object-cover img-warm">
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="grid md:grid-cols-12 gap-8 mb-16 items-center reveal">
+        <div class="md:col-span-4 md:col-start-2 order-2 md:order-1">
+          <div class="rounded-xl overflow-hidden border-2 border-copper shadow-lg">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80" alt="Chen home after pressure washing" class="w-full h-64 md:h-80 object-cover img-warm">
+          </div>
+        </div>
+        <div class="md:col-span-6 order-1 md:order-2">
+          <div class="testimonial-card bg-cream rounded-xl p-8">
+            <div class="flex gap-1 mb-3 star-copper">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="text-xl italic text-charcoal leading-relaxed mb-5">"Our driveway and walkways were covered in years of grime. After pressure washing, it looked like we had brand new concrete. The crew was professional and efficient."</p>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">David Chen</p>
+              <p class="text-sm text-muted">Cedar Hills</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="grid md:grid-cols-12 gap-8 items-center reveal">
+        <div class="md:col-span-6 md:col-start-2">
+          <div class="testimonial-card bg-cream rounded-xl p-8">
+            <div class="flex gap-1 mb-3 star-copper">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="text-xl italic text-charcoal leading-relaxed mb-5">"I signed up for the seasonal package and it's the best decision I've made for our home. Gutters, windows, and siding all taken care of -- I don't have to think about it."</p>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">Sarah Martinez</p>
+              <p class="text-sm text-muted">Maplewood</p>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-4">
+          <div class="rounded-xl overflow-hidden border-2 border-copper shadow-lg">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80" alt="Martinez home exterior" class="w-full h-64 md:h-80 object-cover img-warm">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Areas Section -->
+  <section id="service-areas" class="bg-cream py-20 md:py-[80px]">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">Serving Your Neighborhood</span>
+        <h2 class="text-charcoal text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">Proudly Serving Westfield &amp; Surrounding Areas</h2>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-8 items-start reveal">
+        <!-- Map placeholder -->
+        <div class="md:col-span-7 rounded-xl overflow-hidden border-2 border-copper shadow-lg bg-stone-100" style="height: 380px;">
+          <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-stone-200 to-stone-300">
+            <div class="text-center">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="#b45309" class="mx-auto mb-3"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+              <p class="text-body font-medium">Interactive Service Area Map</p>
+              <p class="text-sm text-muted mt-1">Embed your Google Maps coverage area here</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Neighborhoods list -->
+        <div class="md:col-span-5">
+          <div class="bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(28,25,23,0.08)]" style="border-left: 4px solid #b45309;">
+            <h3 class="text-lg font-bold text-charcoal mb-4">Neighborhoods We Serve</h3>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Oakwood Heights</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Maplewood</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Cedar Hills</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Riverside</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Willow Creek</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Elm Grove</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Birchdale</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#166534"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                <span class="text-[15px] text-body">Stonebridge</span>
+              </div>
+            </div>
+            <p class="text-sm text-muted mt-5">Don't see your area? Call us &mdash; we may still service your neighborhood.</p>
+            <a href="tel:+15551234567" class="phone-link text-sm font-semibold mt-2 inline-flex items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+              (555) 123-4567
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="bg-cream py-20 md:py-[80px]">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="eyebrow reveal">Our Plans</span>
+        <h2 class="text-charcoal text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] reveal">Simple, Transparent Pricing</h2>
+        <p class="text-body text-base mt-4 max-w-xl mx-auto reveal">Choose the plan that fits your home. All services include a satisfaction guarantee.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-[1000px] mx-auto">
+        <!-- Basic Plan -->
+        <div class="bg-white rounded-xl p-8 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal">
+          <span class="eyebrow">Single Visit</span>
+          <div class="mt-4 mb-6">
+            <span class="text-[40px] font-bold text-charcoal leading-none">$149</span>
+            <span class="text-sm text-muted ml-1">per visit</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Full gutter cleaning
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Downspout flush
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Debris removal &amp; cleanup
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Photo report included
+            </li>
+          </ul>
+          <a href="#estimate" class="btn-outlined w-full text-center block">Schedule Now</a>
+        </div>
+
+        <!-- Featured Plan -->
+        <div class="bg-white rounded-xl p-8 shadow-[0_4px_24px_rgba(28,25,23,0.08)] pricing-featured relative reveal reveal-delay-1">
+          <span class="absolute -top-3 right-6 bg-copper text-white text-xs font-semibold px-4 py-1.5 rounded-full">Best Value</span>
+          <span class="eyebrow">Seasonal Plan</span>
+          <div class="mt-4 mb-6">
+            <span class="text-[40px] font-bold text-charcoal leading-none">$249</span>
+            <span class="text-sm text-muted ml-1">per season</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              2 gutter cleanings (spring + fall)
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Downspout flush &amp; inspection
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Minor gutter repairs included
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Priority scheduling
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              10% off additional services
+            </li>
+          </ul>
+          <a href="#estimate" class="btn-copper w-full text-center block">Schedule Now</a>
+        </div>
+
+        <!-- Premium Plan -->
+        <div class="bg-white rounded-xl p-8 shadow-[0_4px_24px_rgba(28,25,23,0.08)] reveal reveal-delay-2">
+          <span class="eyebrow">Annual Care</span>
+          <div class="mt-4 mb-6">
+            <span class="text-[40px] font-bold text-charcoal leading-none">$599</span>
+            <span class="text-sm text-muted ml-1">per year</span>
+          </div>
+          <ul class="space-y-3 mb-8">
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              4 gutter cleanings per year
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              1 full house wash
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              Window cleaning (2x/year)
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              All repairs included
+            </li>
+            <li class="flex items-start gap-2.5 text-[15px] text-body">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#166534" class="flex-shrink-0 mt-0.5"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              20% off pressure washing
+            </li>
+          </ul>
+          <a href="#estimate" class="btn-outlined w-full text-center block">Schedule Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing CTA Band -->
+  <section class="bg-copper py-8">
+    <div class="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+      <p class="text-white text-lg font-semibold">Not sure what you need?</p>
+      <a href="tel:+15551234567" class="text-white font-bold text-lg flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+        Call (555) 123-4567 for a free assessment
+      </a>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Photo Section -->
+  <section class="relative" style="height: 50vh; min-height: 360px;">
+    <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920&q=80" alt="Beautiful home exterior" class="w-full h-full object-cover img-warm">
+    <div class="absolute inset-0 bg-gradient-to-t from-charcoal/60 to-transparent flex items-end">
+      <div class="max-w-[1200px] mx-auto px-6 pb-12 w-full">
+        <p class="text-white text-2xl md:text-3xl font-bold">Protect your home this winter.</p>
+        <p class="text-white/80 text-lg mt-2">Fall Special &mdash; Book before November and save 15%.</p>
+        <a href="#estimate" class="btn-copper mt-5 cta-pulse">Get Free Estimate</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Final CTA Section -->
+  <section id="contact" class="bg-charcoal py-20 md:py-[80px]">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div class="reveal">
+          <span class="eyebrow">Get in Touch</span>
+          <h2 class="text-cream text-3xl md:text-4xl font-bold mt-3 tracking-[-0.01em] mb-6">Ready to Transform Your Home?</h2>
+          <p class="text-cream/70 text-base mb-8 leading-relaxed">Call us today or fill out the form for a free, no-obligation estimate. We respond within hours, not days.</p>
+          <div class="space-y-4">
+            <a href="tel:+15551234567" class="flex items-center gap-3 text-cream text-xl font-bold hover:text-copper transition-colors">
+              <div class="w-10 h-10 rounded-lg bg-copper/20 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#b45309"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+              </div>
+              (555) 123-4567
+            </a>
+            <div class="flex items-center gap-3 text-cream/70 text-base">
+              <div class="w-10 h-10 rounded-lg bg-copper/20 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#b45309"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+              </div>
+              Mon&ndash;Sat: 7:00 AM &ndash; 6:00 PM
+            </div>
+            <div class="flex items-center gap-3 text-cream/70 text-base">
+              <div class="w-10 h-10 rounded-lg bg-copper/20 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#b45309"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+              </div>
+              Serving Westfield &amp; 15+ surrounding neighborhoods
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div class="bg-white/95 rounded-xl p-8 shadow-xl">
+            <h3 class="text-charcoal text-lg font-bold mb-5">Send Us a Message</h3>
+            <form class="flex flex-col gap-4">
+              <input type="text" placeholder="Your Name" class="form-input" aria-label="Your Name">
+              <input type="email" placeholder="Email Address" class="form-input" aria-label="Email Address">
+              <input type="tel" placeholder="Phone Number" class="form-input" aria-label="Phone Number">
+              <select class="form-input text-muted" aria-label="Select Service">
+                <option value="">Select a Service</option>
+                <option>Gutter Cleaning</option>
+                <option>House Washing</option>
+                <option>Roof Soft Wash</option>
+                <option>Pressure Washing</option>
+                <option>Window Cleaning</option>
+                <option>Seasonal Package</option>
+              </select>
+              <textarea placeholder="Tell us about your project" rows="3" class="form-input" aria-label="Message"></textarea>
+              <button type="submit" class="btn-copper w-full">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-charcoal border-t border-white/10 pt-16 pb-8">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <!-- Services -->
+        <div>
+          <h4 class="text-cream text-sm font-bold mb-4">Services</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Gutter Cleaning</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">House Washing</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Roof Soft Wash</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Pressure Washing</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Window Cleaning</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Seasonal Packages</a></li>
+          </ul>
+        </div>
+
+        <!-- Service Areas -->
+        <div>
+          <h4 class="text-cream text-sm font-bold mb-4">Service Areas</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Oakwood Heights</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Maplewood</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Cedar Hills</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Riverside</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Willow Creek</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Elm Grove</a></li>
+          </ul>
+        </div>
+
+        <!-- About -->
+        <div>
+          <h4 class="text-cream text-sm font-bold mb-4">About</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Our Story</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Our Team</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Before &amp; After Gallery</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Customer Reviews</a></li>
+            <li><a href="#" class="text-sm text-[#a8a29e] hover:text-cream transition-colors duration-200">Careers</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h4 class="text-cream text-sm font-bold mb-4">Contact</h4>
+          <div class="space-y-3">
+            <a href="tel:+15551234567" class="phone-link text-base font-bold flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+              (555) 123-4567
+            </a>
+            <p class="text-sm text-[#a8a29e]">Mon&ndash;Sat: 7:00 AM &ndash; 6:00 PM</p>
+            <a href="#estimate" class="btn-copper text-sm !py-2 !px-5 inline-block">Schedule Online</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Badges Row -->
+      <div class="border-t border-white/10 pt-8 mb-8">
+        <div class="flex flex-wrap items-center justify-center gap-6 md:gap-10">
+          <div class="flex items-center gap-2 text-[#a8a29e] text-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+            Fully Insured
+          </div>
+          <div class="flex items-center gap-2 text-[#a8a29e] text-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            Satisfaction Guaranteed
+          </div>
+          <div class="flex items-center gap-2 text-[#a8a29e] text-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+            Locally Owned &amp; Operated
+          </div>
+          <div class="flex items-center gap-2 text-[#a8a29e] text-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg>
+            15+ Years Experience
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="text-center">
+        <p class="text-[13px] text-muted">&copy; 2026 ClearView Exteriors. All rights reserved. Proudly serving Westfield and surrounding communities.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Fixed Bottom CTA Bar -->
+  <a href="tel:+15551234567" class="mobile-cta-bar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.01l-2.2 2.21z"/></svg>
+    Call (555) 123-4567 &mdash; Free Estimates
+  </a>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Nav scroll effect
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > window.innerHeight * 0.8) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+
+    // Scroll reveal animation
+    const observerOptions = {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Before/After slider interaction
+    document.querySelectorAll('[data-ba-slider]').forEach(container => {
+      let isDragging = false;
+      const wrapper = container.querySelector('.relative');
+      const afterClip = container.querySelector('[style*="clip-path"]');
+      const handle = container.querySelector('.w-1');
+
+      function updateSlider(x) {
+        const rect = container.getBoundingClientRect();
+        let pct = ((x - rect.left) / rect.width) * 100;
+        pct = Math.max(5, Math.min(95, pct));
+        if (afterClip) {
+          afterClip.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        }
+        if (handle && handle.parentElement) {
+          handle.parentElement.style.left = pct + '%';
+        }
+      }
+
+      container.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        updateSlider(e.clientX);
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (isDragging) updateSlider(e.clientX);
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      container.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        updateSlider(e.touches[0].clientX);
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (isDragging) updateSlider(e.touches[0].clientX);
+      }, { passive: true });
+
+      container.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+
+</body>
+</html>

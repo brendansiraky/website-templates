@@ -1,0 +1,71 @@
+{
+  "id": "clean-shield",
+  "name": "Clean Shield",
+  "one_liner": "A clinical fortress aesthetic where sterile whites, precise grid lines, and warning-amber accents communicate scientific pest protection and peace of mind.",
+  "meta": {
+    "style_tags": [
+      "Clinical",
+      "Grid Layout",
+      "Monochrome",
+      "Protective",
+      "Scientific"
+    ],
+    "mood": [
+      "Sterile",
+      "Reassuring",
+      "Authoritative"
+    ],
+    "energy": "medium",
+    "density": "moderate",
+    "formality": "high",
+    "tech_aesthetic": "medium",
+    "best_for": [
+      "Pest control companies",
+      "Exterminator services",
+      "Wildlife removal businesses",
+      "Fumigation services"
+    ],
+    "avoid_for": [
+      "Creative agencies",
+      "Lifestyle brands",
+      "Entertainment products"
+    ]
+  },
+  "spec": {
+    "overall_aesthetic": "A clinical laboratory meets home protection fortress. The page is built on a stark white foundation with hairline grid lines barely visible in the background, evoking a sterile inspection report. Content zones are defined by clean-cut cards with 1px borders in cool gray. A shield icon motif appears as a watermark behind the hero and repeats subtly throughout as a trust symbol. The primary palette is clinical white and slate with amber (#f59e0b) as the warning/action accent -- the color of caution tape and hazard markers repurposed as urgency-driving CTA elements. Teal-green (#0d9488) serves as a secondary accent for trust badges and certification marks. Every element is squared off, precisely measured, and antiseptically clean. The page reads like a professional inspection document that happens to convert visitors into customers.",
+    "css_techniques": [
+      "background-image: linear-gradient(rgba(226,232,240,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(226,232,240,0.3) 1px, transparent 1px) with background-size: 40px 40px for subtle clinical grid",
+      "border: 1px solid #e2e8f0 for clean card containment zones with border-radius: 6px",
+      "box-shadow: 0 1px 3px rgba(0,0,0,0.06) for minimal clinical elevation on cards",
+      "background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) for sterile section backgrounds",
+      "clip-path: polygon() for shield-shaped badge elements and trust indicators"
+    ],
+    "animation_approach": "Controlled and purposeful. Cards enter on scroll via opacity 0 to 1 with translateY(12px) to 0 over 500ms with ease-out -- a clinical reveal, not a flourish. Shield badge icons scale from 0.9 to 1.0 on hover over 250ms ease. The phone number CTA has a subtle pulse animation on the amber background: box-shadow oscillates from 0 0 0 0 rgba(245,158,11,0.4) to 0 0 0 8px rgba(245,158,11,0) over 2s infinite, drawing attention without being garish. No parallax, no bouncing, no playful motion. Every animation communicates precision and intentionality.",
+    "grid_philosophy": "Clinical 12-column grid with strict alignment. Max container width: 1140px centered. Feature cards in 3-column layout (4 cols each) with 24px gaps. Service area and trust badge sections use 4-column layouts. All content zones are defined by bordered cards or clean horizontal sections. Nothing breaks the grid -- alignment communicates the same precision your pest technicians bring to their work. Section labels (optional) in 11px uppercase tracking for clinical organization.",
+    "hero": {
+      "spatial_layout": "Full viewport height with stark white background and the faint grid pattern visible. Left 55% of hero contains the headline, subheading, and a prominent phone number in amber (#f59e0b) background with white text at 28px bold, styled as a click-to-call button with a phone icon. Below the phone CTA: a compact 3-field form (Name, Phone, Pest Type dropdown) in a bordered card with an amber 'Get Free Inspection' submit button. Right 45%: a large shield icon rendered as a subtle background element at 40% opacity in slate-200, with a clean photograph of a uniformed technician overlaid. Below the hero fold: a horizontal trust bar with certification badges (EPA, state license, BBB) in teal-green on a #f8fafc background strip.",
+      "typography": "Clean sans-serif (Inter or Work Sans) throughout. Headline: 44-52px, font-weight 700, line-height 1.15, color #0f172a -- direct and commanding. Subheading: 18px, font-weight 400, line-height 1.5, color #475569. Phone number: 28px, font-weight 700, white on amber. Body text: 16px, font-weight 400, line-height 1.6, color #334155. All typography is utilitarian and legible -- no decorative fonts, no script, no personality. The type reads like a professional report.",
+      "image_treatment": "Clean professional photography with high contrast and clinical color grading (slightly desaturated, brightness +5%). Technicians in clean uniforms, well-maintained equipment, spotless work environments. Images framed in squared-off containers with 6px border-radius and 1px #e2e8f0 border. Shield watermark overlay at 5-8% opacity on hero images. No lifestyle photography, no stock photos of families looking worried. The imagery says 'science and professionalism', not 'fear and problems'."
+    },
+    "section_pattern": {
+      "rhythm": "Structured and rhythmic. Sections alternate between white (#ffffff) and off-white (#f8fafc) backgrounds. Each section separated by a 1px solid #e2e8f0 horizontal rule. Section padding: 72px top and bottom. Consistent and predictable pacing -- each section is a discrete 'zone' of the inspection report. A service area section with embedded local map and zip code checker appears mid-page. A secondary phone CTA bar in amber appears between the features and testimonials sections.",
+      "feature_display": "3-column grid of bordered cards (1px #e2e8f0, 6px border-radius, 32px padding). Each card: teal-green line icon (32x32, stroke style, 2px weight) at top, heading in 18px font-weight 600 #0f172a, description in 15px #475569, and a text link 'Learn more' in teal-green at bottom. Cards have a subtle hover: border-color transitions to #94a3b8 and box-shadow deepens to 0 4px 12px rgba(0,0,0,0.08) over 200ms. The primary/featured service card has a 2px solid amber top border as a highlight. Max 6 service cards visible.",
+      "testimonials": "Clean bordered cards in a 2-column layout. Each card: 5-star rating in amber at top (filled star icons), quote in 16px #334155, customer name and location in 14px font-weight 600, 'Verified Customer' badge in teal-green 12px uppercase. No avatar photos -- the verification badge and star rating are the trust signals. Background: #f8fafc. A aggregate rating summary (e.g., '4.9/5 from 200+ reviews') appears as a header above the testimonials in 14px uppercase tracking.",
+      "pricing": "3-column bordered cards for service tiers. Each card: plan name in 14px uppercase teal-green, price in 36px font-weight 700 #0f172a, frequency in 14px #64748b, feature list with teal-green checkmark icons, and an amber CTA button at bottom. Recommended tier has amber top border (3px) and a 'Most Popular' badge in amber. Cards have identical structure -- clean, scannable, no surprises. A 'Custom quote' option below the cards with a phone number link."
+    },
+    "visual_texture": "Minimal and clinical. The faint grid background (40px spacing, 0.3 opacity lines) is the primary texture -- visible but not distracting, like graph paper in a lab notebook. Card borders (1px #e2e8f0) define all content zones. Shadows are minimal: 0 1px 3px rgba(0,0,0,0.06). Shield motif appears as decorative watermarks at 5-8% opacity in strategic locations. No grain, no noise, no organic shapes. Everything is clean-room sterile.",
+    "spacing_philosophy": "8px base unit. Section padding: 72px top and bottom. Card padding: 32px. Grid gaps: 24px. Heading to content: 32px. Between cards and section titles: 48px. Max content width: 1140px. Phone CTA bars: 48px padding. The spacing is generous enough to feel clean but not so spacious as to feel empty -- a well-organized clinical space where everything has its place.",
+    "color_approach": "Clinical whites with strategic warning accents. Background: #ffffff primary, #f8fafc secondary sections. Text: #0f172a headlines, #334155 body, #475569 secondary. Primary accent: amber #f59e0b for all CTAs, phone numbers, urgency elements, and featured highlights -- the color of caution and action. Secondary accent: teal-green #0d9488 for trust badges, certifications, checkmarks, and verification indicators -- the color of safety and approval. Borders: #e2e8f0. The amber-on-white contrast demands attention for conversion elements while the teal grounds everything in trustworthiness.",
+    "footer": "4-column grid on white background with 1px #e2e8f0 top border. Columns: Services, Service Areas, About, Contact. Links in 14px #475569. Service area column lists specific cities/zip codes. Contact column has the phone number in amber and business hours. Certification badges (EPA, BBB, state license) in a row at footer bottom in grayscale. Copyright and license number in 13px #94a3b8. The footer functions as a trust-building reference document.",
+    "navigation": "Fixed top bar, 64px height, white background with 1px solid #e2e8f0 bottom border and box-shadow: 0 1px 3px rgba(0,0,0,0.04). Logo: company name in 18px font-weight 700 #0f172a with a small shield icon in teal-green to the left. Nav links center-aligned: 14px font-weight 500 #475569, 28px horizontal spacing. Hover: color transitions to #0f172a over 200ms ease. Far-right: phone number displayed at 16px font-weight 700 in amber with phone icon, followed by an amber-filled CTA button 'Free Inspection' (14px font-weight 600, white text, 8px 20px padding, border-radius: 6px). The phone number is always visible in the nav -- it is the single most important conversion element. Mobile: hamburger menu (three 2px lines, #0f172a) with phone icon and click-to-call button remaining visible. Dropdown is white with 1px bottom borders on each link row, phone CTA prominent at top.",
+    "responsive_behavior": "Three breakpoints: 1140px, 768px, 480px. Above 1140px: full 12-column grid, 3-column feature cards, hero with left content / right shield image, phone CTA always visible in nav. At 768-1140px: container 90vw, feature grid shifts to 2 columns, hero becomes stacked (content on top, trust bar below), headline drops from 52px to 40px. Phone number CTA remains in nav bar. At 480-768px: single column, headline at 32px, cards stack vertically with 16px gaps, hero form becomes full-width, phone CTA becomes a fixed bottom bar (position: fixed, bottom: 0, full-width amber background with white text and phone icon). Section padding reduces from 72px to 48px at 768px, 32px at 480px. What persists at every breakpoint: the phone CTA (in nav on desktop, fixed bottom bar on mobile), clinical white palette, amber accent on all conversion elements, 1px card borders, trust badges. The fixed mobile phone bar ensures no visitor is ever more than a thumb-tap from calling.",
+    "micro_copy_tone": "Direct, professional, and urgency-aware. CTA buttons: 'Get Free Inspection', 'Call Now', 'Schedule Today', 'Request a Quote'. Phone CTA: 'Call (555) 123-4567 -- Free Estimates'. Navigation: 'Services', 'Service Areas', 'About', 'Reviews', 'Contact'. Section headings in title case: 'Our Protection Plans', 'Certified & Licensed', 'Service Areas', 'Customer Reviews'. Feature card headings: specific and factual -- 'Termite Protection', 'Rodent Exclusion', 'Mosquito Treatment', not vague marketing. Trust badges: 'EPA Certified', 'Licensed & Insured', 'Satisfaction Guaranteed'. Urgency micro-copy below CTAs: 'Same-day service available', 'Serving [City] for 20+ years', 'Family & pet safe treatments'. The voice is a confident technician: knowledgeable, reassuring, no-nonsense. Every word builds confidence and drives action.",
+    "section_transitions": "Clean and structural. Every section boundary marked by a 1px solid #e2e8f0 horizontal rule spanning the full container width. Background alternates between #ffffff and #f8fafc. Between the features section and testimonials: a full-width amber (#f59e0b) CTA bar with white text ('Pest Emergency? Call Now') and phone number -- this interrupting band breaks the clinical rhythm with conversion urgency. All other transitions are uniform and predictable. No SVG shapes, no gradients, no overlapping elements. Section padding: 72px above and below. The consistency communicates reliability while the amber CTA bar creates a strategic disruption that demands action.",
+    "interactive_states": "Buttons (primary/amber): default background #f59e0b, color white, border-radius 6px, padding 12px 28px. Hover: background darkens to #d97706, box-shadow: 0 4px 12px rgba(245,158,11,0.3) over 200ms ease. Focus-visible: 2px solid #0d9488 outline offset 2px. Active: background #b45309. Disabled: background #fde68a, color #92400e at 50% opacity. Buttons (secondary/outlined): 1px solid #e2e8f0, color #334155, background transparent. Hover: border-color #94a3b8, background #f8fafc. Cards: hover transitions border-color from #e2e8f0 to #94a3b8 and box-shadow deepens over 200ms ease. Phone number links: color #f59e0b, hover transitions to #d97706 with underline appearing. Form inputs: 1px #e2e8f0 border, border-radius 6px. Focus: border 1px solid #f59e0b with box-shadow 0 0 0 3px rgba(245,158,11,0.1). All transitions are 200ms ease -- quick, clinical, no cushioning.",
+    "anti_patterns": [
+      "Must NOT use dark or moody backgrounds -- the clinical white sterility is the core identity",
+      "Must NOT use cartoon pest illustrations or humorous imagery -- the tone is scientific and professional",
+      "Must NOT hide the phone number or bury CTAs below the fold -- conversion elements must be immediately visible"
+    ]
+  }
+}
